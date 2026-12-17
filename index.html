@@ -49,10 +49,25 @@ body.sidebar-collapsed .handle-icon { transform: rotate(180deg); }
 .acc-group.open > .acc-header .acc-chevron { transform: rotate(180deg); }
 .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
 .acc-group.open > .acc-body { max-height: 900px; }
-/* Nhóm con trong "Tổng hợp báo cáo ATT" (17/12/2026) */
-.nav-subgroup { margin: 2px 0 8px; }
-.nav-subgroup > .acc-header { padding: 4px 10px 4px 12px; font-size: 10px; color: #5F7189; letter-spacing: 0.6px; }
-.nav-subgroup > .acc-body .sub-nav-item { padding-left: 20px; }
+/* Menu đánh số, thu gọn (17/12/2026) */
+.nav-title { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.nav-num:empty { display: none; }
+.nav-top { margin: 0 0 4px; border-radius: 8px; }
+.nav-top > .acc-header { padding: 9px 10px; color: #E2E8F0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; border-radius: 8px; }
+.nav-top > .acc-header:hover { background: rgba(255,255,255,0.05); color: #fff; }
+.nav-top > .acc-header .nav-num { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; background: rgba(10,162,232,0.16); color: #7DD3FC; font-size: 11px; font-weight: 700; letter-spacing: 0; }
+.nav-top.open { background: rgba(255,255,255,0.03); }
+.nav-top.open > .acc-header .nav-num, .nav-top.has-active > .acc-header .nav-num { background: var(--brand); color: #fff; }
+.nav-top > .acc-body { padding: 0 4px 0 0; }
+.nav-top.open > .acc-body { padding-bottom: 6px; }
+.nav-top > .acc-body > .sub-nav-item, .nav-top > .acc-body > .single-nav-header { margin-left: 22px; padding-left: 14px; }
+.nav-subgroup { margin: 0 0 2px 22px; }
+.nav-subgroup > .acc-header { padding: 7px 10px 7px 8px; font-size: 12.5px; font-weight: 600; color: #B6C3D3; letter-spacing: 0; text-transform: none; border-radius: 6px; }
+.nav-subgroup > .acc-header:hover { background: rgba(255,255,255,0.05); color: #fff; }
+.nav-subgroup > .acc-header .nav-num { color: #7E8FA3; font-size: 11.5px; font-weight: 600; min-width: 22px; }
+.nav-subgroup.has-active > .acc-header { color: #fff; }
+.nav-subgroup > .acc-body { margin-left: 18px; border-left: 1px solid rgba(255,255,255,0.10); }
+.nav-subgroup > .acc-body .sub-nav-item { padding-left: 14px; font-size: 12.5px; }
 /* Tab Đội 1 / Đội 2 trang Quyết toán dầu */
 .qt-team-tabs { display: flex; gap: 6px; margin: 0 0 14px; border-bottom: 1px solid var(--line, #E2E8F0); }
 .qt-team-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; font: inherit; font-size: 13.5px; font-weight: 600; color: #64748B; cursor: pointer; margin-bottom: -1px; }
@@ -567,15 +582,16 @@ details.card[open] > summary::before { content: "▾ "; }
             <div class="brand-sub">ATT CENTER</div>
         </div>
         <div class="nav-scroll-area">
-            <!-- Menu sắp lại 17/12/2026 theo chủ ATT -->
-            <div class="acc-group open" id="acc-baocao">
-                <div class="acc-header" onclick="document.getElementById('acc-baocao').classList.toggle('open')">
-                    <span>Tổng hợp báo cáo ATT</span><span class="acc-chevron">▾</span>
+            <!-- Menu 17/12/2026 (chủ ATT): đánh số tự động theo mục được xem (navNumber), mặc định thu gọn,
+                 mục chứa trang đang mở tự mở ra (navReveal) -->
+            <div class="acc-group nav-top" id="acc-baocao">
+                <div class="acc-header" onclick="navToggle('acc-baocao')">
+                    <span class="nav-title"><span class="nav-num"></span><span>Tổng hợp báo cáo ATT</span></span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
-                    <div class="acc-group nav-subgroup open" id="acc-leader">
-                        <div class="acc-header" onclick="document.getElementById('acc-leader').classList.toggle('open')">
-                            <span>Điều vận</span><span class="acc-chevron">▾</span>
+                    <div class="acc-group nav-subgroup" id="acc-leader">
+                        <div class="acc-header" onclick="navToggle('acc-leader')">
+                            <span class="nav-title"><span class="nav-num"></span><span>Điều vận</span></span><span class="acc-chevron">▾</span>
                         </div>
                         <div class="acc-body">
                             <div class="sub-nav-item" onclick="switchTab('exec_report', this)">Tổng quan</div>
@@ -583,12 +599,12 @@ details.card[open] > summary::before { content: "▾ "; }
                             <div class="sub-nav-item" onclick="switchTab('leader_week', this)">BC Tuần</div>
                         </div>
                     </div>
-                    <div class="acc-group nav-subgroup open" id="acc-fuel">
-                        <div class="acc-header" onclick="document.getElementById('acc-fuel').classList.toggle('open')">
-                            <span>Nhiên liệu</span><span class="acc-chevron">▾</span>
+                    <div class="acc-group nav-subgroup" id="acc-fuel">
+                        <div class="acc-header" onclick="navToggle('acc-fuel')">
+                            <span class="nav-title"><span class="nav-num"></span><span>Nhiên liệu</span></span><span class="acc-chevron">▾</span>
                         </div>
                         <div class="acc-body">
-                            <div class="sub-nav-item active" onclick="switchTab('year_overview', this)">BC Tháng</div>
+                            <div class="sub-nav-item" onclick="switchTab('year_overview', this)">BC Tháng</div>
                             <div class="sub-nav-item" onclick="switchTab('week_overview', this)">BC Tuần</div>
                             <div class="sub-nav-item" onclick="switchTab('reconcile', this)">Đối soát đổ dầu</div>
                             <div class="sub-nav-item" onclick="switchTab('fuel_price', this)">Giá dầu</div>
@@ -596,27 +612,27 @@ details.card[open] > summary::before { content: "▾ "; }
                     </div>
                 </div>
             </div>
-            <div class="acc-group open" id="acc-dieudo">
-                <div class="acc-header" onclick="document.getElementById('acc-dieudo').classList.toggle('open')">
-                    <span>Sổ điều độ (Leader)</span><span class="acc-chevron">▾</span>
+            <div class="acc-group nav-top" id="acc-dieudo">
+                <div class="acc-header" onclick="navToggle('acc-dieudo')">
+                    <span class="nav-title"><span class="nav-num"></span><span>Sổ điều độ (Leader)</span></span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
                     <div class="sub-nav-item" onclick="location.href='dieu-do.html'" title="Mở trang Cảnh báo điều độ (kiểm tra sổ điều độ so với lệnh Leader)">Cảnh báo điều độ ↗</div>
                     <div class="sub-nav-item" onclick="location.href='ghi-neo-spvb.html'" title="Gửi file NEO LAP, robot điền giờ vào / ra kho SPVB Đức Hoà (Long An)">Ghi neo SPVB LA ↗</div>
                 </div>
             </div>
-            <div class="acc-group open" id="acc-ketoan" style="display:none;">
-                <div class="acc-header" onclick="document.getElementById('acc-ketoan').classList.toggle('open')">
-                    <span>Kế toán</span><span class="acc-chevron">▾</span>
+            <div class="acc-group nav-top" id="acc-ketoan" style="display:none;">
+                <div class="acc-header" onclick="navToggle('acc-ketoan')">
+                    <span class="nav-title"><span class="nav-num"></span><span>Kế toán</span></span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
                     <div class="sub-nav-item" onclick="switchTab('ketoan_qt', this)">Quyết toán dầu</div>
                     <div class="sub-nav-item" onclick="switchTab('cost_salary', this)">Lương tài xế</div>
                 </div>
             </div>
-            <div class="acc-group open" id="acc-info" style="display:none;">
-                <div class="acc-header" onclick="document.getElementById('acc-info').classList.toggle('open')">
-                    <span>Thông tin</span><span class="acc-chevron">▾</span>
+            <div class="acc-group nav-top" id="acc-info" style="display:none;">
+                <div class="acc-header" onclick="navToggle('acc-info')">
+                    <span class="nav-title"><span class="nav-num"></span><span>Thông tin</span></span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
                     <div class="sub-nav-item" onclick="switchTab('info_drivers', this)">Danh sách tài xế</div>
@@ -624,11 +640,15 @@ details.card[open] > summary::before { content: "▾ "; }
                 </div>
             </div>
             <!-- Tính cost vận chuyển: tạm ẩn, mở lại khi trang xây dựng xong (Giá dầu đã chuyển sang mục Nhiên liệu 17/12/2026) -->
-            <div class="single-nav-group" id="nav-admin-item" style="display:none;">
-                <div class="acc-header" style="cursor:default;"><span>Hệ thống</span></div>
-                <div class="single-nav-header" id="nav-import-label" style="display:none;" onclick="switchTab('data_import', this)">Cập nhật dữ liệu</div>
-                <div class="single-nav-header" id="nav-check-label" onclick="switchTab('data_check', this)">Kiểm tra dữ liệu <span class="nav-count" id="navCheckCount"></span></div>
-                <div class="single-nav-header" id="nav-admin-label" onclick="switchTab('user_admin', this)">Quản lý tài khoản</div>
+            <div class="acc-group nav-top" id="nav-admin-item" style="display:none;">
+                <div class="acc-header" onclick="navToggle('nav-admin-item')">
+                    <span class="nav-title"><span class="nav-num"></span><span>Hệ thống</span></span><span class="acc-chevron">▾</span>
+                </div>
+                <div class="acc-body">
+                    <div class="single-nav-header" id="nav-import-label" style="display:none;" onclick="switchTab('data_import', this)">Cập nhật dữ liệu</div>
+                    <div class="single-nav-header" id="nav-check-label" onclick="switchTab('data_check', this)">Kiểm tra dữ liệu <span class="nav-count" id="navCheckCount"></span></div>
+                    <div class="single-nav-header" id="nav-admin-label" onclick="switchTab('user_admin', this)">Quản lý tài khoản</div>
+                </div>
             </div>
         </div>
         <div class="sidebar-footer">
@@ -2130,6 +2150,7 @@ function applyUserPermissions(user) {
     document.getElementById("nav-admin-item").style.display = "block";
     document.getElementById("nav-admin-label").innerText = isAdmin ? "Quản lý tài khoản" : "Đổi mật khẩu";
     document.getElementById("nav-import-label").style.display = isAdmin && !OFFLINE_INITIAL_PAYLOAD ? "block" : "none";
+    navNumber();
     if (!tabAllowed(CURRENT_TAB)) goRoleHome();
     renderUserTable();
 }
@@ -2218,6 +2239,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         hydrateDashboardPayload(OFFLINE_INITIAL_PAYLOAD);
         applyUserPermissions(CURRENT_SESSION_AUTH);
         document.getElementById("nav-admin-item").style.display = "none";
+        navNumber();
         return;
     }
     const token = getStoredToken();
@@ -2597,6 +2619,24 @@ function switchTab(tabName, el) {
     updatePerfChip();
 }
 
+// ===== Menu trái (17/12/2026): đánh số theo mục được xem, mặc định thu gọn, mục có trang đang mở tự mở =====
+function navToggle(id) { const g = document.getElementById(id); if (g) g.classList.toggle('open'); }
+function navReveal(el) {
+    document.querySelectorAll('.acc-group.has-active').forEach(g => g.classList.remove('has-active'));
+    let g = el && el.closest ? el.closest('.acc-group') : null;
+    while (g) { g.classList.add('open', 'has-active'); g = g.parentElement && g.parentElement.closest('.acc-group'); }
+}
+function navNumber() {
+    const shown = g => g.style.display !== 'none';
+    document.querySelectorAll('.nav-scroll-area .nav-num').forEach(n => { n.textContent = ''; });
+    [...document.querySelectorAll('.nav-scroll-area > .nav-top')].filter(shown).forEach((g, i) => {
+        const n = g.querySelector(':scope > .acc-header .nav-num'); if (n) n.textContent = String(i + 1);
+        [...g.querySelectorAll(':scope > .acc-body > .nav-subgroup')].filter(shown).forEach((s, j) => {
+            const m = s.querySelector(':scope > .acc-header .nav-num'); if (m) m.textContent = `${i + 1}.${j + 1}`;
+        });
+    });
+}
+
 // Quyết toán dầu: tab Đội 1 (khoán dầu – đang phát triển) / Đội 2 (so định mức GPS – đang chạy). 17/12/2026
 let QT_TEAM = '2';
 function qtShowTeam(team, fromNav) {
@@ -2618,6 +2658,7 @@ function switchTabImpl(tabName, el) {
     CURRENT_TAB = tabName;
     document.querySelectorAll('.sub-nav-item, .single-nav-header').forEach(item => item.classList.remove('active'));
     if (el) el.classList.add('active');
+    navReveal(el);
     triggerPageAnimation();
     updateSyncBadgeLabel();
 
