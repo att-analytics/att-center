@@ -567,7 +567,7 @@ details.card[open] > summary::before { content: "▾ "; }
             </div>
             <div class="acc-group open" id="acc-fuel">
                 <div class="acc-header" onclick="document.getElementById('acc-fuel').classList.toggle('open')">
-                    <span>Nhiên liệu · Xe lương chuyến</span><span class="acc-chevron">▾</span>
+                    <span>Nhiên liệu · Đội 2</span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
                     <div class="sub-nav-item active" onclick="switchTab('year_overview', this)">Tổng quan theo tháng</div>
@@ -590,7 +590,7 @@ details.card[open] > summary::before { content: "▾ "; }
                     <span>Kế toán</span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
-                    <div class="sub-nav-item" onclick="switchTab('ketoan_qt', this)">Quyết toán dầu đội 1</div>
+                    <div class="sub-nav-item" onclick="switchTab('ketoan_qt', this)">Quyết toán dầu đội 2</div>
                     <div class="sub-nav-item" onclick="switchTab('cost_salary', this)">Lương tài xế</div>
                 </div>
             </div>
@@ -624,7 +624,7 @@ details.card[open] > summary::before { content: "▾ "; }
     <div class="main page-animate" id="main-container">
         <div class="top-header">
             <div>
-                <div class="sub-cat" id="pageGroup">Nhiên liệu · Xe lương chuyến</div>
+                <div class="sub-cat" id="pageGroup">Nhiên liệu · Đội 2</div>
                 <div class="main-title" id="pageTitle">Tổng quan theo tháng</div>
                 <div class="sub-desc" id="pageDesc">Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu theo kỳ lương.</div>
             </div>
@@ -1466,15 +1466,15 @@ const TAB_META = {
     leader_year: ["Điều vận", "Báo cáo theo tháng", "Sản lượng lệnh theo loại lệnh, khách hàng và đầu xe theo kỳ lương."],
     exec_report: ["Điều vận", "Báo cáo tổng quan", "Tóm tắt sản lượng vận tải theo tuần hoặc tháng để trình bày với cấp trên; in được 1 trang A4 hoặc trình chiếu."],
     leader_week: ["Điều vận", "Báo cáo theo tuần", "Sản lượng lệnh theo ngày, khách hàng và đầu xe trong các tuần gần nhất."],
-    year_overview: ["Nhiên liệu · Xe lương chuyến", "Tổng quan theo tháng", "Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu theo kỳ lương."],
-    week_overview: ["Nhiên liệu · Xe lương chuyến", "Tổng quan theo tuần", "Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu theo tuần."],
-    reconcile: ["Nhiên liệu · Xe lương chuyến", "Đối soát đổ dầu", "Đối chiếu từng lần đổ dầu thanh toán qua Dibee với lượng dầu cảm biến GPS ghi nhận vào bình, theo từng xe từng ngày."],
-    ketoan_qt: ["Kế toán", "Quyết toán dầu đội 1", "Quyết toán dầu hằng kỳ cho xe Lương chuyến: số liệu GPS / Dibee / Leader tự điền, Kế toán và Admin điền định mức quyết toán, Admin duyệt, Kế toán chốt kỳ và xuất Excel theo mẫu."],
+    year_overview: ["Nhiên liệu · Đội 2", "Tổng quan theo tháng", "Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu theo kỳ lương."],
+    week_overview: ["Nhiên liệu · Đội 2", "Tổng quan theo tuần", "Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu theo tuần."],
+    reconcile: ["Nhiên liệu · Đội 2", "Đối soát đổ dầu", "Đối chiếu từng lần đổ dầu thanh toán qua Dibee với lượng dầu cảm biến GPS ghi nhận vào bình, theo từng xe từng ngày."],
+    ketoan_qt: ["Kế toán", "Quyết toán dầu đội 2", "Quyết toán dầu hằng kỳ cho xe Đội 2 (so tiêu hao GPS với định mức): số liệu GPS / Dibee / Leader tự điền, Kế toán và Admin điền định mức quyết toán, Admin duyệt, Kế toán chốt kỳ và xuất Excel theo mẫu."],
     dieudo_home: ["Sổ điều độ", "Sổ điều độ", "Kiểm tra sổ điều độ so với lệnh Leader."],
     cost_salary: ["Kế toán", "Lương tài xế", "Tạm tính thu nhập tài xế theo chính sách lương và dữ liệu lệnh Leader (đang chuẩn bị)."],
     fuel_price: ["Chi phí vận hành", "Giá dầu thị trường", "Giá DO 0,05S theo giá chuẩn Petrolimex vùng 1, đối chiếu giá trần Bộ Công Thương, các nhà bán lẻ và giá ALC thực trả tại trạm (Dibee)."],
     cost_calc: ["Chi phí vận hành", "Tính cost vận chuyển", "Ước tính chi phí một chuyến: dầu, lương, BOT, hao mòn và chi phí khác (đang chuẩn bị)."],
-    norm: ["Nhiên liệu · Xe lương chuyến", "Định mức & hao phí", "Lượng dầu tiêu thụ vượt định mức (phần trên ĐM + 2 L/100km, tính theo ngày, đã bù kẹt xe) và chi phí quy đổi theo giá dầu bình quân của kỳ."],
+    norm: ["Nhiên liệu · Đội 2", "Định mức & hao phí", "Lượng dầu tiêu thụ vượt định mức (phần trên ĐM + 2 L/100km, tính theo ngày, đã bù kẹt xe) và chi phí quy đổi theo giá dầu bình quân của kỳ."],
     data_import: ["Hệ thống", "Cập nhật dữ liệu", "Tải file xuất từ hệ thống GPS / Dibee / Leader; trang tự chuẩn hoá định dạng, ghi vào Google Sheet và cập nhật dashboard."],
     data_check: ["Hệ thống", "Kiểm tra dữ liệu", "Các vấn đề phát hiện khi đọc Google Sheet ở lần cập nhật gần nhất: dữ liệu thiếu, biển số lạ, số liệu bất thường, nguồn chậm cập nhật."],
     user_admin: ["Hệ thống", "Quản lý tài khoản", "Tạo, xoá, đổi mật khẩu và phân quyền tài khoản. Mọi thao tác được kiểm tra quyền trên máy chủ."]
@@ -4720,7 +4720,7 @@ function renderExecMonthCompare(RC, curKy, cutDate, opt) {
 }
 
 // =====================================================================
-//  MỤC KẾ TOÁN – QUYẾT TOÁN DẦU ĐỘI 1 (trang web)
+//  MỤC KẾ TOÁN – QUYẾT TOÁN DẦU ĐỘI 2 (trang web; trước 17/12/2026 gọi là đội 1)
 //  Máy chủ: apps-script/KeToan.gs (action qt_*). Dữ liệu: Google Sheet "ATT-Kế toán".
 //  Xuất Excel theo mẫu "Báo cáo tiêu hao nhiên liệu T10-26" (trình duyệt tự tạo file .xlsx, không cần thư viện ngoài).
 // =====================================================================
@@ -4882,7 +4882,7 @@ function qtRender(loading) {
     if (!d.ok) { root.innerHTML = html + `<div class="card"><div class="qt-msg err" style="display:block;">${qtEsc(d.message)}</div></div>`; return; }
     if (!exists) {
         root.innerHTML = html + `<div class="card placeholder-card"><div class="section-heading">Kỳ ${qtEsc(QT.ky)} chưa có bản quyết toán</div>
-            <div class="chart-note">Bấm <b>Tạo bản nháp</b>: hệ thống lấy số liệu GPS (tồn đầu, lít đổ, lít rút, tồn cuối, km), Dibee (lít đổ, ĐGBQ), Leader (tài xế) và Data box (ĐM lý thuyết) của các xe Lương chuyến, rồi chụp lại để xuất file về sau không đổi.</div>
+            <div class="chart-note">Bấm <b>Tạo bản nháp</b>: hệ thống lấy số liệu GPS (tồn đầu, lít đổ, lít rút, tồn cuối, km), Dibee (lít đổ, ĐGBQ), Leader (tài xế) và Data box (ĐM lý thuyết) của các xe Đội 2, rồi chụp lại để xuất file về sau không đổi.</div>
             <ul class="plain-list"><li>Kế toán / Admin điền <b>ĐM quyết toán</b>; Admin điền <b>Duyệt mức QT</b>.</li><li>Duyệt từng lần <b>rút dầu</b>; xử lý các ngày <b>lệch đổ dầu Dibee − GPS</b> (đổ ngoài hệ thống, ghi phiếu…).</li><li>Kế toán <b>chốt kỳ</b> rồi <b>xuất Excel</b> theo mẫu tháng 10.</li></ul></div>`;
         return;
     }
@@ -4899,7 +4899,7 @@ function qtRender(loading) {
         <div class="kpi-card ${noDuyet ? 'st-warn' : 'st-good'}"><div class="kpi-title">Dòng chưa có Duyệt mức QT</div><div class="kpi-val">${noDuyet}<small>/ ${rows.length}</small></div><div class="kpi-sub">${info.soXe} xe · ĐM thực tế cả đội ${qtF(totKm ? tot('tieuThu') / totKm * 100 : 0)} L/100km</div></div>
         <div class="kpi-card ${rutPend ? 'st-warn' : 'st-good'}"><div class="kpi-title">Lần rút dầu chưa duyệt</div><div class="kpi-val">${rutPend}<small>/ ${(d.rut || []).length}</small></div><div class="kpi-sub">${qtF(tot('rut'))} L rút (GPS) · ${qtF(tot('rutLoai'))} L loại khỏi tiêu thụ</div></div>
     </div>`;
-    if (info.thieuGps) html += `<div class="qt-msg warn" style="display:block;">Xe Lương chuyến không có số liệu GPS trong kỳ: ${qtEsc(info.thieuGps)}.</div>`;
+    if (info.thieuGps) html += `<div class="qt-msg warn" style="display:block;">Xe Đội 2 không có số liệu GPS trong kỳ: ${qtEsc(info.thieuGps)}.</div>`;
     html += qtTableHtml(rows, cfg, locked, can) + qtRutHtml(d.rut || [], locked, can) + qtDoHtml(d.dos || [], rows, locked, can) + qtLogHtml(d.log || []) + (can.config ? qtConfigHtml(d.config || {}) : '');
     root.innerHTML = html;
 }
@@ -5723,7 +5723,7 @@ function qtBuildWorkbook(d) {
     // ---------- 3. Thống kê ----------
     const cfg = { thuongApDung: String((d.config || {}).THUONG_AP_DUNG || '').toUpperCase() === 'TRUE' };
     const T = X.addSheet('Thống kê', { selected: true, widths: { 0: 5, 1: 12, 2: 19, 3: 24, 4: 10, 5: 9, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 10, 12: 11, 13: 11, 14: 11, 15: 11, 16: 11, 17: 11, 18: 30, 19: 22, 20: 26, 21: 11, 22: 11, 23: 14, 24: 13, 25: 13 }, hiddenCols: [], landscape: true, zoom: 90 });
-    X.set(T, 1, 1, `Báo cáo tiêu hao nhiên liệu – Quyết toán dầu đội 1 kỳ ${ky}`, st.title); T.merges.push('B1:O1');
+    X.set(T, 1, 1, `Báo cáo tiêu hao nhiên liệu – Quyết toán dầu đội 2 kỳ ${ky}`, st.title); T.merges.push('B1:O1');
     X.set(T, 2, 1, locked ? `Đã chốt: ${info.lockedBy} lúc ${info.lockedAt}` : `BẢN NHÁP – chưa chốt (cập nhật ${info.updated} bởi ${info.updatedBy})`, locked ? st.subB : st.draft); T.merges.push('B2:O2');
     X.set(T, 3, 1, repTxt, st.sub); T.merges.push('B3:O3');
     X.set(T, 3, 22, 'ĐGBQ (đ/L):', st.subB); X.set(T, 3, 23, qtDg(info), X.style({ b: true, fmt: '#,##0', fill: 'FFF2CC', border: B }));
