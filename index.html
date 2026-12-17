@@ -46,9 +46,21 @@ body.sidebar-collapsed .handle-icon { transform: rotate(180deg); }
 .acc-header { padding: 6px 10px; color: #7E8FA3; font-size: 10.5px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none; }
 .acc-header:hover { color: #CBD5E1; }
 .acc-chevron { font-size: 10px; transition: transform 0.2s ease; }
-.acc-group.open .acc-chevron { transform: rotate(180deg); }
+.acc-group.open > .acc-header .acc-chevron { transform: rotate(180deg); }
 .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
-.acc-group.open .acc-body { max-height: 360px; }
+.acc-group.open > .acc-body { max-height: 900px; }
+/* Nhóm con trong "Tổng hợp báo cáo ATT" (17/12/2026) */
+.nav-subgroup { margin: 2px 0 8px; }
+.nav-subgroup > .acc-header { padding: 4px 10px 4px 12px; font-size: 10px; color: #5F7189; letter-spacing: 0.6px; }
+.nav-subgroup > .acc-body .sub-nav-item { padding-left: 20px; }
+/* Tab Đội 1 / Đội 2 trang Quyết toán dầu */
+.qt-team-tabs { display: flex; gap: 6px; margin: 0 0 14px; border-bottom: 1px solid var(--line, #E2E8F0); }
+.qt-team-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; font: inherit; font-size: 13.5px; font-weight: 600; color: #64748B; cursor: pointer; margin-bottom: -1px; }
+.qt-team-tab:hover { color: #0F172A; }
+.qt-team-tab.active { color: #0F172A; border-bottom-color: var(--brand); }
+.dev-card { text-align: center; padding: 36px 24px; }
+.dev-card .chart-note { max-width: 640px; margin: 8px auto 0; }
+.dev-badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; margin-bottom: 12px; }
 .sub-nav-item { padding: 8px 10px 8px 12px; color: #C3CEDB; cursor: pointer; font-size: 13px; font-weight: 500; border-radius: 6px; margin-bottom: 1px; border-left: 3px solid transparent; transition: background 0.15s ease, color 0.15s ease; }
 .sub-nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
 .sub-nav-item.active { background: rgba(10,162,232,0.14); color: #fff; font-weight: 600; border-left-color: var(--brand); }
@@ -555,34 +567,42 @@ details.card[open] > summary::before { content: "▾ "; }
             <div class="brand-sub">ATT CENTER</div>
         </div>
         <div class="nav-scroll-area">
-            <div class="acc-group open" id="acc-leader">
-                <div class="acc-header" onclick="document.getElementById('acc-leader').classList.toggle('open')">
-                    <span>Điều vận</span><span class="acc-chevron">▾</span>
+            <!-- Menu sắp lại 17/12/2026 theo chủ ATT -->
+            <div class="acc-group open" id="acc-baocao">
+                <div class="acc-header" onclick="document.getElementById('acc-baocao').classList.toggle('open')">
+                    <span>Tổng hợp báo cáo ATT</span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
-                    <div class="sub-nav-item" onclick="switchTab('exec_report', this)">Báo cáo tổng quan</div>
-                    <div class="sub-nav-item" onclick="switchTab('leader_year', this)">Báo cáo theo tháng</div>
-                    <div class="sub-nav-item" onclick="switchTab('leader_week', this)">Báo cáo theo tuần</div>
-                </div>
-            </div>
-            <div class="acc-group open" id="acc-fuel">
-                <div class="acc-header" onclick="document.getElementById('acc-fuel').classList.toggle('open')">
-                    <span>Nhiên liệu · Đội 2</span><span class="acc-chevron">▾</span>
-                </div>
-                <div class="acc-body">
-                    <div class="sub-nav-item active" onclick="switchTab('year_overview', this)">Tổng quan theo tháng</div>
-                    <div class="sub-nav-item" onclick="switchTab('week_overview', this)">Tổng quan theo tuần</div>
-                    <div class="sub-nav-item" onclick="switchTab('reconcile', this)">Đối soát đổ dầu</div>
-                    <div class="sub-nav-item" onclick="switchTab('norm', this)">Định mức &amp; hao phí</div>
+                    <div class="acc-group nav-subgroup open" id="acc-leader">
+                        <div class="acc-header" onclick="document.getElementById('acc-leader').classList.toggle('open')">
+                            <span>Điều vận</span><span class="acc-chevron">▾</span>
+                        </div>
+                        <div class="acc-body">
+                            <div class="sub-nav-item" onclick="switchTab('exec_report', this)">Tổng quan</div>
+                            <div class="sub-nav-item" onclick="switchTab('leader_year', this)">BC Tháng</div>
+                            <div class="sub-nav-item" onclick="switchTab('leader_week', this)">BC Tuần</div>
+                        </div>
+                    </div>
+                    <div class="acc-group nav-subgroup open" id="acc-fuel">
+                        <div class="acc-header" onclick="document.getElementById('acc-fuel').classList.toggle('open')">
+                            <span>Nhiên liệu</span><span class="acc-chevron">▾</span>
+                        </div>
+                        <div class="acc-body">
+                            <div class="sub-nav-item active" onclick="switchTab('year_overview', this)">BC Tháng</div>
+                            <div class="sub-nav-item" onclick="switchTab('week_overview', this)">BC Tuần</div>
+                            <div class="sub-nav-item" onclick="switchTab('reconcile', this)">Đối soát đổ dầu</div>
+                            <div class="sub-nav-item" onclick="switchTab('fuel_price', this)">Giá dầu</div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="acc-group open" id="acc-dieudo">
                 <div class="acc-header" onclick="document.getElementById('acc-dieudo').classList.toggle('open')">
-                    <span>Sổ điều độ</span><span class="acc-chevron">▾</span>
+                    <span>Sổ điều độ (Leader)</span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
-                    <div class="sub-nav-item" onclick="location.href='dieu-do.html'" title="Mở trang Kiểm tra sổ điều độ">Kiểm tra sổ điều độ ↗</div>
-                    <div class="sub-nav-item" onclick="location.href='ghi-neo-spvb.html'" title="Gửi file NEO LAP, robot điền giờ vào / ra kho SPVB Đức Hoà">Ghi neo SPVB ↗</div>
+                    <div class="sub-nav-item" onclick="location.href='dieu-do.html'" title="Mở trang Cảnh báo điều độ (kiểm tra sổ điều độ so với lệnh Leader)">Cảnh báo điều độ ↗</div>
+                    <div class="sub-nav-item" onclick="location.href='ghi-neo-spvb.html'" title="Gửi file NEO LAP, robot điền giờ vào / ra kho SPVB Đức Hoà (Long An)">Ghi neo SPVB LA ↗</div>
                 </div>
             </div>
             <div class="acc-group open" id="acc-ketoan" style="display:none;">
@@ -590,20 +610,20 @@ details.card[open] > summary::before { content: "▾ "; }
                     <span>Kế toán</span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
-                    <div class="sub-nav-item" onclick="switchTab('ketoan_qt', this)">Quyết toán dầu đội 2</div>
+                    <div class="sub-nav-item" onclick="switchTab('ketoan_qt', this)">Quyết toán dầu</div>
                     <div class="sub-nav-item" onclick="switchTab('cost_salary', this)">Lương tài xế</div>
                 </div>
             </div>
-            <!-- Chi phí vận hành: tạm ẩn (07/12/2026), mở lại khi các trang xây dựng xong -->
-            <div class="acc-group open" id="acc-cost" style="display:none;">
-                <div class="acc-header" onclick="document.getElementById('acc-cost').classList.toggle('open')">
-                    <span>Chi phí vận hành</span><span class="acc-chevron">▾</span>
+            <div class="acc-group open" id="acc-info" style="display:none;">
+                <div class="acc-header" onclick="document.getElementById('acc-info').classList.toggle('open')">
+                    <span>Thông tin</span><span class="acc-chevron">▾</span>
                 </div>
                 <div class="acc-body">
-                    <div class="sub-nav-item" onclick="switchTab('fuel_price', this)">Giá dầu thị trường</div>
-                    <div class="sub-nav-item" onclick="switchTab('cost_calc', this)">Tính cost vận chuyển</div>
+                    <div class="sub-nav-item" onclick="switchTab('info_drivers', this)">Danh sách tài xế</div>
+                    <div class="sub-nav-item" onclick="switchTab('info_vehicles', this)">Danh sách phương tiện</div>
                 </div>
             </div>
+            <!-- Tính cost vận chuyển: tạm ẩn, mở lại khi trang xây dựng xong (Giá dầu đã chuyển sang mục Nhiên liệu 17/12/2026) -->
             <div class="single-nav-group" id="nav-admin-item" style="display:none;">
                 <div class="acc-header" style="cursor:default;"><span>Hệ thống</span></div>
                 <div class="single-nav-header" id="nav-import-label" style="display:none;" onclick="switchTab('data_import', this)">Cập nhật dữ liệu</div>
@@ -624,8 +644,8 @@ details.card[open] > summary::before { content: "▾ "; }
     <div class="main page-animate" id="main-container">
         <div class="top-header">
             <div>
-                <div class="sub-cat" id="pageGroup">Nhiên liệu · Đội 2</div>
-                <div class="main-title" id="pageTitle">Tổng quan theo tháng</div>
+                <div class="sub-cat" id="pageGroup">Báo cáo ATT · Nhiên liệu</div>
+                <div class="main-title" id="pageTitle">BC Tháng</div>
                 <div class="sub-desc" id="pageDesc">Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu theo kỳ lương.</div>
             </div>
             <span id="badgeInfo" class="sync-pill">Dữ liệu cập nhật tới ngày --/--/----</span>
@@ -963,14 +983,27 @@ details.card[open] > summary::before { content: "▾ "; }
             </div>
         </div>
 
-        <div id="ketoan-content-wrapper" style="display:none;"><div id="qtRoot"></div></div>
+        <div id="ketoan-content-wrapper" style="display:none;">
+            <div class="qt-team-tabs" role="tablist">
+                <button type="button" class="qt-team-tab" id="qtTeamTab1" role="tab" onclick="qtShowTeam('1')">Đội 1 · Khoán dầu</button>
+                <button type="button" class="qt-team-tab active" id="qtTeamTab2" role="tab" onclick="qtShowTeam('2')">Đội 2 · So định mức GPS</button>
+            </div>
+            <div id="qtTeam1Panel" style="display:none;">
+                <div class="card placeholder-card dev-card">
+                    <div class="dev-badge">ĐANG TRONG QUÁ TRÌNH PHÁT TRIỂN</div>
+                    <div class="section-heading">Quyết toán dầu Đội 1 (khoán dầu)</div>
+                    <div class="chart-note">Trang sẽ tính quyết toán dầu khoán cho xe Đội 1 theo từng kỳ lương. Hiện chưa dùng được.</div>
+                </div>
+            </div>
+            <div id="qtRoot"></div>
+        </div>
         <div id="dieudo-content-wrapper" style="display:none;">
             <div class="card placeholder-card">
                 <div class="section-heading">Sổ điều độ</div>
                 <div class="chart-note">Đối chiếu sổ điều độ với lệnh Leader: robot tải lại Leader và dò lỗi, hoặc tải file Leader lên để kiểm tra.</div>
-                <button class="alc-btn-primary" onclick="location.href='dieu-do.html'">Mở Kiểm tra sổ điều độ ↗</button>
+                <button class="alc-btn-primary" onclick="location.href='dieu-do.html'">Mở Cảnh báo điều độ ↗</button>
                 <div class="chart-note" style="margin-top:14px;">Ghi neo SPVB: gửi file NEO LAP (đã có cont, xe), robot điền giờ vào kho, ra cổng và thời gian chờ theo Leader + GPS.</div>
-                <button class="alc-btn-primary" onclick="location.href='ghi-neo-spvb.html'">Mở Ghi neo SPVB ↗</button>
+                <button class="alc-btn-primary" onclick="location.href='ghi-neo-spvb.html'">Mở Ghi neo SPVB LA ↗</button>
             </div>
         </div>
 
@@ -1028,6 +1061,20 @@ details.card[open] > summary::before { content: "▾ "; }
                     <div class="table-scroll-box" style="max-height:560px;">
                         <table class="fp-table"><thead id="fpHead"></thead><tbody id="fpBody"></tbody></table>
                     </div>
+                </div>
+            </div>
+            <div id="panelDrivers" class="cost-panel">
+                <div class="card placeholder-card dev-card">
+                    <div class="dev-badge">ĐANG TRONG QUÁ TRÌNH PHÁT TRIỂN</div>
+                    <div class="section-heading">Danh sách tài xế</div>
+                    <div class="chart-note">Hồ sơ từng tài xế: SĐT, ngày sinh, CCCD, GPLX (hạng, số, hạn), ngày vào làm, xe đang được bàn giao, lịch nghỉ. Thêm mới và sửa trực tiếp trên trang. Dữ liệu lưu ở CSDL ATT trên máy robot; trang dùng được khi web kết nối xong CSDL.</div>
+                </div>
+            </div>
+            <div id="panelVehicles" class="cost-panel">
+                <div class="card placeholder-card dev-card">
+                    <div class="dev-badge">ĐANG TRONG QUÁ TRÌNH PHÁT TRIỂN</div>
+                    <div class="section-heading">Danh sách phương tiện</div>
+                    <div class="chart-note">Hồ sơ từng đầu kéo / xe tải và rơ mooc: dòng xe, đội (Đội 1 / Đội 2 / Trực NM), định mức, tài xế được bàn giao, giấy tờ kèm ảnh và hạn đăng kiểm. Thay cho sheet Data box. Trang dùng được khi web kết nối xong CSDL.</div>
                 </div>
             </div>
             <div id="panelCost" class="cost-panel">
@@ -1463,18 +1510,20 @@ const STANDARD_CMD_LIST = [
 ];
 
 const TAB_META = {
-    leader_year: ["Điều vận", "Báo cáo theo tháng", "Sản lượng lệnh theo loại lệnh, khách hàng và đầu xe theo kỳ lương."],
-    exec_report: ["Điều vận", "Báo cáo tổng quan", "Tóm tắt sản lượng vận tải theo tuần hoặc tháng để trình bày với cấp trên; in được 1 trang A4 hoặc trình chiếu."],
-    leader_week: ["Điều vận", "Báo cáo theo tuần", "Sản lượng lệnh theo ngày, khách hàng và đầu xe trong các tuần gần nhất."],
-    year_overview: ["Nhiên liệu · Đội 2", "Tổng quan theo tháng", "Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu theo kỳ lương."],
-    week_overview: ["Nhiên liệu · Đội 2", "Tổng quan theo tuần", "Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu theo tuần."],
-    reconcile: ["Nhiên liệu · Đội 2", "Đối soát đổ dầu", "Đối chiếu từng lần đổ dầu thanh toán qua Dibee với lượng dầu cảm biến GPS ghi nhận vào bình, theo từng xe từng ngày."],
-    ketoan_qt: ["Kế toán", "Quyết toán dầu đội 2", "Quyết toán dầu hằng kỳ cho xe Đội 2 (so tiêu hao GPS với định mức): số liệu GPS / Dibee / Leader tự điền, Kế toán và Admin điền định mức quyết toán, Admin duyệt, Kế toán chốt kỳ và xuất Excel theo mẫu."],
-    dieudo_home: ["Sổ điều độ", "Sổ điều độ", "Kiểm tra sổ điều độ so với lệnh Leader."],
+    leader_year: ["Báo cáo ATT · Điều vận", "BC Tháng", "Sản lượng lệnh theo loại lệnh, khách hàng và đầu xe theo kỳ lương."],
+    exec_report: ["Báo cáo ATT · Điều vận", "Tổng quan", "Tóm tắt sản lượng vận tải theo tuần hoặc tháng để trình bày với cấp trên; in được 1 trang A4 hoặc trình chiếu."],
+    leader_week: ["Báo cáo ATT · Điều vận", "BC Tuần", "Sản lượng lệnh theo ngày, khách hàng và đầu xe trong các tuần gần nhất."],
+    year_overview: ["Báo cáo ATT · Nhiên liệu", "BC Tháng", "Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu xe Đội 2 theo kỳ lương."],
+    week_overview: ["Báo cáo ATT · Nhiên liệu", "BC Tuần", "Quãng đường, tiêu thụ và suất tiêu hao nhiên liệu xe Đội 2 theo tuần."],
+    reconcile: ["Báo cáo ATT · Nhiên liệu", "Đối soát đổ dầu", "Xe Đội 2: đối chiếu từng lần đổ dầu thanh toán qua Dibee với lượng dầu cảm biến GPS ghi nhận vào bình, theo từng xe từng ngày."],
+    ketoan_qt: ["Kế toán", "Quyết toán dầu", "Đội 2: quyết toán dầu hằng kỳ cho xe Đội 2 (so tiêu hao GPS với định mức): số liệu GPS / Dibee / Leader tự điền, Kế toán và Admin điền định mức quyết toán, Admin duyệt, Kế toán chốt kỳ và xuất Excel theo mẫu."],
+    dieudo_home: ["Sổ điều độ (Leader)", "Sổ điều độ", "Kiểm tra sổ điều độ so với lệnh Leader."],
     cost_salary: ["Kế toán", "Lương tài xế", "Tạm tính thu nhập tài xế theo chính sách lương và dữ liệu lệnh Leader (đang chuẩn bị)."],
-    fuel_price: ["Chi phí vận hành", "Giá dầu thị trường", "Giá DO 0,05S theo giá chuẩn Petrolimex vùng 1, đối chiếu giá trần Bộ Công Thương, các nhà bán lẻ và giá ALC thực trả tại trạm (Dibee)."],
+    fuel_price: ["Báo cáo ATT · Nhiên liệu", "Giá dầu", "Giá DO 0,05S theo giá chuẩn Petrolimex vùng 1, đối chiếu giá trần Bộ Công Thương, các nhà bán lẻ và giá ALC thực trả tại trạm (Dibee)."],
     cost_calc: ["Chi phí vận hành", "Tính cost vận chuyển", "Ước tính chi phí một chuyến: dầu, lương, BOT, hao mòn và chi phí khác (đang chuẩn bị)."],
-    norm: ["Nhiên liệu · Đội 2", "Định mức & hao phí", "Lượng dầu tiêu thụ vượt định mức (phần trên ĐM + 2 L/100km, tính theo ngày, đã bù kẹt xe) và chi phí quy đổi theo giá dầu bình quân của kỳ."],
+    info_drivers: ["Thông tin", "Danh sách tài xế", "Hồ sơ tài xế (đang phát triển, dữ liệu từ CSDL ATT)."],
+    info_vehicles: ["Thông tin", "Danh sách phương tiện", "Hồ sơ đầu kéo, xe tải, rơ mooc (đang phát triển, dữ liệu từ CSDL ATT)."],
+    norm: ["Báo cáo ATT · Nhiên liệu", "Định mức & hao phí", "Lượng dầu tiêu thụ vượt định mức (phần trên ĐM + 2 L/100km, tính theo ngày, đã bù kẹt xe) và chi phí quy đổi theo giá dầu bình quân của kỳ."],
     data_import: ["Hệ thống", "Cập nhật dữ liệu", "Tải file xuất từ hệ thống GPS / Dibee / Leader; trang tự chuẩn hoá định dạng, ghi vào Google Sheet và cập nhật dashboard."],
     data_check: ["Hệ thống", "Kiểm tra dữ liệu", "Các vấn đề phát hiện khi đọc Google Sheet ở lần cập nhật gần nhất: dữ liệu thiếu, biển số lạ, số liệu bất thường, nguồn chậm cập nhật."],
     user_admin: ["Hệ thống", "Quản lý tài khoản", "Tạo, xoá, đổi mật khẩu và phân quyền tài khoản. Mọi thao tác được kiểm tra quyền trên máy chủ."]
@@ -1788,6 +1837,8 @@ function applyStartView() {
 // Không áp dụng cho chế độ nhúng (?embed=1) và bản offline. ?view=exec cũ vẫn chạy khi địa chỉ không có #trang.
 const ROUTE_FILTERS = [['nam', 'selYear'], ['tu', 'selStart'], ['den', 'selEnd'], ['tuTuan', 'selWeekStart'], ['denTuan', 'selWeekEnd'],
     ['khach', 'selCustomer'], ['doi', 'selTeam'], ['dong', 'selLine'], ['xe', 'selVehicle']];
+// Trang đã bỏ khỏi menu (17/12/2026): link cũ mở trang thay thế
+const TAB_REMOVED = { norm: 'year_overview' };
 const ROUTE_REPORT_TABS = ['leader_year', 'leader_week', 'year_overview', 'week_overview', 'reconcile', 'norm'];
 const ROUTE_WATCH_IDS = new Set(ROUTE_FILTERS.map(f => f[1]).concat(['selExecPeriod', 'selExecTeam']));
 let ROUTE_APPLYING = false, ROUTE_READY = false;
@@ -1799,7 +1850,8 @@ function routeRead() {
     const h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
     if (!h) return null;
     const i = h.indexOf('?');
-    const tab = (i < 0 ? h : h.slice(0, i)).trim();
+    let tab = (i < 0 ? h : h.slice(0, i)).trim();
+    if (TAB_REMOVED[tab]) tab = TAB_REMOVED[tab];
     if (!TAB_META[tab]) return null;
     return { tab, p: new URLSearchParams(i < 0 ? '' : h.slice(i + 1)) };
 }
@@ -1821,6 +1873,8 @@ function routeBuild() {
         const per = document.getElementById('selExecPeriod'), team = document.getElementById('selExecTeam');
         if (per && per.value) p.set('ky', per.value);
         if (team && team.value && team.value !== 'ALL') p.set('doi', team.value);
+    } else if (CURRENT_TAB === 'ketoan_qt' && QT_TEAM === '1') {
+        p.set('doi', '1');
     } else if (CURRENT_TAB === 'ketoan_qt' && typeof QT !== 'undefined' && QT.ky) {
         p.set('ky', String(QT.ky).replace('/', '-'));
     }
@@ -1864,9 +1918,11 @@ function routeRestore() {
     ROUTE_APPLYING = true;
     try {
         const ky = (r.p.get('ky') || '').replace('-', '/');
+        if (r.tab === 'ketoan_qt') QT_TEAM = r.p.get('doi') === '1' ? '1' : '2';
         const kyOk = r.tab === 'ketoan_qt' && typeof QT !== 'undefined' && /^\d{2}\/\d{4}$/.test(ky) && ky !== QT.ky;
         if (r.tab === CURRENT_TAB && document.querySelector('.sub-nav-item.active')) {
-            if (kyOk) qtLoad(ky);   // cùng trang Quyết toán, khác kỳ: qtLoad tự hỏi lưu nếu còn ô chưa lưu
+            if (r.tab === 'ketoan_qt') qtShowTeam(QT_TEAM, true);
+            if (kyOk && QT_TEAM === '2') qtLoad(ky);   // cùng trang Quyết toán, khác kỳ: qtLoad tự hỏi lưu nếu còn ô chưa lưu
         } else {
             if (kyOk && !(typeof qtDirtyCount === 'function' && qtDirtyCount())) QT.ky = ky;
             switchTabImpl(r.tab, navElOf(r.tab));
@@ -2033,7 +2089,7 @@ async function handleAlcLogout() {
 
 // ===== Quyền xem theo vai trò (07/12/2026) =====
 // Admin: mọi mục · Viewer: Điều vận + Nhiên liệu · Kế toán: Kế toán + Nhiên liệu · Điều độ: Sổ điều độ
-const ROLE_MENU_GROUPS = ['acc-leader', 'acc-fuel', 'acc-dieudo', 'acc-ketoan'];
+const ROLE_MENU_GROUPS = ['acc-leader', 'acc-fuel', 'acc-dieudo', 'acc-ketoan', 'acc-info'];   // acc-info (Thông tin): chỉ Admin
 const ROLE_MENU = { Viewer: ['acc-leader', 'acc-fuel'], KeToan: ['acc-ketoan', 'acc-fuel'], DieuDo: ['acc-dieudo'] };
 const ROLE_HOME = { Viewer: 'exec_report', KeToan: 'ketoan_qt', DieuDo: 'dieudo_home', Admin: 'exec_report' };
 const ADMIN_TABS = ['data_import', 'data_check'];
@@ -2067,7 +2123,8 @@ function applyUserPermissions(user) {
     const dieuDo = user.role === "DieuDo";
     showPerfChip(isAdmin && !EMBED_MODE);
     const groups = roleGroups(user.role);
-    ROLE_MENU_GROUPS.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = groups.includes(id) && !(id === 'acc-ketoan' && OFFLINE_INITIAL_PAYLOAD) ? '' : 'none'; });
+    ROLE_MENU_GROUPS.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = groups.includes(id) && !((id === 'acc-ketoan' || id === 'acc-info') && OFFLINE_INITIAL_PAYLOAD) ? '' : 'none'; });
+    const bc = document.getElementById('acc-baocao'); if (bc) bc.style.display = groups.includes('acc-leader') || groups.includes('acc-fuel') ? '' : 'none';
     const chk = document.getElementById("nav-check-label"); if (chk) chk.style.display = isAdmin ? '' : 'none';
     const badge = document.getElementById("badgeInfo"); if (badge) badge.style.visibility = dieuDo ? 'hidden' : '';
     document.getElementById("nav-admin-item").style.display = "block";
@@ -2540,7 +2597,23 @@ function switchTab(tabName, el) {
     updatePerfChip();
 }
 
+// Quyết toán dầu: tab Đội 1 (khoán dầu – đang phát triển) / Đội 2 (so định mức GPS – đang chạy). 17/12/2026
+let QT_TEAM = '2';
+function qtShowTeam(team, fromNav) {
+    QT_TEAM = team === '1' ? '1' : '2';
+    document.getElementById('qtTeamTab1').classList.toggle('active', QT_TEAM === '1');
+    document.getElementById('qtTeamTab2').classList.toggle('active', QT_TEAM === '2');
+    document.getElementById('qtTeam1Panel').style.display = QT_TEAM === '1' ? 'block' : 'none';
+    document.getElementById('qtRoot').style.display = QT_TEAM === '2' ? 'block' : 'none';
+    document.getElementById('pageDesc').innerText = QT_TEAM === '1'
+        ? 'Đội 1: quyết toán dầu khoán theo kỳ lương (đang phát triển).'
+        : TAB_META.ketoan_qt[2];
+    if (QT_TEAM === '2') openQuyetToan();
+    if (!fromNav) routeSave(false);
+}
+
 function switchTabImpl(tabName, el) {
+    if (TAB_REMOVED[tabName]) { tabName = TAB_REMOVED[tabName]; el = navElOf(tabName); }
     if (CURRENT_SESSION_AUTH && !tabAllowed(tabName)) { tabName = ROLE_HOME[CURRENT_SESSION_AUTH.role] || 'exec_report'; el = [...document.querySelectorAll('.sub-nav-item')].find(x => (x.getAttribute('onclick') || '').includes(`'${tabName}'`)) || null; }
     CURRENT_TAB = tabName;
     document.querySelectorAll('.sub-nav-item, .single-nav-header').forEach(item => item.classList.remove('active'));
@@ -2560,7 +2633,7 @@ function switchTabImpl(tabName, el) {
         ['report-content-wrapper', 'admin-content-wrapper', 'import-content-wrapper', 'cost-content-wrapper', 'exec-content-wrapper'].forEach(id => { document.getElementById(id).style.display = 'none'; });
         document.body.classList.remove('on-exec');
         if (EXEC_PRESENT) toggleExecPresent(false);
-        if (tabName === 'ketoan_qt') openQuyetToan();
+        if (tabName === 'ketoan_qt') qtShowTeam(QT_TEAM, true);
         return;
     }
     document.getElementById('exec-content-wrapper').style.display = tabName === 'exec_report' ? 'block' : 'none';
@@ -2571,7 +2644,7 @@ function switchTabImpl(tabName, el) {
         renderExecReport();
         return;
     }
-    const COST_TABS = { cost_salary: 'panelSalary', fuel_price: 'panelFuel', cost_calc: 'panelCost' };
+    const COST_TABS = { cost_salary: 'panelSalary', fuel_price: 'panelFuel', cost_calc: 'panelCost', info_drivers: 'panelDrivers', info_vehicles: 'panelVehicles' };
     document.getElementById('cost-content-wrapper').style.display = COST_TABS[tabName] ? 'block' : 'none';
     if (COST_TABS[tabName]) {
         ['report-content-wrapper', 'admin-content-wrapper', 'import-content-wrapper'].forEach(id => { document.getElementById(id).style.display = 'none'; });
