@@ -1089,6 +1089,7 @@ details.card[open] > summary::before { content: "▾ "; }
                     <div class="section-heading">Danh sách tài xế</div>
                     <div class="chart-note">Hồ sơ từng tài xế: SĐT, ngày sinh, CCCD, GPLX (hạng, số, hạn), ngày vào làm, xe đang được bàn giao, lịch nghỉ. Thêm mới và sửa trực tiếp trên trang. Dữ liệu lưu ở CSDL ATT trên máy robot; trang dùng được khi web kết nối xong CSDL.</div>
                 </div>
+                    <div class="chart-note csdl-status" data-csdl-status>Kết nối CSDL: đang kiểm tra…</div>
             </div>
             <div id="panelVehicles" class="cost-panel">
                 <div class="card placeholder-card dev-card">
@@ -1096,6 +1097,7 @@ details.card[open] > summary::before { content: "▾ "; }
                     <div class="section-heading">Danh sách phương tiện</div>
                     <div class="chart-note">Hồ sơ từng đầu kéo / xe tải và rơ mooc: dòng xe, đội (Đội 1 / Đội 2 / Trực NM), định mức, tài xế được bàn giao, giấy tờ kèm ảnh và hạn đăng kiểm. Thay cho sheet Data box. Trang dùng được khi web kết nối xong CSDL.</div>
                 </div>
+                    <div class="chart-note csdl-status" data-csdl-status>Kết nối CSDL: đang kiểm tra…</div>
             </div>
             <div id="panelCost" class="cost-panel">
                 <div class="card placeholder-card">
@@ -1992,6 +1994,46 @@ async function callApi(action, data) {
     return json;
 }
 
+// ================= CỔNG API CSDL trên ATS 03 (hướng b, Code.gs 2.32) =================
+// Vé ký do Apps Script cấp (csdl_ve), hạn 60 phút; địa chỉ cổng cũng do Apps Script trả (thuộc tính CSDL_API_URL),
+// nên đổi đường hầm không phải dựng lại web. Vé chỉ giữ trong bộ nhớ, không lưu trình duyệt.
+let CSDL_VE = null;   // { url, ve, het_han }
+async function csdlVe(force) {
+    if (!force && CSDL_VE && CSDL_VE.het_han - Date.now() > 5 * 60 * 1000) return CSDL_VE;
+    const r = await callApi("csdl_ve");
+    if (!r || !r.ok) { CSDL_VE = null; const e = new Error((r && r.message) || "Không lấy được vé CSDL."); e.chuaCai = !!(r && r.chua_cai); throw e; }
+    CSDL_VE = { url: r.url, ve: r.ve, het_han: r.het_han };
+    return CSDL_VE;
+}
+async function callCsdl(path, opts) {
+    opts = opts || {};
+    for (let lan = 0; lan < 2; lan++) {
+        const v = await csdlVe(lan > 0);
+        let res;
+        try {
+            res = await fetch(v.url + path, Object.assign({}, opts, { headers: Object.assign({}, opts.headers || {}, { Authorization: "Bearer " + v.ve }) }));
+        } catch (e) {
+            throw new Error("Không kết nối được máy chủ CSDL (ATS 03): máy có thể đang tắt, mất mạng hoặc cổng chưa chạy.");
+        }
+        const json = await res.json().catch(() => ({ ok: false, message: "Cổng CSDL trả lời lạ (mã " + res.status + ")." }));
+        if (res.status === 401 && json.het_ve && lan === 0) continue;   // vé hết hạn / khoá đổi -> xin vé mới, thử lại 1 lần
+        if (!res.ok && json.ok !== false) json.ok = false;
+        return json;
+    }
+}
+async function showCsdlStatus() {
+    const els = document.querySelectorAll('[data-csdl-status]');
+    const set = (txt, cls) => els.forEach(el => { el.textContent = txt; el.dataset.state = cls; });
+    set("Kết nối CSDL: đang kiểm tra…", "wait");
+    try {
+        const r = await callCsdl("/toi");
+        if (r && r.ok) set("Kết nối CSDL: ✅ đã thông (cổng bản " + r.ban + ", tài khoản " + r.id + ").", "ok");
+        else set("Kết nối CSDL: ⚠️ " + ((r && r.message) || "cổng từ chối."), "err");
+    } catch (e) {
+        set("Kết nối CSDL: " + (e.chuaCai ? "⏳ cổng chưa cài đặt." : "⚠️ " + e.message), e.chuaCai ? "wait" : "err");
+    }
+}
+
 function showLoginOverlay(msg) {
     const overlay = document.getElementById("alc-login-overlay");
     overlay.classList.remove("login-fade-out");
@@ -2102,6 +2144,7 @@ async function handleAlcLogin() {
 
 async function handleAlcLogout() {
     try { if (CURRENT_TOKEN) await callApi("logout"); } catch (e) {}
+    CSDL_VE = null;
     clearToken();
     await idbClear();
     window.location.reload();
@@ -2691,6 +2734,7 @@ function switchTabImpl(tabName, el) {
         ['report-content-wrapper', 'admin-content-wrapper', 'import-content-wrapper'].forEach(id => { document.getElementById(id).style.display = 'none'; });
         Object.values(COST_TABS).forEach(id => { document.getElementById(id).style.display = id === COST_TABS[tabName] ? 'block' : 'none'; });
         if (tabName === 'fuel_price') openFuelPricePage();
+        if (tabName === 'info_drivers' || tabName === 'info_vehicles') showCsdlStatus();
         return;
     }
     document.getElementById('import-content-wrapper').style.display = tabName === 'data_import' ? 'block' : 'none';
