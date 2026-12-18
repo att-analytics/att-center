@@ -588,6 +588,21 @@ span.tx-sum-i { cursor: default; }
 .tx-zip-nhom { display: grid; gap: 6px; margin: 10px 0; font-size: 13px; }
 @media (max-width: 640px) { .tx-modal { padding: 0; } .tx-modal-box { border-radius: 0; min-height: 100vh; } }
 
+/* ===== Hệ thống › Đo tốc độ (18/12/2026) ===== */
+.td-dau { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.td-nut { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.td-muted { color: #64748B; font-size: 12px; }
+.td-tom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 14px 0 10px; }
+.td-bang td, .td-bang th { vertical-align: top; }
+.td-bang td.td-trang { font-weight: 600; color: #0F172A; background: #F8FAFC; }
+.td-bang td.num small { display: block; font-size: 11px; font-weight: 600; }
+.td-tot { color: #047857; } .td-xau { color: #B91C1C; }
+.td-muc { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.td-nhanh { background: #DCFCE7; color: #166534; } .td-vua { background: #FEF3C7; color: #92400E; }
+.td-cham { background: #FEE2E2; color: #991B1B; } .td-loi { background: #E5E7EB; color: #374151; }
+.td-noi { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11.5px; white-space: nowrap; }
+.td-noi-gas { background: #E0F2FE; color: #075985; } .td-noi-ats { background: #EDE9FE; color: #5B21B6; } .td-noi-web { background: #F1F5F9; color: #334155; }
+
     </style>
 </head>
 <body>
@@ -696,6 +711,7 @@ span.tx-sum-i { cursor: default; }
                 <div class="acc-body">
                     <div class="single-nav-header" id="nav-import-label" style="display:none;" onclick="switchTab('data_import', this)">Cập nhật dữ liệu</div>
                     <div class="single-nav-header" id="nav-check-label" onclick="switchTab('data_check', this)">Kiểm tra dữ liệu <span class="nav-count" id="navCheckCount"></span></div>
+                    <div class="single-nav-header" id="nav-tocdo-label" style="display:none;" onclick="switchTab('toc_do', this)">Đo tốc độ</div>
                     <div class="single-nav-header" id="nav-admin-label" onclick="switchTab('user_admin', this)">Quản lý tài khoản</div>
                 </div>
             </div>
@@ -1143,6 +1159,7 @@ span.tx-sum-i { cursor: default; }
                 </div>
                     <div class="chart-note csdl-status" data-csdl-status>Kết nối CSDL: đang kiểm tra…</div>
             </div>
+            <div id="panelTocDo" class="cost-panel"><div id="tdRoot"></div></div>
             <div id="panelCost" class="cost-panel">
                 <div class="card placeholder-card">
                     <div class="section-heading">Tính cost vận chuyển – đang chuẩn bị</div>
@@ -1587,6 +1604,7 @@ const TAB_META = {
     cost_salary: ["Kế toán", "Lương tài xế", "Tạm tính thu nhập tài xế theo chính sách lương và dữ liệu lệnh Leader (đang chuẩn bị)."],
     fuel_price: ["Báo cáo ATT · Nhiên liệu", "Giá dầu", "Giá DO 0,05S theo giá chuẩn Petrolimex vùng 1, đối chiếu giá trần Bộ Công Thương, các nhà bán lẻ và giá ALC thực trả tại trạm (Dibee)."],
     cost_calc: ["Chi phí vận hành", "Tính cost vận chuyển", "Ước tính chi phí một chuyến: dầu, lương, BOT, hao mòn và chi phí khác (đang chuẩn bị)."],
+    toc_do: ["Hệ thống", "Đo tốc độ", "Đo thời gian gọi máy chủ và vẽ của từng trang (chỉ đọc, không ghi dữ liệu). Chỉ Admin."],
     info_drivers: ["Thông tin", "Danh sách tài xế", "Hồ sơ tài xế (đang phát triển, dữ liệu từ CSDL ATT)."],
     info_vehicles: ["Thông tin", "Danh sách phương tiện", "Hồ sơ đầu kéo, xe tải, rơ mooc (đang phát triển, dữ liệu từ CSDL ATT)."],
     norm: ["Báo cáo ATT · Nhiên liệu", "Định mức & hao phí", "Lượng dầu tiêu thụ vượt định mức (phần trên ĐM + 2 L/100km, tính theo ngày, đã bù kẹt xe) và chi phí quy đổi theo giá dầu bình quân của kỳ."],
@@ -1909,7 +1927,7 @@ const ROUTE_REPORT_TABS = ['leader_year', 'leader_week', 'year_overview', 'week_
 const ROUTE_WATCH_IDS = new Set(ROUTE_FILTERS.map(f => f[1]).concat(['selExecPeriod', 'selExecTeam']));
 let ROUTE_APPLYING = false, ROUTE_READY = false;
 const routeOn = () => !EMBED_MODE && !OFFLINE_INITIAL_PAYLOAD;
-const navElOf = tab => [...document.querySelectorAll('.sub-nav-item')].find(x => (x.getAttribute('onclick') || '').includes(`'${tab}'`)) || null;
+const navElOf = tab => [...document.querySelectorAll('.sub-nav-item, .single-nav-header')].find(x => (x.getAttribute('onclick') || '').includes(`'${tab}'`)) || null;
 const selHas = (sel, v) => !!sel && [...sel.options].some(o => o.value === v);
 
 function routeRead() {
@@ -2041,13 +2059,42 @@ async function callApi(action, data) {
 // ================= CỔNG API CSDL trên ATS 03 (hướng b, Code.gs 2.32) =================
 // Vé ký do Apps Script cấp (csdl_ve), hạn 60 phút; địa chỉ cổng cũng do Apps Script trả (thuộc tính CSDL_API_URL),
 // nên đổi đường hầm không phải dựng lại web. Vé chỉ giữ trong bộ nhớ, không lưu trình duyệt.
-let CSDL_VE = null;   // { url, ve, het_han }
+let CSDL_VE = null;   // { url, ve, het_han, id }
+// 18/12 (tăng tốc): xin vé qua Apps Script mất ~2,4 s -> giữ vé trong phiên trình duyệt (sessionStorage, mất khi đóng
+// tab, gắn với tài khoản đang đăng nhập) để F5 không phải xin lại; xin ngay sau khi đăng nhập (csdlLamNong);
+// nhiều lời gọi cùng lúc dùng chung 1 lần xin vé.
+const CSDL_VE_KEY = "att_csdl_ve";
+let CSDL_VE_DANG = null;
+const csdlVeXoa = () => { CSDL_VE = null; try { sessionStorage.removeItem(CSDL_VE_KEY); } catch (e) {} };
+function csdlVeDoc() {
+    try {
+        const v = JSON.parse(sessionStorage.getItem(CSDL_VE_KEY) || "null");
+        if (v && v.ve && CURRENT_SESSION_AUTH && v.id === CURRENT_SESSION_AUTH.id) return v;
+    } catch (e) {}
+    return null;
+}
 async function csdlVe(force) {
+    if (!force && !CSDL_VE) CSDL_VE = csdlVeDoc();
     if (!force && CSDL_VE && CSDL_VE.het_han - Date.now() > 5 * 60 * 1000) return CSDL_VE;
-    const r = await callApi("csdl_ve");
-    if (!r || !r.ok) { CSDL_VE = null; const e = new Error((r && r.message) || "Không lấy được vé CSDL."); e.chuaCai = !!(r && r.chua_cai); throw e; }
-    CSDL_VE = { url: r.url, ve: r.ve, het_han: r.het_han };
-    return CSDL_VE;
+    if (CSDL_VE_DANG) return CSDL_VE_DANG;
+    CSDL_VE_DANG = (async () => {
+        const r = await callApi("csdl_ve");
+        if (!r || !r.ok) { csdlVeXoa(); const e = new Error((r && r.message) || "Không lấy được vé CSDL."); e.chuaCai = !!(r && r.chua_cai); throw e; }
+        CSDL_VE = { url: r.url, ve: r.ve, het_han: r.het_han, id: CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.id };
+        try { sessionStorage.setItem(CSDL_VE_KEY, JSON.stringify(CSDL_VE)); } catch (e) {}
+        return CSDL_VE;
+    })();
+    try { return await CSDL_VE_DANG; } finally { CSDL_VE_DANG = null; }
+}
+/** Sau khi đăng nhập (Admin): xin vé + mở sẵn đường hầm tới cổng (bắt tay TLS) để lần mở trang CSDL đầu tiên nhanh hơn. Lỗi thì bỏ qua. */
+let CSDL_LAM_NONG = '';
+function csdlLamNong() {
+    const id = CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.id;
+    if (!id || CSDL_LAM_NONG === id || OFFLINE_INITIAL_PAYLOAD || EMBED_MODE) return;
+    CSDL_LAM_NONG = id;
+    setTimeout(() => {
+        csdlVe().then(v => fetch(v.url + "/suc-khoe", { cache: "no-store" })).catch(() => {});
+    }, 300);
 }
 /** Gọi cổng CSDL, trả về Response thô (ảnh, ZIP…). Vé hết hạn -> xin vé mới, thử lại 1 lần. */
 async function csdlFetch(path, opts) {
@@ -2072,6 +2119,7 @@ async function callCsdl(path, opts) {
     const res = await csdlFetch(path, opts);
     const json = await res.json().catch(() => ({ ok: false, message: "Cổng CSDL trả lời lạ (mã " + res.status + ")." }));
     if (!res.ok && json.ok !== false) json.ok = false;
+    if (res.status === 404 && !json.message && json.detail) json.message = "Cổng CSDL trên ATS 03 chưa có chức năng này (đang chạy bản cũ): cần khởi động lại tác vụ ATT_Cong_API.";
     if ((res.status === 502 || res.status === 503) && !json.message) json.message = "Cổng CSDL trên ATS 03 chưa chạy (mã " + res.status + ").";
     return json;
 }
@@ -2198,7 +2246,7 @@ async function handleAlcLogin() {
 
 async function handleAlcLogout() {
     try { if (CURRENT_TOKEN) await callApi("logout"); } catch (e) {}
-    CSDL_VE = null;
+    csdlVeXoa();
     clearToken();
     await idbClear();
     window.location.reload();
@@ -2209,7 +2257,7 @@ async function handleAlcLogout() {
 const ROLE_MENU_GROUPS = ['acc-leader', 'acc-fuel', 'acc-dieudo', 'acc-ketoan', 'acc-info'];   // acc-info (Thông tin): chỉ Admin
 const ROLE_MENU = { Viewer: ['acc-leader', 'acc-fuel'], KeToan: ['acc-ketoan', 'acc-fuel'], DieuDo: ['acc-dieudo'] };
 const ROLE_HOME = { Viewer: 'exec_report', KeToan: 'ketoan_qt', DieuDo: 'dieudo_home', Admin: 'exec_report' };
-const ADMIN_TABS = ['data_import', 'data_check'];
+const ADMIN_TABS = ['data_import', 'data_check', 'toc_do'];
 const roleGroups = role => role === 'Admin' ? ROLE_MENU_GROUPS : (ROLE_MENU[role] || ROLE_MENU.Viewer);
 function tabGroupOf(tab) {
     const it = [...document.querySelectorAll('.sub-nav-item')].find(x => (x.getAttribute('onclick') || '').includes(`'${tab}'`));
@@ -2243,6 +2291,8 @@ function applyUserPermissions(user) {
     ROLE_MENU_GROUPS.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = groups.includes(id) && !((id === 'acc-ketoan' || id === 'acc-info') && OFFLINE_INITIAL_PAYLOAD) ? '' : 'none'; });
     const bc = document.getElementById('acc-baocao'); if (bc) bc.style.display = groups.includes('acc-leader') || groups.includes('acc-fuel') ? '' : 'none';
     const chk = document.getElementById("nav-check-label"); if (chk) chk.style.display = isAdmin ? '' : 'none';
+    const tdo = document.getElementById("nav-tocdo-label"); if (tdo) tdo.style.display = isAdmin && !OFFLINE_INITIAL_PAYLOAD ? '' : 'none';
+    if (isAdmin) csdlLamNong();
     const badge = document.getElementById("badgeInfo"); if (badge) badge.style.visibility = dieuDo ? 'hidden' : '';
     document.getElementById("nav-admin-item").style.display = "block";
     document.getElementById("nav-admin-label").innerText = isAdmin ? "Quản lý tài khoản" : "Đổi mật khẩu";
@@ -2782,13 +2832,14 @@ function switchTabImpl(tabName, el) {
         renderExecReport();
         return;
     }
-    const COST_TABS = { cost_salary: 'panelSalary', fuel_price: 'panelFuel', cost_calc: 'panelCost', info_drivers: 'panelDrivers', info_vehicles: 'panelVehicles' };
+    const COST_TABS = { cost_salary: 'panelSalary', fuel_price: 'panelFuel', cost_calc: 'panelCost', info_drivers: 'panelDrivers', info_vehicles: 'panelVehicles', toc_do: 'panelTocDo' };
     document.getElementById('cost-content-wrapper').style.display = COST_TABS[tabName] ? 'block' : 'none';
     if (COST_TABS[tabName]) {
         ['report-content-wrapper', 'admin-content-wrapper', 'import-content-wrapper'].forEach(id => { document.getElementById(id).style.display = 'none'; });
         Object.values(COST_TABS).forEach(id => { document.getElementById(id).style.display = id === COST_TABS[tabName] ? 'block' : 'none'; });
         if (tabName === 'fuel_price') openFuelPricePage();
         if (tabName === 'info_drivers') openTaiXe();
+        if (tabName === 'toc_do') openTocDo();
         if (tabName === 'info_vehicles') showCsdlStatus();
         return;
     }
@@ -6396,6 +6447,205 @@ async function txXuatExcel() {
     }));
     const now = new Date(), p = n => String(n).padStart(2, '0');
     txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Danh_sach_tai_xe_${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}.xlsx`);
+}
+
+// =====================================================================
+//  HỆ THỐNG › ĐO TỐC ĐỘ (18/12/2026, chỉ Admin)
+//  Đo thời gian gọi máy chủ (Apps Script, cổng CSDL trên ATS 03) và thời gian vẽ của từng trang.
+//  CHỈ ĐỌC: chỉ gọi các lệnh xem (fetch_payload, qt_list, qt_get, fuel_prices, import_log, build_status,
+//  dd_status, neo_status, csdl_ve, /suc-khoe, /toi, /tai-xe…). Không ghi, không sửa dữ liệu.
+//  Kết quả lần đo trước lưu trên máy này (localStorage, chỉ số đo, không có dữ liệu nghiệp vụ) để so trước / sau.
+// =====================================================================
+const TD_LUU = 'att_tocdo_lan_cuoi';
+let TD = { chay: false, kq: null, truoc: null, soLan: 3 };
+
+const tdEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tdMs = v => v == null ? '—' : v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace('.', ',') + ' s' : Math.round(v) + ' ms';
+const tdKb = b => b == null ? '' : b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const tdTb = a => { const x = a.filter(v => v != null); return x.length ? x.reduce((s, v) => s + v, 0) / x.length : null; };
+const tdMuc = ms => ms == null ? 'loi' : ms < 1000 ? 'nhanh' : ms <= 3000 ? 'vua' : 'cham';
+const TD_MUC = { nhanh: 'Nhanh (< 1 s)', vua: 'Chấp nhận (1–3 s)', cham: 'Chậm (> 3 s)', loi: 'Lỗi' };
+const tdHaiKhung = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+function openTocDo() {
+    const root = document.getElementById('tdRoot');
+    if (!root) return;
+    if (!TD.truoc) { try { TD.truoc = JSON.parse(localStorage.getItem(TD_LUU) || 'null'); } catch (e) { TD.truoc = null; } }
+    tdRender();
+}
+
+function tdRender(tienDo) {
+    const root = document.getElementById('tdRoot');
+    if (!root) return;
+    const kq = TD.kq, truoc = TD.truoc;
+    const mapTruoc = {};
+    (truoc && truoc.dong || []).forEach(d => { mapTruoc[d.khoa] = d.tb; });
+    let bang = '';
+    if (kq) {
+        const nhom = {};
+        kq.dong.forEach(d => { (nhom[d.trang] = nhom[d.trang] || []).push(d); });
+        bang = Object.entries(nhom).map(([trang, ds]) => ds.map((d, i) => {
+            const tr = mapTruoc[d.khoa];
+            const doi = tr != null && d.tb != null ? d.tb - tr : null;
+            const doiTxt = doi == null ? '' : `<small class="${doi < -50 ? 'td-tot' : doi > 50 ? 'td-xau' : 'td-muted'}">${doi < 0 ? '−' : '+'}${tdMs(Math.abs(doi))}</small>`;
+            return `<tr>${i === 0 ? `<td rowspan="${ds.length}" class="td-trang">${tdEsc(trang)}</td>` : ''}
+                <td>${tdEsc(d.buoc)}${d.ghi_chu ? `<div class="td-muted">${tdEsc(d.ghi_chu)}</div>` : ''}</td>
+                <td><span class="td-noi td-noi-${d.noi_ma}">${tdEsc(d.noi)}</span></td>
+                ${d.lan.map(v => `<td class="num">${v == null ? '<span class="td-xau">lỗi</span>' : tdMs(v)}</td>`).join('')}${'<td></td>'.repeat(Math.max(0, kq.so_lan - d.lan.length))}
+                <td class="num"><b>${tdMs(d.tb)}</b>${doiTxt}</td>
+                <td class="num">${d.may_chu == null ? '' : tdMs(d.may_chu)}</td>
+                <td class="num">${d.duong_truyen == null ? '' : tdMs(d.duong_truyen)}</td>
+                <td class="num">${tdEsc(d.dung_luong || '')}</td>
+                <td><span class="td-muc td-${tdMuc(d.tb)}">${TD_MUC[tdMuc(d.tb)]}</span>${d.loi ? `<div class="td-xau">${tdEsc(d.loi)}</div>` : ''}</td></tr>`;
+        }).join('')).join('');
+        const dem = { nhanh: 0, vua: 0, cham: 0, loi: 0 };
+        kq.dong.forEach(d => dem[tdMuc(d.tb)]++);
+        bang = `<div class="td-tom">
+                <span class="td-muc td-nhanh">${dem.nhanh} nhanh</span><span class="td-muc td-vua">${dem.vua} chấp nhận</span>
+                <span class="td-muc td-cham">${dem.cham} chậm</span>${dem.loi ? `<span class="td-muc td-loi">${dem.loi} lỗi</span>` : ''}
+                <span class="td-muted">Đo lúc ${tdEsc(kq.luc)} · ${kq.so_lan} lần mỗi bước · ${tdEsc(kq.mang)}${truoc ? ` · cột ± so với lần đo ${tdEsc(truoc.luc)}` : ''}</span></div>
+            <div class="table-scroll-box qt-table"><table class="td-bang"><thead><tr>
+                <th>Trang</th><th>Bước</th><th>Nơi xử lý</th>${Array.from({ length: kq.so_lan }, (_, i) => `<th class="num">Lần ${i + 1}</th>`).join('')}
+                <th class="num">Trung bình</th><th class="num" title="Thời gian máy chủ tự báo (Apps Script / cổng ATS 03)">Máy chủ xử lý</th>
+                <th class="num" title="Trung bình trừ thời gian máy chủ xử lý">Đường truyền</th><th class="num">Dung lượng</th><th>Đánh giá</th>
+            </tr></thead><tbody>${bang}</tbody></table></div>`;
+    }
+    root.innerHTML = `<div class="card">
+        <div class="td-dau">
+            <div><div class="section-heading" style="margin:0;">Đo tốc độ các trang</div>
+            <div class="chart-note" style="margin:4px 0 0;">Chỉ gọi các lệnh <b>xem</b> (không ghi dữ liệu). Mỗi bước đo nhiều lần liên tiếp; lần 1 thường chậm hơn (máy chủ vừa "thức dậy").
+            Kết quả phụ thuộc mạng của máy đang mở trang – nên đo ở máy và mạng thường dùng.</div></div>
+            <div class="td-nut">
+                <label class="td-muted">Số lần <select id="tdSoLan">${[1, 2, 3, 5].map(n => `<option ${n === TD.soLan ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+                <label class="td-muted"><input type="checkbox" id="tdGoi" checked> Gói dữ liệu đầy đủ (vài MB, 1 lần)</label>
+                <button class="tool-btn" id="tdBtn" ${TD.chay ? 'disabled' : ''} onclick="tdChay()">${TD.chay ? 'Đang đo…' : 'Bắt đầu đo'}</button>
+                ${kq ? `<button class="tool-btn" onclick="tdChep()">Chép bảng</button>` : ''}
+            </div>
+        </div>
+        ${tienDo ? `<div class="qt-msg" style="margin:10px 0 0;">${tdEsc(tienDo)}</div>` : ''}
+        ${bang}
+        <div class="chart-note td-muted" style="margin-top:10px;">Nhanh &lt; 1 s · Chấp nhận 1–3 s · Chậm &gt; 3 s. "Máy chủ xử lý": Apps Script tự báo (nếu có) hoặc cổng ATS 03 báo qua Server-Timing; "Đường truyền" = trung bình − máy chủ xử lý (mạng, Google, đường hầm Tailscale).</div>
+    </div>`;
+}
+
+async function tdDo(fn, soLan) {
+    const lan = [], phu = [];
+    let loi = '';
+    for (let i = 0; i < soLan; i++) {
+        const t = performance.now();
+        try { phu.push(await fn()); lan.push(performance.now() - t); }
+        catch (e) { lan.push(null); loi = e.message || String(e); }
+    }
+    return { lan, phu, loi };
+}
+
+async function tdApi(action, data) {
+    const r = await callApi(action, data);
+    if (!r || r.ok === false) throw new Error((r && r.message) || 'Máy chủ báo lỗi.');
+    return { may_chu: r.serverMs != null ? r.serverMs : null, size: (() => { try { return JSON.stringify(r).length; } catch (e) { return null; } })(), r };
+}
+
+async function tdCsdl(path, kieu) {
+    const res = await csdlFetch(path);
+    const buf = await res.arrayBuffer();
+    if (!res.ok) throw new Error('Mã ' + res.status);
+    const st = res.headers.get('server-timing') || '';
+    const m = st.match(/dur=([\d.]+)/);
+    return { may_chu: m ? +m[1] : null, size: buf.byteLength, nen: res.headers.get('content-encoding') };
+}
+
+async function tdChay() {
+    if (TD.chay) return;
+    const soLan = TD.soLan = +document.getElementById('tdSoLan').value || 3;
+    const goiDay = document.getElementById('tdGoi').checked;
+    TD.chay = true;
+    const dong = [];
+    const them = (trang, buoc, noi, noi_ma, kq, ghi_chu) => {
+        const tb = tdTb(kq.lan), mc = tdTb(kq.phu.map(p => p && p.may_chu));
+        const size = tdTb(kq.phu.map(p => p && p.size));
+        dong.push({ khoa: trang + '|' + buoc, trang, buoc, noi, noi_ma, lan: kq.lan.map(v => v == null ? null : Math.round(v)), tb: tb == null ? null : Math.round(tb),
+            may_chu: mc == null ? null : Math.round(mc), duong_truyen: tb != null && mc != null ? Math.max(0, Math.round(tb - mc)) : null,
+            dung_luong: size ? tdKb(size) + (kq.phu.some(p => p && p.nen === 'gzip') ? ' (đã nén khi truyền)' : '') : '', loi: kq.loi, ghi_chu });
+    };
+    const buoc = async (txt, f) => { tdRender(txt); await new Promise(r => setTimeout(r, 30)); await f(); };
+    const veGiu = CSDL_VE;
+    try {
+        // ---- Apps Script (Google)
+        await buoc('Apps Script: kiểm tra phiên + dữ liệu mới…', async () => them('Mọi trang báo cáo (mở web / F5)', 'Kiểm tra phiên + hỏi có dữ liệu mới', 'Apps Script', 'gas',
+            await tdDo(() => tdApi('fetch_payload', { have: CURRENT_PAYLOAD_VERSION || '' }), soLan), 'Khi dữ liệu không đổi'));
+        if (goiDay) await buoc('Apps Script: tải trọn gói dữ liệu báo cáo (1 lần)…', async () => them('Mọi trang báo cáo (mở web / F5)', 'Tải trọn gói dữ liệu (lần đầu / có dữ liệu mới)', 'Apps Script', 'gas',
+            await tdDo(() => tdApi('fetch_payload', { have: '' }), 1), 'Chỉ khi máy chưa có dữ liệu hoặc có bản mới'));
+        let ky = (typeof QT !== 'undefined' && QT.ky) || '';
+        await buoc('Apps Script: Quyết toán dầu…', async () => {
+            const k1 = await tdDo(async () => { const x = await tdApi('qt_list'); if (!ky) ky = ((x.r.kys || []).find(k => k.status !== 'Đã chốt') || (x.r.kys || [])[0] || {}).ky || (x.r.suggest || [])[0] || ''; return x; }, soLan);
+            them('Kế toán › Quyết toán dầu (Đội 2)', 'Danh sách kỳ', 'Apps Script', 'gas', k1);
+            if (ky) them('Kế toán › Quyết toán dầu (Đội 2)', 'Dữ liệu kỳ ' + ky, 'Apps Script', 'gas', await tdDo(() => tdApi('qt_get', { ky }), soLan));
+        });
+        await buoc('Apps Script: Giá dầu…', async () => them('Nhiên liệu › Giá dầu', 'Bảng giá', 'Apps Script', 'gas', await tdDo(() => tdApi('fuel_prices'), soLan)));
+        await buoc('Apps Script: Cập nhật dữ liệu…', async () => {
+            them('Hệ thống › Cập nhật dữ liệu', 'Lịch sử nhập', 'Apps Script', 'gas', await tdDo(() => tdApi('import_log'), soLan));
+            them('Hệ thống › Cập nhật dữ liệu', 'Trạng thái dựng dashboard', 'Apps Script', 'gas', await tdDo(() => tdApi('build_status'), soLan));
+        });
+        await buoc('Apps Script: Sổ điều độ…', async () => {
+            them('Sổ điều độ › Cảnh báo điều độ', 'Tải dữ liệu cảnh báo', 'Apps Script', 'gas', await tdDo(() => tdApi('dd_status', { have: '' }), soLan));
+            them('Sổ điều độ › Ghi neo SPVB LA', 'Trạng thái lượt ghi neo', 'Apps Script', 'gas', await tdDo(() => tdApi('neo_status', { have: '' }), soLan));
+        });
+        // ---- Cổng CSDL (ATS 03)
+        await buoc('Cổng CSDL: xin vé…', async () => them('Thông tin (CSDL ATS 03)', 'Xin vé qua Apps Script', 'Apps Script', 'gas',
+            await tdDo(() => tdApi('csdl_ve'), soLan), 'Từ 18/12: chỉ xin 1 lần / 55 phút, giữ trong phiên'));
+        await buoc('Cổng CSDL: đường hầm + CSDL…', async () => {
+            them('Thông tin (CSDL ATS 03)', 'Cổng còn sống (không vé)', 'ATS 03', 'ats', await tdDo(() => tdCsdl('/suc-khoe'), soLan));
+            them('Thông tin (CSDL ATS 03)', 'Kiểm tra vé', 'ATS 03', 'ats', await tdDo(() => tdCsdl('/toi'), soLan));
+            let ma = '';
+            them('Thông tin › Danh sách tài xế', 'Danh sách tài xế', 'ATS 03', 'ats', await tdDo(async () => {
+                const x = await tdCsdl('/tai-xe');
+                return x;
+            }, soLan));
+            try { const r = await callCsdl('/tai-xe'); ma = ((r && r.rows) || []).find(x => x.trang_thai === 'dang_lam')?.ma_tx || ''; } catch (e) {}
+            if (ma) them('Thông tin › Danh sách tài xế', 'Mở hồ sơ 1 tài xế', 'ATS 03', 'ats', await tdDo(() => tdCsdl('/tai-xe/' + encodeURIComponent(ma)), soLan));
+        });
+        // ---- Vẽ trang trên máy (không gọi máy chủ)
+        const ve = [['exec_report', 'Điều vận › Tổng quan'], ['leader_year', 'Điều vận › BC Tháng'], ['leader_week', 'Điều vận › BC Tuần'],
+            ['year_overview', 'Nhiên liệu › BC Tháng'], ['week_overview', 'Nhiên liệu › BC Tuần'], ['reconcile', 'Nhiên liệu › Đối soát đổ dầu'], ['data_check', 'Hệ thống › Kiểm tra dữ liệu']];
+        {
+            for (const [tab, ten] of ve) {
+                if (!tabAllowed(tab)) continue;
+                tdRender('Vẽ trang ' + ten + '…');
+                await new Promise(r => setTimeout(r, 30));
+                const kq = await tdDo(async () => { switchTab(tab, navElOf(tab)); await tdHaiKhung(); return null; }, soLan);
+                them(ten, 'Vẽ trang (dữ liệu đã có trên máy)', 'Trình duyệt', 'web', kq);
+            }
+            switchTab('toc_do', navElOf('toc_do'));
+        }
+    } catch (e) {
+        dong.push({ khoa: 'loi', trang: 'Lỗi', buoc: e.message, noi: '', noi_ma: 'web', lan: [], tb: null, loi: e.message });
+    } finally {
+        TD.chay = false;
+        if (veGiu && !CSDL_VE) CSDL_VE = veGiu;
+    }
+    const mang = navigator.connection && navigator.connection.effectiveType ? 'mạng ' + navigator.connection.effectiveType + (navigator.connection.rtt != null ? ' · độ trễ ~' + navigator.connection.rtt + ' ms' : '') : 'mạng không rõ';
+    const luc = new Date().toLocaleString('vi-VN');
+    if (TD.kq) TD.truoc = TD.kq;
+    TD.kq = { luc, so_lan: soLan, mang, dong };
+    try { localStorage.setItem(TD_LUU, JSON.stringify(TD.kq)); } catch (e) {}
+    if (CURRENT_TAB !== 'toc_do') switchTab('toc_do', navElOf('toc_do'));
+    tdRender();
+}
+
+function tdChep() {
+    if (!TD.kq) return;
+    const h = ['Trang', 'Bước', 'Nơi xử lý', ...Array.from({ length: TD.kq.so_lan }, (_, i) => 'Lần ' + (i + 1) + ' (ms)'), 'Trung bình (ms)', 'Máy chủ xử lý (ms)', 'Đường truyền (ms)', 'Dung lượng', 'Đánh giá', 'Lỗi'];
+    const rows = TD.kq.dong.map(d => [d.trang, d.buoc, d.noi, ...Array.from({ length: TD.kq.so_lan }, (_, i) => d.lan[i] == null ? '' : d.lan[i]), d.tb == null ? '' : d.tb,
+        d.may_chu == null ? '' : d.may_chu, d.duong_truyen == null ? '' : d.duong_truyen, d.dung_luong || '', TD_MUC[tdMuc(d.tb)], d.loi || '']);
+    const tsv = [h, ...rows].map(r => r.join('\t')).join('\n');
+    const xong = () => showToast('Đã chép bảng đo (dán được vào Excel).');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tsv).then(xong).catch(() => tdChepCu(tsv, xong));
+    else tdChepCu(tsv, xong);
+}
+function tdChepCu(txt, xong) {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); xong(); } catch (e) {}
+    ta.remove();
 }
 
     </script>
