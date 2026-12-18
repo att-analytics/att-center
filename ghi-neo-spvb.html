@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ghi neo SPVB – ATT</title>
+<title>Ghi neo SPVB LA – ATT</title>
 <style>
 :root {
   --brand: #0AA2E8; --brand-700: #0B6FA4; --brand-50: #EFF7FC;
@@ -95,6 +95,8 @@ button, input { font: inherit; color: inherit; }
 .tbl .sub { color: var(--muted); font-size: 11.5px; }
 .tbl .note { color: #B45309; }
 .tbl tr.miss td { background: #FFFBF2; }
+.tbl tr.xem td { background: #FFF2CC; }
+.tbl .xem-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #92400E; background: #FDE68A; border-radius: 4px; padding: 0 5px; margin-right: 4px; }
 .scroll { overflow-x: auto; }
 .empty { padding: 40px 24px; text-align: center; color: var(--muted); }
 .empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 6px; }
@@ -120,7 +122,7 @@ button, input { font: inherit; color: inherit; }
 <body>
 
 <header class="top">
-  <h1>Ghi neo SPVB</h1>
+  <h1>Ghi neo SPVB LA</h1>
   <span class="sp"></span>
   <span class="who" id="who"></span>
   <a href="./">Về dashboard</a>
@@ -142,7 +144,7 @@ button, input { font: inherit; color: inherit; }
   </section>
   <div class="msg" id="msg"></div>
   <p class="hint">Gửi file NEO LAP (Long An Pepsico) đã có <b>số cont, số xe</b> (để trống giờ). Robot tra Leader lấy <b>giờ vào kho</b> (Ngày HT lệnh vào SPVB Đức Hoà),
-    tải GPS xe kéo cont rỗng ra để lấy <b>giờ ra cổng</b>, rồi điền <b>tổng thời gian chờ</b>. Cont chưa trả rỗng hoặc thiếu dữ liệu sẽ để trống và ghi rõ lý do ở cột Ghi chú.</p>
+    tải GPS xe kéo cont rỗng ra để lấy <b>giờ ra cổng</b>, rồi điền <b>tổng thời gian chờ</b>. Cont chưa trả rỗng hoặc thiếu dữ liệu sẽ để trống và ghi rõ lý do ở cột Ghi chú. Dòng <b>CẦN XEM</b> (tô vàng): robot nghi 2 cont của cùng xe bị hoán đổi giờ ra hoặc mooc mâu thuẫn – để trống giờ ra, cần hỏi tài xế / phiếu cổng SPVB rồi điền tay.</p>
 
   <section class="panel res" id="res"><div class="empty"><b>Đang tải…</b></div></section>
   <section class="panel res" id="hist" hidden></section>
@@ -306,19 +308,22 @@ function renderAll() {
     $("res").innerHTML = `<div class="empty"><b>Chưa có file nào được điền</b>Bấm “Gửi file NEO LAP” hoặc kéo thả file vào trang.</div>`;
   } else {
     const du = KQ.du === KQ.so_cont;
-    const rows = KQ.dong.map(d => `<tr class="${d.ra ? "" : "miss"}">
+    const rows = KQ.dong.map(d => `<tr class="${d.can_xem ? "xem" : d.ra ? "" : "miss"}">
       <td class="ct">${esc(d.cont)}</td>
       <td class="nowrap">${esc(d.xe)}${d.xe_ra && d.xe_ra.replace(/\W/g, "") !== (d.xe || "").replace(/\W/g, "") ? `<div class="sub">kéo ra: ${esc(d.xe_ra)}</div>` : ""}</td>
+      <td class="nowrap">${esc(d.mooc || "")}${d.mooc_file && d.mooc && d.mooc_file !== d.mooc ? `<div class="sub note">file: ${esc(d.mooc_file)}</div>` : ""}</td>
       <td class="nowrap">${esc(d.vao)}<div class="sub">${esc(d.lenh_vao)}</div></td>
+      <td class="nowrap">${esc(d.gps_toi ? d.gps_toi.slice(0, 16) : "")}</td>
       <td class="nowrap">${esc(d.ra)}<div class="sub">${esc(d.lenh_ra)}</div></td>
       <td class="num">${gioPhut(d.cho_phut)}</td>
-      <td class="note">${esc(d.ghi_chu)}</td></tr>`).join("");
+      <td class="note">${d.can_xem ? '<span class="xem-tag">CẦN XEM</span>' : ""}${esc(d.can_xem ? String(d.ghi_chu || "").replace(/Cần xem: /g, "") : d.ghi_chu)}</td></tr>`).join("");
     $("res").innerHTML = `<div class="res-h"><span class="t">${esc(it.name)}</span>
         <span class="pill ${du ? "ok" : "warn"}">${KQ.du}/${KQ.so_cont} cont đủ giờ</span>
+        ${KQ.can_xem ? `<span class="pill warn">${KQ.can_xem} cont cần xem</span>` : ""}
         <span class="meta">Gửi bởi ${esc(it.byName || it.by)} lúc ${hhmm(it.tao)} ${ngay(it.tao)} · điền xong ${hhmm(it.xong)}</span>
         <span class="sp"></span>
         <button class="btn btn-main" type="button" id="btnTai">Tải file đã điền</button></div>
-      <div class="scroll"><table class="tbl"><thead><tr><th>Số cont</th><th>Xe</th><th>Vào kho <span class="sub">(lệnh)</span></th><th>Ra kho <span class="sub">(lệnh trả rỗng)</span></th><th class="num">Chờ (giờ:phút)</th><th>Ghi chú</th></tr></thead>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Số cont</th><th>Xe</th><th>Mooc</th><th>Vào kho <span class="sub">(lệnh)</span></th><th>Tới cổng <span class="sub">(GPS)</span></th><th>Ra kho <span class="sub">(lệnh trả rỗng)</span></th><th class="num">Chờ (giờ:phút)</th><th>Ghi chú</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
     $("btnTai").addEventListener("click", e => taiVe(it.id, e.currentTarget));
   }
