@@ -6465,7 +6465,8 @@ const tdKb = b => b == null ? '' : b >= 1048576 ? (b / 1048576).toFixed(1).repla
 const tdTb = a => { const x = a.filter(v => v != null); return x.length ? x.reduce((s, v) => s + v, 0) / x.length : null; };
 const tdMuc = ms => ms == null ? 'loi' : ms < 1000 ? 'nhanh' : ms <= 3000 ? 'vua' : 'cham';
 const TD_MUC = { nhanh: 'Nhanh (< 1 s)', vua: 'Chấp nhận (1–3 s)', cham: 'Chậm (> 3 s)', loi: 'Lỗi' };
-const tdHaiKhung = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+// Chờ trang vẽ xong (2 khung hình). Tab bị ẩn thì trình duyệt dừng requestAnimationFrame -> tối đa 1 giây rồi đi tiếp.
+const tdHaiKhung = () => Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 1000))]);
 
 function openTocDo() {
     const root = document.getElementById('tdRoot');
@@ -6613,7 +6614,7 @@ async function tdChay() {
                 tdRender('Vẽ trang ' + ten + '…');
                 await new Promise(r => setTimeout(r, 30));
                 const kq = await tdDo(async () => { switchTab(tab, navElOf(tab)); await tdHaiKhung(); return null; }, soLan);
-                them(ten, 'Vẽ trang (dữ liệu đã có trên máy)', 'Trình duyệt', 'web', kq);
+                them(ten, 'Vẽ trang (dữ liệu đã có trên máy)', 'Trình duyệt', 'web', kq, document.hidden ? 'Tab đang bị ẩn khi đo – số không chính xác' : '');
             }
             switchTab('toc_do', navElOf('toc_do'));
         }
