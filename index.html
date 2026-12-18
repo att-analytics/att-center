@@ -539,6 +539,55 @@ details.card[open] > summary::before { content: "▾ "; }
 .qt-dgbq-tay input { width: 110px; padding: 3px 6px; font-size: 13px; font-weight: 700; text-align: right; border: 1px solid #F59E0B; border-radius: 4px; background: #FFFBEB; }
 .qt-dgbq-tay .tool-btn { padding: 3px 10px; font-size: 12px; }
 
+/* ===== Thông tin › Danh sách tài xế (taixe.js, 18/12/2026) ===== */
+.tx-sum { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
+.tx-sum-i { background: #F8FAFC; border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; font: inherit; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+span.tx-sum-i { cursor: default; }
+.tx-sum-i b { font-size: 15px; margin-right: 4px; color: var(--ink); }
+.tx-sum-i.bad { background: var(--bad-bg); border-color: #FECACA; color: var(--bad); } .tx-sum-i.bad b { color: var(--bad); }
+.tx-sum-i.warn { background: var(--warn-bg); border-color: #FDE68A; color: #B45309; } .tx-sum-i.warn b { color: #B45309; }
+.tx-loc { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.tx-table td { vertical-align: middle; }
+.tx-row { cursor: pointer; } .tx-row:hover td { background: var(--brand-50); }
+.tx-row.tx-nghi td { color: var(--muted); }
+.tx-han { display: inline-flex; flex-direction: column; line-height: 1.2; font-variant-numeric: tabular-nums; border-radius: 5px; padding: 1px 6px; }
+.tx-han small { font-size: 10.5px; font-weight: 600; }
+.tx-han.het { background: var(--bad-bg); color: var(--bad); font-weight: 700; }
+.tx-han.do { background: #FFE4E6; color: #BE123C; font-weight: 700; }
+.tx-han.cam { background: var(--warn-bg); color: #B45309; font-weight: 600; }
+.tx-han.thieu { color: var(--muted); font-size: 11.5px; }
+.tx-pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 10px; margin-right: 3px; background: #F1F5F9; color: #94A3B8; }
+.tx-pill.mot { background: #FEF3C7; color: #B45309; } .tx-pill.du { background: var(--good-bg); color: #15803D; }
+.tx-cb { display: flex; flex-wrap: wrap; gap: 4px; white-space: normal !important; max-width: 320px; }
+.tx-cb-i { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #F1F5F9; color: #64748B; }
+.tx-cb-i.het, .tx-cb-i.do { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+.tx-cb-i.cam { background: var(--warn-bg); color: #B45309; }
+.badge.tx-b-phu { background: #E0F2FE; color: #0369A1; } .badge.tx-b-nghi { background: #F1F5F9; color: #64748B; }
+.tx-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 5000; display: flex; justify-content: center; align-items: flex-start; padding: 28px 14px; overflow-y: auto; }
+.tx-modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 980px; padding: 18px 20px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.tx-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.tx-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+.tx-form fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; margin: 0; display: grid; gap: 8px; align-content: start; }
+.tx-form legend { font-size: 12px; font-weight: 700; color: var(--ink-2); padding: 0 4px; }
+.tx-f { display: grid; gap: 3px; font-size: 12px; color: var(--ink-2); }
+.tx-f > span { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tx-f .qt-in { width: 100%; box-sizing: border-box; padding: 6px 8px; }
+.tx-f textarea.qt-in { resize: vertical; }
+.tx-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 0 4px; }
+.tx-nhoms { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; align-items: start; }
+.tx-nhom { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.tx-nhom-h { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+.tx-up { cursor: pointer; padding: 3px 9px; font-size: 11.5px; }
+.tx-thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tx-thumb { width: 116px; }
+.tx-thumb img, .tx-thumb .tx-pdf, .tx-thumb .tx-wait { width: 116px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; background: #F8FAFC; color: var(--muted); font-weight: 700; }
+.tx-thumb .tx-pdf { color: var(--bad); }
+.tx-thumb-c { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.tx-thumb-c a { color: var(--bad); }
+.tx-nk { font-size: 12px; display: grid; gap: 3px; max-height: 160px; overflow: auto; }
+.tx-zip-nhom { display: grid; gap: 6px; margin: 10px 0; font-size: 13px; }
+@media (max-width: 640px) { .tx-modal { padding: 0; } .tx-modal-box { border-radius: 0; min-height: 100vh; } }
+
     </style>
 </head>
 <body>
@@ -1084,12 +1133,7 @@ details.card[open] > summary::before { content: "▾ "; }
                 </div>
             </div>
             <div id="panelDrivers" class="cost-panel">
-                <div class="card placeholder-card dev-card">
-                    <div class="dev-badge">ĐANG TRONG QUÁ TRÌNH PHÁT TRIỂN</div>
-                    <div class="section-heading">Danh sách tài xế</div>
-                    <div class="chart-note">Hồ sơ từng tài xế: SĐT, ngày sinh, CCCD, GPLX (hạng, số, hạn), ngày vào làm, xe đang được bàn giao, lịch nghỉ. Thêm mới và sửa trực tiếp trên trang. Dữ liệu lưu ở CSDL ATT trên máy robot; trang dùng được khi web kết nối xong CSDL.</div>
-                </div>
-                    <div class="chart-note csdl-status" data-csdl-status>Kết nối CSDL: đang kiểm tra…</div>
+                <div id="txRoot"></div>
             </div>
             <div id="panelVehicles" class="cost-panel">
                 <div class="card placeholder-card dev-card">
@@ -2005,7 +2049,8 @@ async function csdlVe(force) {
     CSDL_VE = { url: r.url, ve: r.ve, het_han: r.het_han };
     return CSDL_VE;
 }
-async function callCsdl(path, opts) {
+/** Gọi cổng CSDL, trả về Response thô (ảnh, ZIP…). Vé hết hạn -> xin vé mới, thử lại 1 lần. */
+async function csdlFetch(path, opts) {
     opts = opts || {};
     for (let lan = 0; lan < 2; lan++) {
         const v = await csdlVe(lan > 0);
@@ -2015,11 +2060,20 @@ async function callCsdl(path, opts) {
         } catch (e) {
             throw new Error("Không kết nối được máy chủ CSDL (ATS 03): máy có thể đang tắt, mất mạng hoặc cổng chưa chạy.");
         }
-        const json = await res.json().catch(() => ({ ok: false, message: "Cổng CSDL trả lời lạ (mã " + res.status + ")." }));
-        if (res.status === 401 && json.het_ve && lan === 0) continue;   // vé hết hạn / khoá đổi -> xin vé mới, thử lại 1 lần
-        if (!res.ok && json.ok !== false) json.ok = false;
-        return json;
+        if (res.status === 401 && lan === 0) {
+            const j = await res.clone().json().catch(() => ({}));
+            if (j.het_ve) continue;
+        }
+        return res;
     }
+}
+/** Gọi cổng CSDL, trả về JSON {ok, ...}. */
+async function callCsdl(path, opts) {
+    const res = await csdlFetch(path, opts);
+    const json = await res.json().catch(() => ({ ok: false, message: "Cổng CSDL trả lời lạ (mã " + res.status + ")." }));
+    if (!res.ok && json.ok !== false) json.ok = false;
+    if ((res.status === 502 || res.status === 503) && !json.message) json.message = "Cổng CSDL trên ATS 03 chưa chạy (mã " + res.status + ").";
+    return json;
 }
 async function showCsdlStatus() {
     const els = document.querySelectorAll('[data-csdl-status]');
@@ -2734,7 +2788,8 @@ function switchTabImpl(tabName, el) {
         ['report-content-wrapper', 'admin-content-wrapper', 'import-content-wrapper'].forEach(id => { document.getElementById(id).style.display = 'none'; });
         Object.values(COST_TABS).forEach(id => { document.getElementById(id).style.display = id === COST_TABS[tabName] ? 'block' : 'none'; });
         if (tabName === 'fuel_price') openFuelPricePage();
-        if (tabName === 'info_drivers' || tabName === 'info_vehicles') showCsdlStatus();
+        if (tabName === 'info_drivers') openTaiXe();
+        if (tabName === 'info_vehicles') showCsdlStatus();
         return;
     }
     document.getElementById('import-content-wrapper').style.display = tabName === 'data_import' ? 'block' : 'none';
@@ -5989,6 +6044,359 @@ function qtBuildWorkbook(d) {
 async function qtBuildWorkbookBytes(d) { return qtBuildWorkbook(d).buildAsync(); }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { qtSlipHtml, qtSoChu, qtBuildWorkbook, qtBuildWorkbookBytes, qtDerive, QtXlsx, qtZip };
+
+// =====================================================================
+//  THÔNG TIN › DANH SÁCH TÀI XẾ (18/12/2026) – master data tài xế, đọc / ghi CSDL ATT qua cổng API trên ATS 03
+//  Cổng: robot/cong_api_tai_xe.py (chỉ Admin). Ảnh giấy tờ lưu ổ D máy ATS 03, không qua Google Sheet / Drive.
+//  Xe đang chạy lấy theo lệnh Leader gần nhất (60 ngày). Xuất Excel dùng QtXlsx (ketoan.js).
+// =====================================================================
+const TX_NHOM = { cccd_truoc: 'CCCD mặt trước', cccd_sau: 'CCCD mặt sau', gplx_truoc: 'GPLX mặt trước', gplx_sau: 'GPLX mặt sau', ksk: 'Giấy khám sức khoẻ', khac: 'Giấy tờ khác' };
+const TX_TT = { dang_lam: 'Đang làm', da_nghi: 'Đã thôi việc' };
+const TX_VT = { lai_xe: 'Lái xe', phu_xe: 'Phụ xe' };
+const TX_FORM = [
+    ['Thông tin chung', [['ho_ten', 'Họ và tên *', 'text'], ['ma_nv', 'Mã nhân viên', 'text'], ['vai_tro', 'Vai trò', 'vai_tro'], ['sdt', 'Số điện thoại', 'tel'], ['ngay_sinh', 'Ngày sinh', 'date']]],
+    ['CCCD / CMND', [['cccd_so', 'Số CCCD', 'text'], ['cccd_ngay_cap', 'Ngày cấp', 'date'], ['cccd_noi_cap', 'Nơi cấp', 'text']]],
+    ['Giấy phép lái xe', [['gplx_hang', 'Hạng', 'text'], ['gplx_so', 'Số GPLX', 'text'], ['gplx_het_han', 'Hạn GPLX', 'date']]],
+    ['Khám sức khoẻ', [['ksk_ngay', 'Ngày khám', 'date'], ['ksk_het_han', 'Hạn khám sức khoẻ', 'date']]],
+    ['Công việc', [['trang_thai', 'Trạng thái', 'trang_thai'], ['ngay_vao_lam', 'Ngày vào làm', 'date'], ['ngay_nghi', 'Ngày nghỉ việc', 'date'], ['ten_tren_leader', 'Tên trên Leader', 'text']]],
+    ['Ghi chú', [['can_cap_nhat', 'Cần cập nhật (để trống khi đã đủ)', 'area'], ['ghi_chu', 'Ghi chú', 'area']]],
+];
+let TX = { rows: null, loc: { q: '', tt: 'dang_lam', canh: '' }, chon: {}, busy: false, mo: null, blob: [], err: '' };
+
+const txEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const txDmy = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+const txBoDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+function txNgayCon(iso) {
+    if (!iso) return null;
+    const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+    const now = new Date(), t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((Date.UTC(y, m - 1, d) - t0) / 86400000);
+}
+/** Mức cảnh báo của 1 hạn: het (đã quá) · do (≤ 7 ngày) · cam (≤ 30 ngày) · ok · thieu (chưa có). */
+function txMuc(iso) { const n = txNgayCon(iso); return n === null ? 'thieu' : n < 0 ? 'het' : n <= 7 ? 'do' : n <= 30 ? 'cam' : 'ok'; }
+function txHanHtml(iso, tenThieu) {
+    const muc = txMuc(iso), n = txNgayCon(iso);
+    if (muc === 'thieu') return `<span class="tx-han thieu">${tenThieu || 'chưa có'}</span>`;
+    const note = muc === 'het' ? `quá ${-n} ngày` : muc === 'ok' ? '' : `còn ${n} ngày`;
+    return `<span class="tx-han ${muc}" title="${note}">${txDmy(iso)}${note ? `<small>${note}</small>` : ''}</span>`;
+}
+/** Danh sách cảnh báo của 1 tài xế đang làm (dùng cho bộ lọc, ô cảnh báo, số tổng). */
+function txCanhBao(r) {
+    if (r.trang_thai !== 'dang_lam') return [];
+    const out = [], g = txMuc(r.gplx_het_han), k = txMuc(r.ksk_het_han);
+    if (r.vai_tro !== 'phu_xe') {
+        if (g === 'het') out.push(['het', 'GPLX quá hạn']); else if (g === 'do' || g === 'cam') out.push([g, 'GPLX sắp hết hạn']); else if (g === 'thieu' && !/GPLX/i.test(r.can_cap_nhat || '')) out.push(['thieu', 'Thiếu hạn GPLX']);
+    }
+    if (k === 'het') out.push(['het', 'KSK quá hạn']); else if (k === 'do' || k === 'cam') out.push([k, 'KSK sắp hết hạn']);
+    if (!r.sdt) out.push(['thieu', 'Thiếu SĐT']);
+    if (!r.cccd_so) out.push(['thieu', 'Thiếu CCCD']);
+    if (r.can_cap_nhat) out.push(['cam', r.can_cap_nhat]);
+    return out;
+}
+const txCanChuY = r => txCanhBao(r).some(c => c[0] === 'het' || c[0] === 'do' || c[0] === 'cam');
+
+// ---------- mở trang ----------
+async function openTaiXe(force) {
+    const root = document.getElementById('txRoot');
+    if (!root) return;
+    const role = (CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role) || '';
+    if (role !== 'Admin') { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Danh sách tài xế (có CCCD, GPLX) chỉ dành cho tài khoản Admin.</div></div>`; return; }
+    if (TX.rows && !force) { txRender(); return; }
+    root.innerHTML = `<div class="card"><div class="chart-note" style="margin:0;">Đang tải danh sách tài xế từ CSDL (ATS 03)…</div></div>`;
+    try {
+        const r = await callCsdl('/tai-xe');
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải được danh sách tài xế.');
+        TX.rows = r.rows; TX.luc = r.luc; TX.err = '';
+        TX.chon = {};
+    } catch (e) {
+        root.innerHTML = `<div class="card"><div class="qt-msg err" style="margin:0 0 10px;">${txEsc(e.message)}</div><button class="tool-btn" onclick="openTaiXe(true)">Thử lại</button></div>`;
+        return;
+    }
+    txRender();
+}
+
+function txLoc() {
+    const q = txBoDau(TX.loc.q.trim());
+    return TX.rows.filter(r => {
+        if (TX.loc.tt !== 'tat_ca' && r.trang_thai !== TX.loc.tt) return false;
+        if (TX.loc.canh === 'chu_y' && !txCanChuY(r)) return false;
+        if (TX.loc.canh === 'thieu' && !txCanhBao(r).some(c => c[0] === 'thieu')) return false;
+        if (TX.loc.canh === 'chua_anh' && Object.keys(r.tep || {}).length) return false;
+        if (q && !txBoDau([r.ma_tx, r.ma_nv, r.ho_ten, r.sdt, r.xe_leader, r.cccd_so, r.gplx_so].join(' ')).includes(q)) return false;
+        return true;
+    });
+}
+
+function txRender() {
+    const root = document.getElementById('txRoot');
+    const ds = txLoc(), dl = TX.rows.filter(r => r.trang_thai === 'dang_lam');
+    const dem = f => dl.filter(f).length;
+    const nG = dem(r => r.vai_tro !== 'phu_xe' && ['het', 'do', 'cam'].includes(txMuc(r.gplx_het_han)));
+    const nK = dem(r => ['het', 'do', 'cam'].includes(txMuc(r.ksk_het_han)));
+    const nCN = dem(r => !!r.can_cap_nhat), nKsk = dem(r => !r.ksk_het_han), nAnh = dem(r => !Object.keys(r.tep || {}).length);
+    const soChon = Object.keys(TX.chon).length;
+    const anh = r => {
+        const t = r.tep || {}, c = (t.cccd_truoc ? 1 : 0) + (t.cccd_sau ? 1 : 0), g = (t.gplx_truoc ? 1 : 0) + (t.gplx_sau ? 1 : 0);
+        const pill = (ten, n, du) => `<span class="tx-pill ${n >= du ? 'du' : n ? 'mot' : ''}" title="${ten}: ${n}/${du}">${ten}</span>`;
+        return pill('CCCD', c, 2) + pill('GPLX', g, 2) + pill('KSK', t.ksk ? 1 : 0, 1);
+    };
+    const body = ds.map(r => {
+        const cb = txCanhBao(r);
+        return `<tr class="tx-row${r.trang_thai !== 'dang_lam' ? ' tx-nghi' : ''}" onclick="txMo('${txEsc(r.ma_tx)}')">
+            <td onclick="event.stopPropagation()"><input type="checkbox" ${TX.chon[r.ma_tx] ? 'checked' : ''} onchange="txChon('${txEsc(r.ma_tx)}', this.checked)"></td>
+            <td class="txt-muted">${txEsc(r.ma_tx)}${r.ma_nv ? `<div class="qt-sub">NV ${txEsc(r.ma_nv)}</div>` : ''}</td>
+            <td><b>${txEsc(r.ho_ten)}</b>${r.vai_tro === 'phu_xe' ? ' <span class="badge tx-b-phu">Phụ xe</span>' : ''}${r.trang_thai !== 'dang_lam' ? ` <span class="badge tx-b-nghi">Thôi việc${r.ngay_nghi ? ' ' + txDmy(r.ngay_nghi) : ''}</span>` : ''}</td>
+            <td>${txEsc(r.sdt || '')}</td>
+            <td>${r.xe_leader ? `<span class="plate">${txEsc(r.xe_leader)}</span><div class="qt-sub">${txDmy(r.xe_leader_ngay)}</div>` : '<span class="txt-muted">–</span>'}</td>
+            <td>${r.vai_tro === 'phu_xe' ? '<span class="txt-muted">–</span>' : txHanHtml(r.gplx_het_han)}</td>
+            <td>${txHanHtml(r.ksk_het_han)}</td>
+            <td class="tx-anh">${anh(r)}</td>
+            <td class="tx-cb">${cb.map(c => `<span class="tx-cb-i ${c[0]}">${txEsc(c[1])}</span>`).join('')}</td>
+        </tr>`;
+    }).join('');
+    const sel = (id, v, opts) => `<select class="qt-in" onchange="TX.loc.${id}=this.value;txRender()">${opts.map(o => `<option value="${o[0]}" ${o[0] === v ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+    root.innerHTML = `
+    <div class="card">
+        <div class="qt-toolbar">
+            <div class="qt-tb-left">
+                <div><div class="section-heading" style="margin:0;">Danh sách tài xế</div>
+                <div class="chart-note" style="margin:2px 0 0;">${TX.rows.length} hồ sơ · ${dl.length} đang làm · cập nhật ${txEsc(String(TX.luc || '').replace('T', ' ').slice(0, 16))} · xe theo lệnh Leader gần nhất (60 ngày)</div></div>
+            </div>
+            <div class="qt-tb-right">
+                <button class="alc-btn-primary" onclick="txMo('')">+ Thêm tài xế</button>
+                <button class="tool-btn" onclick="txXuatExcel()">Xuất Excel (${ds.length})</button>
+                <button class="tool-btn" onclick="txHopZip()">Tải ảnh giấy tờ${soChon ? ` (${soChon} đã chọn)` : ''}</button>
+                <button class="tool-btn" onclick="openTaiXe(true)">Tải lại</button>
+            </div>
+        </div>
+        <div class="tx-sum">
+            <button class="tx-sum-i ${nG ? 'bad' : ''}" onclick="TX.loc={q:'',tt:'dang_lam',canh:'chu_y'};txRender()"><b>${nG}</b> GPLX hết / sắp hết hạn</button>
+            <button class="tx-sum-i ${nK ? 'bad' : ''}" onclick="TX.loc={q:'',tt:'dang_lam',canh:'chu_y'};txRender()"><b>${nK}</b> KSK hết / sắp hết hạn</button>
+            <button class="tx-sum-i ${nCN ? 'warn' : ''}" onclick="TX.loc={q:'',tt:'dang_lam',canh:'chu_y'};txRender()"><b>${nCN}</b> cần cập nhật</button>
+            <span class="tx-sum-i"><b>${nKsk}</b> chưa nhập hạn KSK</span>
+            <button class="tx-sum-i" onclick="TX.loc={q:'',tt:'dang_lam',canh:'chua_anh'};txRender()"><b>${nAnh}</b> chưa có ảnh giấy tờ</button>
+        </div>
+        <div class="tx-loc">
+            <input class="qt-in" style="min-width:240px;" placeholder="Tìm tên, SĐT, mã, biển số, CCCD…" value="${txEsc(TX.loc.q)}" oninput="TX.loc.q=this.value;txRenderSoon()">
+            ${sel('tt', TX.loc.tt, [['dang_lam', 'Đang làm'], ['da_nghi', 'Đã thôi việc'], ['tat_ca', 'Tất cả']])}
+            ${sel('canh', TX.loc.canh, [['', 'Mọi cảnh báo'], ['chu_y', 'Cần chú ý (hạn ≤ 30 ngày / cần cập nhật)'], ['thieu', 'Thiếu thông tin'], ['chua_anh', 'Chưa có ảnh giấy tờ']])}
+            <span class="chart-note" style="margin:0;">${ds.length} dòng${soChon ? ` · <a href="#" onclick="TX.chon={};txRender();return false;">bỏ chọn ${soChon}</a>` : ''}</span>
+        </div>
+        <div class="table-scroll-box qt-table tx-table" style="max-height:640px;"><table>
+            <thead><tr><th><input type="checkbox" title="Chọn tất cả dòng đang lọc" onchange="txChonHet(this.checked)"></th><th>Mã</th><th>Họ tên</th><th>SĐT</th><th>Xe (Leader)</th><th>Hạn GPLX</th><th>Hạn KSK</th><th>Ảnh</th><th>Cảnh báo</th></tr></thead>
+            <tbody>${body || '<tr><td colspan="9" class="txt-muted" style="text-align:center;padding:18px;">Không có tài xế nào khớp bộ lọc.</td></tr>'}</tbody>
+        </table></div>
+        <div class="chart-note" style="margin:8px 0 0;">Màu hạn: <span class="tx-han het">đã quá</span> <span class="tx-han do">≤ 7 ngày</span> <span class="tx-han cam">≤ 30 ngày</span>. Ô ảnh: xanh = đủ, vàng = thiếu 1 mặt, xám = chưa có. Mọi lần xem / sửa / tải được ghi nhật ký.</div>
+    </div>`;
+    const q = root.querySelector('.tx-loc input');
+    if (TX._focus && q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); TX._focus = false; }
+}
+let txHen = null;
+function txRenderSoon() { clearTimeout(txHen); txHen = setTimeout(() => { TX._focus = true; txRender(); }, 200); }
+function txChon(ma, on) { if (on) TX.chon[ma] = 1; else delete TX.chon[ma]; txRender(); }
+function txChonHet(on) { txLoc().forEach(r => { if (on) TX.chon[r.ma_tx] = 1; else delete TX.chon[r.ma_tx]; }); txRender(); }
+
+// ---------- hồ sơ 1 tài xế (khung nổi) ----------
+function txDong() {
+    TX.blob.forEach(u => URL.revokeObjectURL(u)); TX.blob = [];
+    const m = document.getElementById('txModal'); if (m) m.remove();
+    document.removeEventListener('keydown', txEscKey);
+    TX.mo = null;
+}
+function txCoSua() {
+    const d = TX.mo; if (!d) return false;
+    return [...document.querySelectorAll('#txModal [data-f]')].some(el => {
+        const cu = d.ho_so[el.dataset.f] == null ? '' : String(d.ho_so[el.dataset.f]).slice(0, el.type === 'date' ? 10 : undefined);
+        return el.value.trim() !== cu && !(d.moi && (el.dataset.f === 'trang_thai' || el.dataset.f === 'vai_tro'));
+    });
+}
+function txDongHoi() { if (txCoSua() && !confirm('Có ô đã sửa nhưng chưa lưu. Đóng và bỏ thay đổi?')) return; txDong(); }
+function txEscKey(e) { if (e.key === 'Escape') txDongHoi(); }
+async function txMo(ma) {
+    txDong();
+    const m = document.createElement('div');
+    m.id = 'txModal'; m.className = 'tx-modal';
+    m.innerHTML = `<div class="tx-modal-box"><div class="chart-note">Đang mở hồ sơ…</div></div>`;
+    m.addEventListener('mousedown', e => { if (e.target === m) txDongHoi(); });
+    document.body.appendChild(m);
+    document.addEventListener('keydown', txEscKey);
+    if (!ma) { TX.mo = { ho_so: { trang_thai: 'dang_lam', vai_tro: 'lai_xe' }, tep: [], xe_leader_90_ngay: [], nhat_ky: [], moi: true }; txVeHoSo(); return; }
+    try {
+        const r = await callCsdl('/tai-xe/' + encodeURIComponent(ma));
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không mở được hồ sơ.');
+        TX.mo = r; txVeHoSo(); txTaiAnh();
+    } catch (e) { m.querySelector('.tx-modal-box').innerHTML = `<div class="qt-msg err">${txEsc(e.message)}</div><button class="tool-btn" onclick="txDong()">Đóng</button>`; }
+}
+function txO(f, nhan, kieu, v) {
+    const id = 'txf_' + f;
+    let inp;
+    if (kieu === 'vai_tro' || kieu === 'trang_thai') {
+        const o = kieu === 'vai_tro' ? TX_VT : TX_TT;
+        inp = `<select class="qt-in" id="${id}" data-f="${f}">${Object.keys(o).map(k => `<option value="${k}" ${k === v ? 'selected' : ''}>${o[k]}</option>`).join('')}</select>`;
+    } else if (kieu === 'area') inp = `<textarea class="qt-in" id="${id}" data-f="${f}" rows="2">${txEsc(v || '')}</textarea>`;
+    else inp = `<input class="qt-in" id="${id}" data-f="${f}" type="${kieu}" value="${txEsc(kieu === 'date' ? String(v || '').slice(0, 10) : v || '')}"${f === 'cccd_so' ? ' inputmode="numeric" maxlength="12"' : ''}>`;
+    const han = (f === 'gplx_het_han' || f === 'ksk_het_han') && v ? txHanHtml(v) : '';
+    return `<label class="tx-f${kieu === 'area' ? ' rong' : ''}"><span>${nhan} ${han}</span>${inp}</label>`;
+}
+function txVeHoSo() {
+    const d = TX.mo, h = d.ho_so, box = document.querySelector('#txModal .tx-modal-box');
+    if (!box) return;
+    const cb = d.moi ? [] : txCanhBao(h);
+    const nhomHtml = Object.keys(TX_NHOM).map(n => {
+        const ts = d.tep.filter(t => t.nhom === n);
+        return `<div class="tx-nhom"><div class="tx-nhom-h">${TX_NHOM[n]} <label class="tool-btn tx-up">${ts.length ? '+ thêm' : '+ tải lên'}<input type="file" accept="image/*,application/pdf" hidden onchange="txTaiLen('${n}', this)"></label></div>
+            <div class="tx-thumbs">${ts.map(t => `<div class="tx-thumb" data-id="${t.id}" data-loai="${t.loai}">${t.loai === 'pdf' ? '<div class="tx-pdf">PDF</div>' : '<div class="tx-wait">…</div>'}
+                <div class="tx-thumb-c"><span title="Tải lúc ${txEsc(String(t.tai_luc || '').replace('T', ' ').slice(0, 16))} – ${txEsc(t.nguoi_tai || '')}">${txDmy(t.tai_luc)}</span><a href="#" onclick="txAn(${t.id});return false;" title="Ẩn ảnh này (file vẫn giữ trên máy chủ)">ẩn</a></div></div>`).join('') || '<span class="txt-muted" style="font-size:12px;">chưa có</span>'}</div></div>`;
+    }).join('');
+    box.innerHTML = `
+        <div class="tx-modal-head">
+            <div><div class="section-heading" style="margin:0;">${d.moi ? 'Thêm tài xế mới' : `${txEsc(h.ho_ten)} <span class="txt-muted" style="font-weight:500;">· ${txEsc(h.ma_tx)}</span>`}</div>
+            ${d.moi ? '' : `<div class="chart-note" style="margin:2px 0 0;">Nguồn: ${txEsc({ file_nhan_su: 'file nhân sự', leader_tu_dong: 'tự tạo từ Leader', web: 'nhập trên web' }[h.nguon] || h.nguon || '')} · sửa lần cuối ${txEsc(String(h.cap_nhat_luc || '').replace('T', ' ').slice(0, 16))} bởi ${txEsc(h.cap_nhat_boi || '')}</div>`}</div>
+            <button class="tool-btn" onclick="txDongHoi()">Đóng ✕</button>
+        </div>
+        ${cb.length ? `<div class="tx-cb" style="margin:0 0 10px;">${cb.map(c => `<span class="tx-cb-i ${c[0]}">${txEsc(c[1])}</span>`).join('')}</div>` : ''}
+        <div id="txMsg"></div>
+        <div class="tx-form">${TX_FORM.map(([nhom, fs]) => `<fieldset><legend>${nhom}</legend>${fs.map(([f, nhan, kieu]) => txO(f, nhan, kieu, h[f])).join('')}</fieldset>`).join('')}</div>
+        <div class="tx-actions"><button class="alc-btn-primary" id="txLuu" onclick="txLuu()">${d.moi ? 'Tạo hồ sơ' : 'Lưu thay đổi'}</button><span class="chart-note" style="margin:0;">Ngày bỏ trống = xoá. Khi đã cập nhật đủ giấy tờ, xoá nội dung ô "Cần cập nhật".</span></div>
+        ${d.moi ? '<div class="chart-note">Tạo hồ sơ xong mới tải được ảnh giấy tờ.</div>' : `
+        <div class="section-heading" style="margin:18px 0 8px;">Ảnh giấy tờ</div>
+        <div class="chart-note" style="margin:0 0 8px;">Chụp bằng điện thoại hoặc chọn ảnh / PDF (tối đa 15 MB). Ảnh lớn tự thu nhỏ trước khi gửi. Lưu trên máy chủ ATS 03, không qua Google Drive.</div>
+        <div class="tx-nhoms">${nhomHtml}</div>
+        <div class="section-heading" style="margin:18px 0 8px;">Xe đã chạy theo Leader (90 ngày)</div>
+        ${d.xe_leader_90_ngay.length ? `<div class="table-scroll-box" style="max-height:180px;"><table><thead><tr><th>Biển số</th><th>Từ</th><th>Đến</th><th class="num">Số lệnh</th></tr></thead><tbody>${d.xe_leader_90_ngay.map(x => `<tr><td class="plate">${txEsc(x.bien_so)}</td><td>${txDmy(x.tu)}</td><td>${txDmy(x.den)}</td><td class="num">${x.so_lenh}</td></tr>`).join('')}</tbody></table></div>` : `<div class="chart-note">${h.ten_tren_leader ? 'Không có lệnh Leader trong 90 ngày.' : 'Chưa nối với tên trên Leader (điền ô "Tên trên Leader", viết hoa đúng như Leader).'}</div>`}
+        <div class="section-heading" style="margin:18px 0 8px;">Nhật ký thay đổi</div>
+        ${d.nhat_ky.length ? `<div class="tx-nk">${d.nhat_ky.map(n => `<div><span class="txt-muted">${txEsc(String(n.luc || '').replace('T', ' ').slice(0, 16))}</span> · <b>${txEsc(n.nguoi)}</b> · ${txEsc(txNkMoTa(n))}</div>`).join('')}</div>` : '<div class="chart-note">Chưa có thay đổi trên web.</div>'}`}`;
+}
+function txNkMoTa(n) {
+    const c = n.chi_tiet || {}, ten = f => ({ ho_ten: 'họ tên', ma_nv: 'mã NV', vai_tro: 'vai trò', trang_thai: 'trạng thái', sdt: 'SĐT', ngay_sinh: 'ngày sinh', cccd_so: 'số CCCD', cccd_ngay_cap: 'ngày cấp CCCD', cccd_noi_cap: 'nơi cấp CCCD', gplx_hang: 'hạng GPLX', gplx_so: 'số GPLX', gplx_het_han: 'hạn GPLX', ksk_ngay: 'ngày khám SK', ksk_het_han: 'hạn KSK', ngay_vao_lam: 'ngày vào làm', ngay_nghi: 'ngày nghỉ', ten_tren_leader: 'tên Leader', can_cap_nhat: 'cần cập nhật', ghi_chu: 'ghi chú' }[f] || f);
+    if (c.tai_len) return 'tải lên ' + (TX_NHOM[c.tai_len] || c.tai_len);
+    if (c.an_tep) return 'ẩn ảnh ' + (TX_NHOM[c.an_tep] || c.an_tep);
+    if (c.truong) return (n.hanh_dong.startsWith('POST') ? 'tạo hồ sơ: ' : 'sửa ') + c.truong.map(ten).join(', ');
+    return n.hanh_dong;
+}
+function txMsg(txt, loai) { const el = document.getElementById('txMsg'); if (el) el.innerHTML = txt ? `<div class="qt-msg ${loai || 'ok'}">${txEsc(txt)}</div>` : ''; }
+
+async function txLuu() {
+    const d = TX.mo; if (!d || TX.busy) return;
+    const du = {};
+    document.querySelectorAll('#txModal [data-f]').forEach(el => {
+        const f = el.dataset.f, v = el.value.trim(), cu = d.ho_so[f] == null ? '' : String(d.ho_so[f]).slice(0, el.type === 'date' ? 10 : undefined);
+        if (d.moi ? v !== '' || f === 'trang_thai' || f === 'vai_tro' : v !== cu) du[f] = v;
+    });
+    if (d.moi && !du.ho_ten) { txMsg('Cần nhập họ tên.', 'err'); return; }
+    if (!d.moi && !Object.keys(du).length) { txMsg('Chưa có ô nào thay đổi.', 'warn'); return; }
+    if (du.trang_thai === 'da_nghi' && !d.moi && !(du.ngay_nghi || d.ho_so.ngay_nghi) && !confirm('Chuyển sang "Đã thôi việc" mà chưa có ngày nghỉ việc. Vẫn lưu?')) return;
+    TX.busy = true; const btn = document.getElementById('txLuu'); if (btn) btn.disabled = true;
+    try {
+        const r = await callCsdl(d.moi ? '/tai-xe' : '/tai-xe/' + encodeURIComponent(d.ho_so.ma_tx), { method: d.moi ? 'POST' : 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(du) });
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không lưu được.');
+        const ma = d.moi ? r.ma_tx : d.ho_so.ma_tx;
+        showToast(d.moi ? `Đã tạo hồ sơ ${ma}` : `Đã lưu ${r.doi.length} ô`);
+        TX.busy = false;
+        await openTaiXe(true);
+        await txMo(ma);
+    } catch (e) { txMsg(e.message, 'err'); }
+    finally { TX.busy = false; if (btn) btn.disabled = false; }
+}
+
+/** Ảnh > 1,5 MB hoặc cạnh > 2000 px: thu nhỏ về JPEG 2000 px, chất lượng 0,85. PDF gửi nguyên. */
+async function txThuNho(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    const img = await createImageBitmap(file).catch(() => null);
+    if (!img) return file;
+    const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+    if (k === 1 && file.size <= 1.5e6) return file;
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    return await new Promise(ok => cv.toBlob(b => ok(b || file), 'image/jpeg', 0.85));
+}
+async function txTaiLen(nhom, input) {
+    const f = input.files && input.files[0]; input.value = '';
+    if (!f || !TX.mo) return;
+    const ma = TX.mo.ho_so.ma_tx;
+    txMsg(`Đang tải ${TX_NHOM[nhom]} lên…`, 'warn');
+    try {
+        const body = await txThuNho(f);
+        if (body.size > 15 * 1024 * 1024) throw new Error('Tệp quá lớn (tối đa 15 MB).');
+        const r = await callCsdl(`/tai-xe/${encodeURIComponent(ma)}/tep?nhom=${nhom}&ten=${encodeURIComponent(f.name.slice(0, 80))}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body });
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải lên được.');
+        showToast('Đã lưu ' + TX_NHOM[nhom]);
+        TX.rows = null; await txMo(ma); openTaiXe(true);
+    } catch (e) { txMsg(e.message, 'err'); }
+}
+async function txTaiAnh() {
+    const els = document.querySelectorAll('#txModal .tx-thumb');
+    for (const el of els) {
+        const id = el.dataset.id;
+        try {
+            const res = await csdlFetch('/tep/' + id);
+            if (!res.ok) throw new Error();
+            const u = URL.createObjectURL(await res.blob()); TX.blob.push(u);
+            const mo = `<a href="${u}" target="_blank" rel="noopener" title="Mở cỡ thật">`;
+            el.querySelector(el.dataset.loai === 'pdf' ? '.tx-pdf' : '.tx-wait').outerHTML = el.dataset.loai === 'pdf' ? `${mo}<div class="tx-pdf">PDF ↗</div></a>` : `${mo}<img src="${u}" alt=""></a>`;
+        } catch (e) { const w = el.querySelector('.tx-wait'); if (w) w.textContent = 'lỗi'; }
+    }
+}
+async function txAn(id) {
+    if (!confirm('Ẩn ảnh này khỏi hồ sơ? (File vẫn được giữ trên máy chủ, Admin có thể khôi phục.)')) return;
+    const r = await callCsdl('/tep/' + id, { method: 'DELETE' }).catch(e => ({ ok: false, message: e.message }));
+    if (!r.ok) { txMsg(r.message || 'Không ẩn được.', 'err'); return; }
+    const ma = TX.mo.ho_so.ma_tx; await txMo(ma); openTaiXe(true);
+}
+
+// ---------- tải đồng loạt ----------
+function txHopZip() {
+    const ds = Object.keys(TX.chon).length ? TX.rows.filter(r => TX.chon[r.ma_tx]) : txLoc();
+    const coAnh = ds.filter(r => Object.keys(r.tep || {}).length).length;
+    txDong();
+    const m = document.createElement('div'); m.id = 'txModal'; m.className = 'tx-modal';
+    m.innerHTML = `<div class="tx-modal-box" style="max-width:460px;">
+        <div class="tx-modal-head"><div class="section-heading" style="margin:0;">Tải ảnh giấy tờ (ZIP)</div><button class="tool-btn" onclick="txDong()">✕</button></div>
+        <div class="chart-note">${Object.keys(TX.chon).length ? `${ds.length} tài xế đã chọn` : `${ds.length} tài xế đang hiện theo bộ lọc`} · ${coAnh} người có ảnh. Mỗi tài xế 1 thư mục.</div>
+        <div id="txMsg"></div>
+        <div class="tx-zip-nhom">${Object.keys(TX_NHOM).map(n => `<label><input type="checkbox" value="${n}" checked> ${TX_NHOM[n]}</label>`).join('')}</div>
+        <div class="tx-actions"><button class="alc-btn-primary" id="txZipBtn" ${coAnh ? '' : 'disabled'}>Tải về</button></div></div>`;
+    m.addEventListener('mousedown', e => { if (e.target === m) txDong(); });
+    document.body.appendChild(m); document.addEventListener('keydown', txEscKey);
+    m.querySelector('#txZipBtn').onclick = async () => {
+        const nhom = [...m.querySelectorAll('.tx-zip-nhom input:checked')].map(i => i.value);
+        if (!nhom.length) { txMsg('Chọn ít nhất 1 loại giấy tờ.', 'err'); return; }
+        const b = m.querySelector('#txZipBtn'); b.disabled = true; txMsg('Đang gom ảnh…', 'warn');
+        try {
+            const res = await csdlFetch('/tep/zip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ma: ds.map(r => r.ma_tx), nhom }) });
+            if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.message || 'Không tải được (mã ' + res.status + ').'); }
+            const ten = ((res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'Giay_to_tai_xe.zip';
+            txLuuFile(await res.blob(), ten); txDong();
+        } catch (e) { txMsg(e.message, 'err'); b.disabled = false; }
+    };
+}
+function txLuuFile(blob, ten) {
+    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = ten; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+async function txXuatExcel() {
+    const ds = Object.keys(TX.chon).length ? TX.rows.filter(r => TX.chon[r.ma_tx]) : txLoc();
+    const x = new QtXlsx(), sh = x.addSheet('Tài xế', { freeze: [1, 3], selected: true });
+    const H = x.style({ b: true, fill: 'DCEFF9', border: 'thin', wrap: true, v: 'center' }), C = x.style({ border: 'thin' }), T = x.style({ border: 'thin', fmt: '@' }), D = x.style({ border: 'thin', fmt: 'dd/mm/yyyy' });
+    const R = x.style({ border: 'thin', fill: 'FEE2E2', fmt: 'dd/mm/yyyy' }), Y = x.style({ border: 'thin', fill: 'FEF3C7', fmt: 'dd/mm/yyyy' });
+    const cot = [['ma_tx', 'Mã', 8, 't'], ['ma_nv', 'Mã NV', 9, 't'], ['ho_ten', 'Họ và tên', 24], ['vai_tro', 'Vai trò', 9, 'vt'], ['trang_thai', 'Trạng thái', 12, 'tt'], ['sdt', 'SĐT', 13, 't'], ['ngay_sinh', 'Ngày sinh', 11, 'd'],
+        ['cccd_so', 'Số CCCD', 14, 't'], ['cccd_ngay_cap', 'Ngày cấp', 11, 'd'], ['cccd_noi_cap', 'Nơi cấp', 28], ['gplx_hang', 'Hạng GPLX', 9], ['gplx_so', 'Số GPLX', 14, 't'], ['gplx_het_han', 'Hạn GPLX', 11, 'h'],
+        ['ksk_ngay', 'Ngày khám SK', 11, 'd'], ['ksk_het_han', 'Hạn KSK', 11, 'h'], ['ngay_vao_lam', 'Ngày vào làm', 11, 'd'], ['ngay_nghi', 'Ngày nghỉ', 11, 'd'], ['xe_leader', 'Xe (Leader gần nhất)', 13], ['xe_leader_ngay', 'Ngày lệnh gần nhất', 11, 'd'],
+        ['_anh', 'Ảnh giấy tờ', 22], ['can_cap_nhat', 'Cần cập nhật', 30], ['ghi_chu', 'Ghi chú', 50]];
+    cot.forEach((c, i) => { x.set(sh, 1, i, c[1], H); sh.widths[i] = c[2]; });
+    const serial = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 86400000 : ''; };
+    ds.forEach((r, j) => cot.forEach((c, i) => {
+        let v = r[c[0]], s = C;
+        if (c[0] === '_anh') v = Object.keys(r.tep || {}).map(n => TX_NHOM[n] || n).join(', ');
+        else if (c[3] === 'vt') v = TX_VT[v] || v; else if (c[3] === 'tt') v = TX_TT[v] || v;
+        else if (c[3] === 't') s = T;
+        else if (c[3] === 'd' || c[3] === 'h') { const muc = c[3] === 'h' && r.trang_thai === 'dang_lam' ? txMuc(v) : 'ok'; s = muc === 'het' || muc === 'do' ? R : muc === 'cam' ? Y : D; v = serial(v); }
+        x.set(sh, j + 2, i, v == null ? '' : v, s);
+    }));
+    const now = new Date(), p = n => String(n).padStart(2, '0');
+    txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Danh_sach_tai_xe_${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}.xlsx`);
+}
 
     </script>
 </body>
