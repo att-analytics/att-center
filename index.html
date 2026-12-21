@@ -3902,9 +3902,9 @@ function renderKPIAndCharts(filtered, mode, extraWeekList, prevFiltered, prevLab
     document.getElementById('kpiKmSub').innerText = `${activeVeh}/${vehAgg.length} xe có chạy trong kỳ`;
     setKpiDelta(1, s.km, p?.km, true, prevLabel);
 
-    const idlePctL = s.tt > 0 ? s.idle / s.tt * 100 : 0;
+    // 21/12/2026 (chủ ATT): GPS lấy từ API EUP, không có lít dừng nổ máy → ẩn dòng "Dừng nổ máy: x L"
     document.getElementById('kpiTieuThu').innerHTML = valUnit(formatNum(s.tt), 'lít');
-    document.getElementById('kpiTieuThuSub').innerText = `Dừng nổ máy: ${formatNum(s.idle)} L (${fmt1(idlePctL)}%)`;
+    document.getElementById('kpiTieuThuSub').innerText = '';
     setKpiDelta(2, s.tt, p?.tt, null, prevLabel);
 
     const gap = s.rate - s.norm;
@@ -3972,8 +3972,8 @@ function renderTimeChartsAndNormRanking(xAxisLabels, arrChay, arrDung, vehAgg) {
         y: topIdle.map(v => v.bien_so), x: topIdle.map(v => v.idlePct), type: 'bar', orientation: 'h',
         marker: { color: topIdle.map(v => v.idlePct >= 30 ? C.warn : C.s1) },
         text: topIdle.map(v => `${fmt1(v.idlePct)}%`), textposition: 'outside', textfont: { size: 11, color: C.ink }, cliponaxis: false,
-        customdata: topIdle.map(v => [formatNum(v.gioDung), formatNum(v.idle)]),
-        hovertemplate: '<b>%{y}</b><br>Dừng nổ máy: %{x:.1f}% thời gian<br>%{customdata[0]} giờ · %{customdata[1]} L<extra></extra>'
+        customdata: topIdle.map(v => [formatNum(v.gioDung)]),
+        hovertemplate: '<b>%{y}</b><br>Dừng nổ máy: %{x:.1f}% thời gian<br>%{customdata[0]} giờ<extra></extra>'
     }], baseLayout({ margin: { t: 6, l: 10, r: 56, b: 30 }, xaxis: { showgrid: true, gridcolor: C.grid, ticksuffix: '%', range: [0, Math.max(...topIdle.map(v => v.idlePct), 10) * 1.2] }, yaxis: { gridcolor: 'rgba(0,0,0,0)', tickfont: { color: C.ink } } }), PLOTLY_CFG);
 
     // 2. Giờ máy nổ theo kỳ (chồng: chạy + dừng), nhãn = % dừng
