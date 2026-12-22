@@ -198,6 +198,7 @@ tr.total-row td { background: #F1F5F9; font-weight: 700; color: var(--ink); bord
 .bg-red { background: var(--bad-bg); color: var(--bad); }
 .bg-amber { background: var(--warn-bg); color: #B45309; }
 .bg-green { background: var(--good-bg); color: #15803D; }
+.bg-orange { background: #FFEDD5; color: #C2410C; }
 .bg-gray { background: #F1F5F9; color: var(--ink-2); }
 .bg-blue { background: var(--brand-50); color: var(--brand-700); }
 .tool-btn { background: #fff; color: var(--ink-2); border: 1px solid var(--line-2); padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; }
@@ -688,7 +689,7 @@ span.tx-sum-i { cursor: default; }
             <div id="alc-login-form">
             <div style="text-align:left; margin-bottom:14px;">
                 <label for="alc-login-id">Tài khoản</label>
-                <input id="alc-login-id" type="text" placeholder="Nhập ID đăng nhập" autocomplete="username">
+                <input id="alc-login-id" type="text" placeholder="ID hoặc email" autocomplete="username">
             </div>
             <div style="text-align:left; margin-bottom:12px;">
                 <label for="alc-login-pw">Mật khẩu</label>
@@ -1264,10 +1265,10 @@ span.tx-sum-i { cursor: default; }
                 <div class="section-heading" style="margin-bottom:4px;">Tạo tài khoản mới</div>
                 <div class="chart-note">ID gồm chữ không dấu, số, dấu . _ - (3–32 ký tự). Mật khẩu tối thiểu 8 ký tự, được mã hoá trên máy chủ.</div>
                 <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:12px; align-items:end;">
-                    <div><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Tài khoản (ID) *</label><input id="new-user-id" type="text" placeholder="Nhập ID mới"></div>
+                    <div><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Tài khoản (ID hoặc email) *</label><input id="new-user-id" type="text" placeholder="VD: nguyenvana hoặc a@alc.vn" autocomplete="off"></div>
                     <div><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Mật khẩu *</label><input id="new-user-pw" type="password" placeholder="Tối thiểu 8 ký tự" autocomplete="new-password"></div>
                     <div><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Họ tên / bộ phận</label><input id="new-user-name" type="text" placeholder="Nhập tên hoặc bộ phận"></div>
-                    <div><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Quyền hạn</label><select id="new-user-role"><option value="Viewer">Người xem (Điều vận + Nhiên liệu)</option><option value="DieuDo">Điều độ (chỉ Sổ điều độ)</option><option value="KeToan">Kế toán (Kế toán + Nhiên liệu)</option><option value="Admin">Quản trị viên (Admin – mọi thao tác)</option></select></div>
+                    <div><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Quyền hạn</label><select id="new-user-role"><option value="Viewer">Báo cáo</option><option value="DieuDo">Điều độ</option><option value="KeToan">Kế toán</option><option value="Admin">Quản trị viên</option></select></div>
                     <button class="alc-btn-primary" onclick="addAlcUser()">Tạo tài khoản</button>
                 </div>
             </div>
@@ -2317,10 +2318,10 @@ async function handleAlcLogout() {
 }
 
 // ===== Quyền xem theo vai trò (07/12/2026) =====
-// Admin: mọi mục · Viewer: Điều vận + Nhiên liệu · Kế toán: Kế toán + Nhiên liệu · Điều độ: Sổ điều độ
-const ROLE_MENU_GROUPS = ['acc-leader', 'acc-fuel', 'acc-dieudo', 'acc-ketoan', 'acc-info'];   // acc-info (Thông tin): chỉ Admin
-const ROLE_MENU = { Viewer: ['acc-leader', 'acc-fuel'], KeToan: ['acc-ketoan', 'acc-fuel'], DieuDo: ['acc-dieudo'] };
-const ROLE_HOME = { Viewer: 'exec_report', KeToan: 'ketoan_qt', DieuDo: 'dieudo_home', Admin: 'exec_report' };
+// 22/12/2026: Quản trị viên: mọi mục · Kế toán: Báo cáo + Kế toán + Thông tin · Điều độ: Báo cáo + Sổ điều độ + Thông tin · Báo cáo (Viewer): chỉ Báo cáo
+const ROLE_MENU_GROUPS = ['acc-leader', 'acc-fuel', 'acc-dieudo', 'acc-ketoan', 'acc-info'];
+const ROLE_MENU = { Viewer: ['acc-leader', 'acc-fuel'], KeToan: ['acc-leader', 'acc-fuel', 'acc-ketoan', 'acc-info'], DieuDo: ['acc-leader', 'acc-fuel', 'acc-dieudo', 'acc-info'] };
+const ROLE_HOME = { Viewer: 'exec_report', KeToan: 'exec_report', DieuDo: 'exec_report', Admin: 'exec_report' };
 const ADMIN_TABS = ['data_import', 'data_check', 'toc_do'];
 const roleGroups = role => role === 'Admin' ? ROLE_MENU_GROUPS : (ROLE_MENU[role] || ROLE_MENU.Viewer);
 function tabGroupOf(tab) {
@@ -2349,15 +2350,13 @@ function applyUserPermissions(user) {
     const lo = document.getElementById("btnExecLogout");
     if (lo) { lo.innerText = `Đăng xuất (${user.id})`; lo.title = `${user.name || user.id} · bấm để đăng xuất`; }
     const isAdmin = user.role === "Admin";
-    const dieuDo = user.role === "DieuDo";
     showPerfChip(isAdmin && !EMBED_MODE);
     const groups = roleGroups(user.role);
     ROLE_MENU_GROUPS.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = groups.includes(id) && !((id === 'acc-ketoan' || id === 'acc-info') && OFFLINE_INITIAL_PAYLOAD) ? '' : 'none'; });
     const bc = document.getElementById('acc-baocao'); if (bc) bc.style.display = groups.includes('acc-leader') || groups.includes('acc-fuel') ? '' : 'none';
     const chk = document.getElementById("nav-check-label"); if (chk) chk.style.display = isAdmin ? '' : 'none';
     const tdo = document.getElementById("nav-tocdo-label"); if (tdo) tdo.style.display = isAdmin && !OFFLINE_INITIAL_PAYLOAD ? '' : 'none';
-    if (isAdmin) csdlLamNong();
-    const badge = document.getElementById("badgeInfo"); if (badge) badge.style.visibility = dieuDo ? 'hidden' : '';
+    if (['Admin', 'KeToan', 'DieuDo'].includes(user.role)) csdlLamNong();
     document.getElementById("nav-admin-item").style.display = "block";
     document.getElementById("nav-admin-label").innerText = isAdmin ? "Quản lý tài khoản" : "Đổi mật khẩu";
     document.getElementById("nav-import-label").style.display = isAdmin && !OFFLINE_INITIAL_PAYLOAD ? "block" : "none";
@@ -2384,7 +2383,7 @@ function renderUserTable() {
             <td class="txt-muted">${i + 1}</td>
             <td class="plate">${escapeHtml(u.id)}${isMe ? ' <span class="badge bg-gray">Bạn</span>' : ''}</td>
             <td>${escapeHtml(u.name || '–')}</td>
-            <td><span class="badge ${u.role === 'Admin' ? 'bg-blue' : u.role === 'KeToan' ? 'bg-green' : 'bg-gray'}">${escapeHtml(QT_ROLE_LABEL[u.role] || u.role)}</span></td>
+            <td><span class="badge ${u.role === 'Admin' ? 'bg-blue' : u.role === 'KeToan' ? 'bg-green' : u.role === 'DieuDo' ? 'bg-orange' : 'bg-gray'}">${escapeHtml(QT_ROLE_LABEL[u.role] || u.role)}</span></td>
             <td style="text-align:right; white-space:nowrap;">
                 <button class="tool-btn" data-id="${escapeHtml(u.id)}" onclick="openChangePasswordBox(this.dataset.id)">Đổi mật khẩu</button>
                 ${isRoot || isMe ? '<span class="txt-muted" style="font-size:12px; padding:0 6px;">' + (isRoot ? 'Gốc' : '') + '</span>' : `<button class="tool-btn" style="color:#DC2626;" data-id="${escapeHtml(u.id)}" onclick="deleteAlcUser(this.dataset.id)">Xóa</button>`}
@@ -5053,7 +5052,7 @@ function renderExecMonthCompare(RC, curKy, cutDate, opt) {
 //  Xuất Excel theo mẫu "Báo cáo tiêu hao nhiên liệu T10-26" (trình duyệt tự tạo file .xlsx, không cần thư viện ngoài).
 // =====================================================================
 const QT_RUT = { PENDING: 'Chưa duyệt', KEEP: 'Tính vào tiêu thụ', EXCLUDE: 'Loại khỏi tiêu thụ' };
-const QT_ROLE_LABEL = { Admin: 'Quản trị viên', Viewer: 'Người xem', KeToan: 'Kế toán', DieuDo: 'Điều độ', Leader: 'Lead ATT (cũ)' };
+const QT_ROLE_LABEL = { Admin: 'Quản trị viên', Viewer: 'Báo cáo', KeToan: 'Kế toán', DieuDo: 'Điều độ', Leader: 'Lead ATT (cũ)' };
 const QT_DO_ADD = ['Đổ ngoài hệ thống', 'Ghi phiếu'];
 const QT_KT_ROLES = ['Admin', 'KeToan'];
 let QT = { ky: '', data: null, list: null, pending: {}, rutPending: {}, doPending: {}, doAdd: [], doRemove: {}, busy: false, detail: false };
@@ -6271,7 +6270,7 @@ async function openTaiXe(force) {
     const root = document.getElementById('txRoot');
     if (!root) return;
     const role = (CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role) || '';
-    if (role !== 'Admin') { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Trang này dành cho tài khoản Admin.</div></div>`; return; }
+    if (!['Admin', 'KeToan', 'DieuDo'].includes(role)) { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Trang này dành cho tài khoản Quản trị viên, Kế toán, Điều độ.</div></div>`; return; }
     if (TX.rows && !force) { txRender(); return; }
     root.innerHTML = `<div class="card"><div class="chart-note" style="margin:0;">Đang tải…</div></div>`;
     try {
@@ -6817,7 +6816,7 @@ let PT = { tab: 'xe', xe: null, mooc: null, tx: [], loc: { q: '', tt: 'hoat_dong
 async function openPhuongTien(force) {
     const root = document.getElementById('ptRoot');
     if (!root) return;
-    if (((CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role) || '') !== 'Admin') { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Trang này dành cho tài khoản Admin.</div></div>`; return; }
+    if (!['Admin', 'KeToan', 'DieuDo'].includes((CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role) || '')) { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Trang này dành cho tài khoản Quản trị viên, Kế toán, Điều độ.</div></div>`; return; }
     const key = ptKey();
     if (PT[key] && !force) { ptRender(); return; }
     root.innerHTML = `<div class="card"><div class="chart-note" style="margin:0;">Đang tải…</div></div>`;
