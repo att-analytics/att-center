@@ -319,36 +319,39 @@ tr.total-row td { background: #F1F5F9; font-weight: 700; color: var(--ink); bord
 
 .chart-sub-title { font-size: 12.5px; font-weight: 600; color: #475569; margin: 4px 0 2px; }
 
-/* ===== Báo cáo tổng quan (trình cấp trên) ===== */
+/* ===== Báo cáo tổng quan (trình cấp trên) =====
+   Mọi cỡ chữ nhân với --xf (hệ số phóng chữ, app.js execScale() đặt: màn hình thường / trình chiếu / in). */
 .exec-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; }
-.exec-sheet { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 26px 16px; max-width: 1180px; margin: 0 auto 16px; color: var(--ink); }
+.exec-sheet { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 26px 16px; max-width: 1400px; margin: 0 auto 16px; color: var(--ink); }
 .exec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #0B6FA4; padding-bottom: 10px; margin-bottom: 12px; }
-.exec-title { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
-.exec-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.exec-title { font-size: calc(19px * var(--xf, 1)); font-weight: 700; letter-spacing: -0.2px; }
+.exec-sub { font-size: calc(12px * var(--xf, 1)); color: var(--muted); margin-top: 3px; }
 .exec-sub b { color: #B45309; font-weight: 600; }
-.exec-brand { font-size: 11.5px; font-weight: 700; color: #0B6FA4; white-space: nowrap; }
+.exec-brand { font-size: calc(11.5px * var(--xf, 1)); font-weight: 700; color: #0B6FA4; white-space: nowrap; }
 .exec-sec { margin-bottom: 14px; break-inside: avoid; page-break-inside: avoid; }
-.exec-h { font-size: 12.5px; font-weight: 700; color: #0B4F75; text-transform: none; margin-bottom: 6px; }
-.exec-summary { margin: 0; padding: 10px 14px 10px 30px; background: #F1F6FA; border-radius: 8px; line-height: 1.6; font-size: 13px; }
+.exec-h { font-size: calc(12.5px * var(--xf, 1)); font-weight: 700; color: #0B4F75; text-transform: none; margin-bottom: 6px; }
+.exec-summary { margin: 0; padding: 10px 14px 10px 30px; background: #F1F6FA; border-radius: 8px; line-height: 1.6; font-size: calc(13px * var(--xf, 1)); }
 .exec-summary li { margin: 1px 0; }
 .exec-summary b { font-weight: 650; }
 .exec-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .exec-kpi { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; }
-.exec-kpi .k-l { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-.exec-kpi .k-v { font-size: 22px; font-weight: 700; margin: 2px 0 1px; white-space: nowrap; }
-.exec-kpi .k-v small { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-left: 4px; }
-.exec-kpi .k-s { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-.exec-kpi .k-d { font-size: 11px; font-weight: 600; line-height: 1.45; }
+.exec-kpi .k-l { font-size: calc(11.5px * var(--xf, 1)); color: var(--muted); font-weight: 600; }
+.exec-kpi .k-v { font-size: calc(22px * var(--xf, 1)); font-weight: 700; margin: 2px 0 1px; white-space: nowrap; }
+.exec-kpi .k-v small { font-size: calc(11.5px * var(--xf, 1)); font-weight: 600; color: var(--muted); margin-left: 4px; }
+.exec-kpi .k-s { font-size: calc(11px * var(--xf, 1)); color: var(--muted); margin-bottom: 3px; }
+.exec-kpi .k-d { font-size: calc(11px * var(--xf, 1)); font-weight: 600; line-height: 1.45; }
+.exec-kpi .k-d, .exec-kpi .k-s { text-wrap: balance; }
+.exec-foot-note:empty { display: none; }
 .exec-kpi .k-d span { font-weight: 400; color: var(--muted); }
 .exec-sheet .good { color: #15803D; } .exec-sheet .bad { color: #B91C1C; } .exec-sheet .muted { color: #94A3B8; }
 .exec-pending .exec-kpi { border-style: dashed; background: #FAFBFC; }
 .exec-pending .k-v { color: #CBD5E1; }
 .exec-pending .k-d { color: #94A3B8; font-weight: 500; }
-.exec-foot-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.exec-foot-note { font-size: calc(11px * var(--xf, 1)); color: var(--muted); margin-top: 6px; }
 .exec-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-.exec-chart { height: 230px; }
-.exec-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.exec-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.exec-chart { height: calc(230px * (0.3 + 0.7 * var(--xf, 1))); }
+.exec-table { width: 100%; border-collapse: collapse; font-size: calc(12px * var(--xf, 1)); }
+.exec-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: calc(11px * var(--xf, 1)); padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .exec-table td { padding: 4px 6px; border-bottom: 1px solid #F1F5F9; }
 .exec-table .num { text-align: right; white-space: nowrap; }
 .exec-table tr.sub td { color: var(--muted); }
@@ -356,23 +359,16 @@ tr.total-row td { background: #F1F5F9; font-weight: 700; color: var(--ink); bord
 .exec-table tr.sub-tot td { font-weight: 600; background: #F8FAFC; border-bottom: 1px solid var(--line); }
 .exec-bar { display: block; height: 8px; background: #EEF2F6; border-radius: 4px; overflow: hidden; }
 .exec-bar i { display: block; height: 100%; background: #0B6FA4; border-radius: 4px; }
-.exec-watch-h { font-size: 12px; margin-bottom: 5px; }
+.exec-watch-h { font-size: calc(12px * var(--xf, 1)); margin-bottom: 5px; }
 .exec-watch-h b { color: #B45309; }
 .exec-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.exec-chips span { font-size: 11px; background: #F1F5F9; border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
-.exec-footer { font-size: 10.5px; color: #94A3B8; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 4px; }
+.exec-chips span { font-size: calc(11px * var(--xf, 1)); background: #F1F5F9; border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
+.exec-footer { font-size: calc(10.5px * var(--xf, 1)); color: #94A3B8; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 4px; }
 
-/* Trình chiếu: ẩn menu, chữ to hơn */
+/* Trình chiếu: ẩn menu, dùng hết bề rộng; chữ to theo --xf */
 body.exec-present .sidebar, body.exec-present .top-header, body.exec-present .sidebar-handle-btn { display: none !important; }
 body.exec-present .main { margin-left: 0 !important; padding: 14px 24px !important; }
-body.exec-present .exec-sheet { max-width: 1500px; padding: 26px 34px; }
-body.exec-present .exec-title { font-size: 26px; }
-body.exec-present .exec-sub, body.exec-present .exec-summary, body.exec-present .exec-table { font-size: 15px; }
-body.exec-present .exec-h { font-size: 15px; }
-body.exec-present .exec-kpi .k-v { font-size: 30px; }
-body.exec-present .exec-kpi .k-l, body.exec-present .exec-kpi .k-d, body.exec-present .exec-kpi .k-s { font-size: 13px; }
-body.exec-present .exec-chart { height: 300px; }
-body.exec-present .exec-chips span { font-size: 13px; }
+body.exec-present .exec-sheet { max-width: 2200px; padding: 26px 34px; }
 
 /* In / PDF: trọn 1 tờ A4 hoặc A3 – báo cáo giữ bố cục màn hình ở bề rộng cố định rồi được thu nhỏ (zoom) vừa khổ giấy.
    Khổ giấy (@page) do app.js ghi vào thẻ <style id="execPageStyle"> khi bấm In. */
@@ -390,18 +386,16 @@ body.exec-compact .exec-sec3 .exec-chart { height: 175px; }
     body.on-exec * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media screen and (max-width: 900px) { .exec-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .exec-grid2 { grid-template-columns: 1fr; } }
-.exec-maint-empty { font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; background: #FAFBFC; }
-.exec-chart-sm { height: 190px; }
-.exec-plan { margin: 2px 0 0; padding-left: 0; list-style: none; font-size: 11.5px; line-height: 1.55; }
+.exec-maint-empty { font-size: calc(12px * var(--xf, 1)); color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; background: #FAFBFC; }
+.exec-chart-sm { height: calc(190px * (0.3 + 0.7 * var(--xf, 1))); }
+.exec-plan { margin: 2px 0 0; padding-left: 0; list-style: none; font-size: calc(11.5px * var(--xf, 1)); line-height: 1.55; }
 .exec-plan li { padding: 2px 0; }
-.exec-plan-g { display: inline-block; min-width: 34px; font-size: 10px; font-weight: 700; color: #0B4F75; background: #E6F1F8; border-radius: 4px; padding: 0 5px; margin-right: 6px; text-align: center; }
-body.exec-present .exec-plan, body.exec-present .exec-maint-empty { font-size: 14px; }
-body.exec-present .exec-chart-sm { height: 260px; }
+.exec-plan-g { display: inline-block; min-width: 34px; font-size: calc(10px * var(--xf, 1)); font-weight: 700; color: #0B4F75; background: #E6F1F8; border-radius: 4px; padding: 0 5px; margin-right: 6px; text-align: center; }
 .exec-sec3 { display: flex; flex-direction: column; gap: 10px; }
 .exec-sec3.month-mode .exec-row-b { order: 1; }
 .exec-sec3.month-mode .exec-row-a { order: 2; grid-template-columns: 1fr; }
 .exec-sec3.month-mode #execTrendBox { display: none; }
-.exec-sec3.month-mode #chartExecDaily { height: 180px; }
+.exec-sec3.month-mode #chartExecDaily { height: calc(180px * (0.3 + 0.7 * var(--xf, 1))); }
 .exec-sec3 .exec-foot-note { order: 3; margin-top: -4px; }
 .exec-sec3.month-mode .exec-foot-note { order: 2; margin-top: -4px; }
 .exec-sec3.month-mode .exec-row-a { order: 3; }
@@ -423,11 +417,11 @@ html.embed-mode .exec-sheet { max-width: none; box-shadow: none; }
 html.embed-mode .exec-toolbar { box-shadow: none; }
 
 /* Mục 6: khối Xe đầu kéo / Rơ mooc */
-.exec-subh { font-size: 12px; font-weight: 700; color: #334155; margin: 2px 0 6px; padding-left: 8px; border-left: 3px solid #0B6FA4; }
+.exec-subh { font-size: calc(12px * var(--xf, 1)); font-weight: 700; color: #334155; margin: 2px 0 6px; padding-left: 8px; border-left: 3px solid #0B6FA4; }
 .exec-kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .exec-kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .exec-mooc-table th:first-child, .exec-mooc-table td:first-child { white-space: nowrap; }
-.exec-plan { font-size: 11.5px; line-height: 1.55; }
+.exec-plan { font-size: calc(11.5px * var(--xf, 1)); line-height: 1.55; }
 
 .exec-logout { color: #B91C1C; border-color: #FCA5A5; }
 .exec-logout:hover { background: #FEF2F2; }
@@ -452,7 +446,7 @@ html.embed-mode .exec-toolbar { box-shadow: none; }
 .perf-panel td.num { text-align: right; white-space: nowrap; font-weight: 600; }
 .perf-note { color: var(--muted); font-size: 11px; margin-top: 6px; }
 
-.exec-sub-note { font-size: 11.5px; color: var(--muted); margin: -4px 0 4px; }
+.exec-sub-note { font-size: calc(11.5px * var(--xf, 1)); color: var(--muted); margin: -4px 0 4px; }
 
 /* ===== Kế toán – Quyết toán dầu ===== */
 .qt-toolbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
@@ -4689,7 +4683,36 @@ function execDeltaPt(a, b, label, lowerIsBetter) {
     return `<div class="k-d ${cls}">${d >= 0 ? '▲' : '▼'} ${fmt1(Math.abs(d))} điểm % <span>so với ${escapeHtml(label)}</span></div>`;
 }
 
+// Hệ số phóng chữ của báo cáo (biến CSS --xf + chữ trong biểu đồ). In / PDF giữ 1 để vẫn vừa 1 tờ.
+let EXEC_FS = 1;
+function execScale() {
+    if (EXEC_ONEPAGE) return 1;
+    const w = window.innerWidth;
+    if (EXEC_PRESENT) return Math.min(2.4, Math.max(1.4, w / 1080));
+    return w >= 1500 ? 1.2 : (w >= 1200 ? 1.12 : 1);
+}
+function applyExecScale() {
+    EXEC_FS = execScale();
+    document.getElementById('execSheet').style.setProperty('--xf', EXEC_FS.toFixed(3));
+}
+const xpx = n => Math.round(n * EXEC_FS * 10) / 10;
+// baseLayout với chữ và lề phóng theo EXEC_FS
+function execLayout(extra) {
+    const lay = baseLayout(extra);
+    lay.font = { ...lay.font, size: xpx((lay.font && lay.font.size) || 12) };
+    lay.hoverlabel = { ...lay.hoverlabel, font: { ...((lay.hoverlabel || {}).font || {}), size: xpx(12) } };
+    lay.margin = Object.fromEntries(Object.entries(lay.margin).map(([k, v]) => [k, Math.round(v * EXEC_FS)]));
+    return lay;
+}
+let EXEC_RESIZE_T = null;
+window.addEventListener('resize', () => {
+    if (CURRENT_TAB !== 'exec_report' || EXEC_ONEPAGE) return;
+    clearTimeout(EXEC_RESIZE_T);
+    EXEC_RESIZE_T = setTimeout(() => { if (!EXEC_ONEPAGE && CURRENT_TAB === 'exec_report' && Math.abs(execScale() - EXEC_FS) > 0.01) { renderExecReport(); resizeExecCharts(); } }, 150);
+});
+
 function renderExecReport() {
+    applyExecScale();
     if (!LEADER_ORDERS.length) return;
     const mode = EXEC_MODE;
     const keyOf = r => mode === 'week' ? r.tc : r.kl;
@@ -4835,13 +4858,13 @@ function renderExecReport() {
     const traces = [{
         x: trendKeys.map(k => execShort(mode, k)), y: tv, type: 'bar', name: execShort(mode, key).slice(0, 4) === 'Tuần' ? 'Sản lượng' : 'Sản lượng',
         marker: { color: trendKeys.map(k => k === key ? C.s1 : '#B9D7EA') },
-        text: tv.map((v, i) => formatNum(Math.round(v)) + (trendKeys[i] === key && open ? `<br><span style="font-size:10px">đến ${dShort(latest)}</span>` : '')),
-        textposition: 'outside', textfont: { size: 11, color: C.ink }, cliponaxis: false,
+        text: tv.map((v, i) => formatNum(Math.round(v)) + (trendKeys[i] === key && open ? `<br><span style="font-size:${xpx(10)}px">đến ${dShort(latest)}</span>` : '')),
+        textposition: 'outside', textangle: 0, constraintext: 'none', textfont: { size: xpx(11), color: C.ink }, cliponaxis: false,
         hovertemplate: '%{x}: <b>%{y:,.0f}</b> cont<extra></extra>'
     }];
     if (lyv.some(v => v > 0)) traces.push({ x: traces[0].x, y: lyv, type: 'scatter', mode: 'lines+markers', name: 'Cùng kỳ năm trước', line: { color: '#64748B', width: 1.5, dash: 'dot' }, marker: { size: 6 }, hovertemplate: 'Năm trước · %{x}: <b>%{y:,.0f}</b> cont<extra></extra>' });
     document.getElementById('execTrendTitle').innerText = `Sản lượng cont ${nT} ${unitP} gần nhất`;
-    Plotly.react('chartExecTrend', traces, baseLayout({ margin: { t: 24, l: 44, r: 10, b: 30 }, showlegend: traces.length > 1, legend: { orientation: 'h', y: 1.15, x: 0, font: { size: 11 } }, yaxis: { range: [0, Math.max(...tv, ...lyv, 1) * 1.28] } }), PLOTLY_CFG);
+    Plotly.react('chartExecTrend', traces, execLayout({ margin: { t: 24, l: 44, r: 10, b: 30 }, showlegend: traces.length > 1, legend: { orientation: 'h', y: 1.15, x: 0, font: { size: xpx(11) } }, yaxis: { range: [0, Math.max(...tv, ...lyv, 1) * 1.28] } }), PLOTLY_CFG);
 
     // Biểu đồ từng ngày: kỳ đang chọn (cột) và kỳ trước (đường) theo ngày thứ N
     const daily = k => Array.from({ length: execLen(mode, k) }, (_, i) => RC.day(atOff(k, i)));
@@ -4853,15 +4876,15 @@ function renderExecReport() {
     const dpL = dp.slice(0, len), prevDates = dpL.map((_, i) => dShort(new Date(execStart(mode, prevK).getTime() + i * EXEC_DAY)));
     const lblTxt = arr => mode === 'week' ? arr.map(v => v ? formatNum(Math.round(v)) : '') : undefined;
     Plotly.react('chartExecDaily', [
-        { x: xl.slice(0, dpL.length), y: dpL, type: 'bar', name: execShort(mode, prevK), marker: { color: C.s2 }, text: lblTxt(dpL), textposition: 'outside', textfont: { size: 10, color: '#64748B' }, cliponaxis: false, customdata: prevDates, hovertemplate: `${execShort(mode, prevK)} · %{customdata}: <b>%{y:,.0f}</b> cont<extra></extra>` },
-        { x: xl.slice(0, dc.length), y: dc, type: 'bar', name: execShort(mode, key), marker: { color: C.s1 }, text: lblTxt(dc), textposition: 'outside', textfont: { size: 10, color: C.ink }, cliponaxis: false, customdata: curDates.slice(0, dc.length), hovertemplate: `${execShort(mode, key)} · %{customdata}: <b>%{y:,.0f}</b> cont<extra></extra>` }
-    ], baseLayout({ barmode: 'group', bargap: 0.28, bargroupgap: 0.06, margin: { t: 24, l: 40, r: 10, b: 30 }, showlegend: true, legend: { orientation: 'h', y: 1.15, x: 0, font: { size: 11 }, traceorder: 'normal' }, xaxis: { tickangle: 0, nticks: mode === 'week' ? 7 : 11 }, yaxis: { range: [0, Math.max(...dc, ...dpL, 1) * 1.22] } }), PLOTLY_CFG);
+        { x: xl.slice(0, dpL.length), y: dpL, type: 'bar', name: execShort(mode, prevK), marker: { color: C.s2 }, text: lblTxt(dpL), textposition: 'outside', textangle: 0, constraintext: 'none', textfont: { size: xpx(10), color: '#64748B' }, cliponaxis: false, customdata: prevDates, hovertemplate: `${execShort(mode, prevK)} · %{customdata}: <b>%{y:,.0f}</b> cont<extra></extra>` },
+        { x: xl.slice(0, dc.length), y: dc, type: 'bar', name: execShort(mode, key), marker: { color: C.s1 }, text: lblTxt(dc), textposition: 'outside', textangle: 0, constraintext: 'none', textfont: { size: xpx(10), color: C.ink }, cliponaxis: false, customdata: curDates.slice(0, dc.length), hovertemplate: `${execShort(mode, key)} · %{customdata}: <b>%{y:,.0f}</b> cont<extra></extra>` }
+    ], execLayout({ barmode: 'group', bargap: 0.28, bargroupgap: 0.06, margin: { t: 24, l: 40, r: 10, b: 30 }, showlegend: true, legend: { orientation: 'h', y: 1.15, x: 0, font: { size: xpx(11) }, traceorder: 'normal' }, xaxis: { tickangle: 0, nticks: mode === 'week' ? 7 : 11 }, yaxis: { range: [0, Math.max(...dc, ...dpL, 1) * 1.22] } }), PLOTLY_CFG);
     document.getElementById('execDailyTitle').innerText = `Cont từng ngày · ${execShort(mode, key)} so với ${execShort(mode, prevK)}`;
 
     // So sánh theo tháng: kỳ lương đang chọn (chế độ Tháng) hoặc kỳ chứa ngày cuối của tuần (chế độ Tuần)
     const cutDate = open ? latest : endDate;
     const curKy = mode === 'ky' ? key : kyOfDate(cutDate);
-    renderExecMonthCompare(RC, curKy, cutDate);
+    renderExecMonthCompare(RC, curKy, cutDate, { exec: true });
     document.getElementById('execMonthTotalTitle').innerText = mode === 'ky' ? `3. Sản lượng cont 12 tháng gần nhất` : `3. Sản lượng cont theo tháng (kỳ lương)`;
     if (mode === 'ky') document.getElementById('execDailyTitle').innerText = `Cont từng ngày trong kỳ · so với ${execShort(mode, prevK)} theo ngày thứ N`;
 
@@ -4896,7 +4919,9 @@ function toggleExecPresent(force) {
     document.body.classList.toggle('exec-present', EXEC_PRESENT);
     const b = document.getElementById('btnExecPresent');
     if (b) b.innerText = EXEC_PRESENT ? 'Thoát trình chiếu' : 'Trình chiếu';
+    if (CURRENT_TAB === 'exec_report') renderExecReport();   // vẽ lại với cỡ chữ mới
     setTimeout(resizeExecCharts, 60);
+    setTimeout(resizeExecCharts, 450);   // sau khi menu trượt xong, tránh biểu đồ rộng hơn khung
 }
 // In / Xuất PDF trọn 1 tờ: đặt báo cáo ở bề rộng cố định, đo chiều cao rồi thu nhỏ (zoom) cho vừa khổ giấy.
 // A4: bản gọn (bỏ biểu đồ 8 tuần / từng ngày) để chữ không quá nhỏ; A3: đầy đủ.
@@ -4913,11 +4938,12 @@ function prepareExecOnePage(paper) {
     sheet.style.zoom = '';
     sheet.style.width = P.design + 'px';
     sheet.style.padding = '0';
+    EXEC_ONEPAGE = true;
+    renderExecReport();   // cỡ chữ in (hệ số 1)
     resizeExecCharts();
     const H = sheet.offsetHeight;
     const pw = (P.w - 2 * margin) * pxPerMm, ph = (P.h - 2 * margin) * pxPerMm;
     sheet.style.zoom = String(Math.min(pw / P.design, ph / H) * 0.95);
-    EXEC_ONEPAGE = true;
 }
 function cleanupExecOnePage() {
     if (!EXEC_ONEPAGE) return;
@@ -4926,6 +4952,7 @@ function cleanupExecOnePage() {
     const sheet = document.getElementById('execSheet');
     sheet.style.zoom = ''; sheet.style.width = ''; sheet.style.padding = '';
     const st = document.getElementById('execPageStyle'); if (st) st.textContent = '';
+    renderExecReport();
     setTimeout(resizeExecCharts, 60);
 }
 function printExecReport() {
@@ -5051,8 +5078,8 @@ function renderExecMaint(ctx) {
 
     const xl = M.days.map(d => { const t = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)); return M.days.length <= 7 ? ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][t.getDay()] : `${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][t.getDay()]} ${dd(d)}`; });
     Plotly.react('chartExecMaint', [
-        { x: xl, y: runs, type: 'bar', name: 'Xe có lệnh', marker: { color: C.s1 }, text: runs.map(v => v ?? ''), textposition: 'outside', textfont: { size: 11, color: C.ink }, cliponaxis: false, hovertemplate: '%{x}: <b>%{y}</b> xe có lệnh<extra></extra>' }
-    ], baseLayout({ margin: { t: 18, l: 34, r: 8, b: 28 }, showlegend: false, yaxis: { range: [0, Math.max(...runs.map(v => v || 0), 1) * 1.2] }, xaxis: { nticks: 8 } }), PLOTLY_CFG);
+        { x: xl, y: runs, type: 'bar', name: 'Xe có lệnh', marker: { color: C.s1 }, text: runs.map(v => v ?? ''), textposition: 'outside', textangle: 0, constraintext: 'none', textfont: { size: xpx(11), color: C.ink }, cliponaxis: false, hovertemplate: '%{x}: <b>%{y}</b> xe có lệnh<extra></extra>' }
+    ], execLayout({ margin: { t: 18, l: 34, r: 8, b: 28 }, showlegend: false, yaxis: { range: [0, Math.max(...runs.map(v => v || 0), 1) * 1.2] }, xaxis: { nticks: 8 } }), PLOTLY_CFG);
 
     return `Phương tiện: `
         + (luot != null ? `<b>${formatNum(luot)} lượt sửa chữa</b> trên ${formatNum(luotXe)} xe đầu kéo` : `<b>${formatNum(M.xeRepairDays)} xe-ngày</b> nằm sửa`)
@@ -5086,6 +5113,7 @@ function renderExecMonthCompare(RC, curKy, cutDate, opt) {
     const lbl = k => `T${k.slice(0, 2)}/${k.slice(5)}`;
     const colors = list.map((k, i) => k === curKy ? C.s1 : (i === list.length - 2 ? C.s2 : '#CBD5E1'));
     const x = list.map(lbl);
+    const ex = !!opt.exec, px = n => ex ? xpx(n) : n, layoutFn = ex ? execLayout : baseLayout;
     // 1 biểu đồ cột chồng: phần đậm = tới cùng ngày thứ n+1 của kỳ; phần xám = phần còn lại của kỳ; nhãn trên = cả kỳ
     const tv = list.map(k => Math.round(tot[k])), sv = list.map(k => Math.round(same[k])), cur = sv[sv.length - 1];
     const rest = tv.map((v, i) => Math.max(0, v - sv[i]));
@@ -5098,12 +5126,23 @@ function renderExecMonthCompare(RC, curKy, cutDate, opt) {
           customdata: cd, hovertemplate: `<b>%{x}</b><br>${cutLbl}: <b>%{y:,.0f}</b> ${unit}<br>Phần còn lại của kỳ: %{customdata[0]}<br>Cả kỳ: %{customdata[1]}%{customdata[2]}<extra></extra>` },
         { x, y: rest, type: 'bar', name: 'Phần còn lại của kỳ', marker: { color: '#CBD5E1' }, hoverinfo: 'skip' }
     ];
-    const ann = list.map((k, i) => ({ x: x[i], y: tv[i], yanchor: 'bottom', showarrow: false, font: { size: 11, color: C.ink },
-        text: formatNum(tv[i]) + (k === curKy && !full ? `<br><span style="font-size:10px">đến ${dShort(cutDate)}</span>` : '') }));
-    Plotly.react(ids.total, traces, baseLayout({ barmode: 'stack', bargap: 0.3, margin: { t: 24, l: 44, r: 10, b: 30 }, showlegend: !full,
-        legend: { orientation: 'h', y: 1.0, yanchor: 'bottom', x: 1, xanchor: 'right', font: { size: 11 } }, annotations: ann, yaxis: { range: [0, Math.max(...tv, 1) * 1.25] } }), PLOTLY_CFG);
+    // Báo cáo tổng quan (23/12/2026): mỗi tháng 1 cột = toàn bộ sản lượng của kỳ, không tách "phần còn lại"
+    if (ex) traces.splice(0, 2, {
+        x, y: tv, type: 'bar', name: 'Cả kỳ', marker: { color: list.map(k => k === curKy ? C.s1 : C.s2) }, customdata: cd,
+        text: full ? traces[0].text : undefined, textposition: 'inside', insidetextanchor: 'end', textangle: 0, textfont: { size: px(10), color: '#fff' },
+        hovertemplate: `<b>%{x}</b>: <b>%{y:,.0f}</b> ${unit}%{customdata[2]}<extra></extra>`
+    });
+    const ann = list.map((k, i) => ({ x: x[i], y: tv[i], yanchor: 'bottom', showarrow: false, font: { size: px(11), color: C.ink },
+        text: formatNum(tv[i]) + (k === curKy && !full ? `<br><span style="font-size:${px(10)}px">đến ${dShort(cutDate)}</span>` : '') }));
+    Plotly.react(ids.total, traces, layoutFn({ barmode: 'stack', bargap: 0.3, margin: { t: 24, l: 44, r: 10, b: 30 }, showlegend: !full && !ex,
+        legend: { orientation: 'h', y: 1.0, yanchor: 'bottom', x: 1, xanchor: 'right', font: { size: px(11) } }, annotations: ann, yaxis: { range: [0, Math.max(...tv, 1) * 1.25] } }), PLOTLY_CFG);
+    if (ex) {
+        document.getElementById(ids.title).innerText = full ? `Mỗi cột: sản lượng cả kỳ (26 tháng trước – 25)` : `Mỗi cột: sản lượng cả kỳ (26 tháng trước – 25) · ${lbl(curKy)} mới tới ${dShort(cutDate)}`;
+        document.getElementById(ids.note).innerText = full ? `Dấu % trong cột các tháng trước: ${lbl(curKy)} cao (▲) / thấp (▼) hơn tháng đó bao nhiêu %.` : '';
+    } else {
     if (ids.title) document.getElementById(ids.title).innerText = full ? `Cả kỳ (tới ngày 25) – so sánh ${list.length} tháng` : `Cả cột: cả kỳ · phần đậm: tới ngày thứ ${n + 1} của kỳ (cùng mốc ${dShort(cutDate)})`;
     if (ids.note) document.getElementById(ids.note).innerText = `Tháng tính theo kỳ lương (26 tháng trước – 25). Dấu % trong phần đậm của các tháng trước: ${lbl(curKy)} cao (▲) / thấp (▼) hơn tháng đó bao nhiêu % khi so tới cùng ngày thứ ${n + 1}.`;
+    }
     const cur0 = Math.round(same[curKy]), prevK0 = list[list.length - 2];
     return { list, same, tot, n, full, curVal: cur0, prevK: prevK0, lbl };
 }
