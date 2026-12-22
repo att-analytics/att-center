@@ -632,6 +632,33 @@ span.tx-sum-i { cursor: default; }
 .tx-slot .tx-thumb img, .tx-slot .tx-thumb .tx-pdf, .tx-slot .tx-thumb .tx-wait { width: 100%; height: 150px; object-fit: contain; background: #F1F5F9; }
 @media (max-width: 760px) { .tx-gt { grid-template-columns: 1fr; } }
 
+/* ===== 22/12: chân dung tài xế, cập nhật đồng loạt, Danh sách phương tiện ===== */
+#ptRoot { min-width: 0; max-width: 100%; }
+.tx-av { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: #E2E8F0; color: #64748B; font-size: 11px; font-weight: 700; align-items: center; justify-content: center; margin-right: 7px; vertical-align: middle; overflow: hidden; flex: none; }
+.tx-av img { width: 100%; height: 100%; object-fit: cover; }
+.tx-dau { display: flex; gap: 14px; align-items: center; }
+.tx-dau-phu { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+.tx-chan-dung { width: 96px; height: 120px; border-radius: 8px; overflow: hidden; cursor: pointer; flex: none; border: 1px solid var(--line); background: #F1F5F9; display: flex; }
+.tx-chan-dung .tx-thumb, .tx-chan-dung img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tx-chan-dung .tx-wait { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--muted); }
+.tx-cd-trong { margin: auto; text-align: center; font-size: 12px; font-weight: 600; color: var(--brand-700); border: 1.5px dashed #CBD5E1; border-radius: 8px; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.tx-chan-dung:hover { outline: 2px solid var(--brand-700); }
+.loat-buoc { display: grid; gap: 10px; margin: 6px 0 10px; font-size: 13px; }
+.loat-chon { cursor: pointer; display: inline-block; }
+.loat-bang td { vertical-align: top; white-space: normal; }
+.loat-l { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: #F1F5F9; color: #64748B; }
+.loat-l.sua { background: #DBEAFE; color: #1D4ED8; } .loat-l.moi { background: #DCFCE7; color: #15803D; } .loat-l.loi { background: var(--bad-bg); color: var(--bad); }
+.loat-loi { color: var(--bad); }
+.pt-tabs { display: flex; gap: 4px; margin: -4px 0 12px; border-bottom: 1px solid var(--line); }
+.pt-tabs button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border: 0; background: none; color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.pt-tabs button.on { color: var(--brand-700); border-bottom-color: var(--brand-700); }
+.pt-ql { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; }
+.pt-card { border: 1px solid #BFDBFE; background: #F8FBFF; border-radius: 8px; padding: 8px 12px 12px; margin: 0; display: grid; gap: 8px; align-content: start; }
+.pt-card legend { font-size: 12.5px; font-weight: 700; color: var(--brand-700); padding: 0 4px; }
+.pt-dang { font-size: 13px; line-height: 1.6; }
+.pt-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pt-ls { font-size: 11.5px; color: var(--ink-2); border-top: 1px dashed var(--line); padding-top: 6px; display: grid; gap: 2px; max-height: 120px; overflow: auto; }
+
     </style>
 </head>
 <body>
@@ -1181,12 +1208,7 @@ span.tx-sum-i { cursor: default; }
                 <div id="txRoot"></div>
             </div>
             <div id="panelVehicles" class="cost-panel">
-                <div class="card placeholder-card dev-card">
-                    <div class="dev-badge">ĐANG TRONG QUÁ TRÌNH PHÁT TRIỂN</div>
-                    <div class="section-heading">Danh sách phương tiện</div>
-                    <div class="chart-note">Hồ sơ từng đầu kéo / xe tải và rơ mooc: dòng xe, đội (Đội 1 / Đội 2 / Trực NM), định mức, tài xế được bàn giao, giấy tờ kèm ảnh và hạn đăng kiểm. Thay cho sheet Data box. Trang dùng được khi web kết nối xong CSDL.</div>
-                </div>
-                    <div class="chart-note csdl-status" data-csdl-status>Kết nối CSDL: đang kiểm tra…</div>
+                <div id="ptRoot"></div>
             </div>
             <div id="panelTocDo" class="cost-panel"><div id="tdRoot"></div></div>
             <div id="panelCost" class="cost-panel">
@@ -1635,7 +1657,7 @@ const TAB_META = {
     cost_calc: ["Chi phí vận hành", "Tính cost vận chuyển", "Ước tính chi phí một chuyến: dầu, lương, BOT, hao mòn và chi phí khác (đang chuẩn bị)."],
     toc_do: ["Hệ thống", "Đo tốc độ", "Đo thời gian gọi máy chủ và vẽ của từng trang (chỉ đọc, không ghi dữ liệu). Chỉ Admin."],
     info_drivers: ["Thông tin", "Danh sách tài xế", "Hồ sơ, giấy tờ và hạn GPLX / khám sức khoẻ của tài xế."],
-    info_vehicles: ["Thông tin", "Danh sách phương tiện", "Hồ sơ đầu kéo, xe tải, rơ mooc (đang phát triển, dữ liệu từ CSDL ATT)."],
+    info_vehicles: ["Thông tin", "Danh sách phương tiện", "Đầu kéo, xe tải, rơ mooc: phân công tài xế, đội và định mức, giấy tờ và hạn."],
     norm: ["Báo cáo ATT · Nhiên liệu", "Định mức & hao phí", "Lượng dầu tiêu thụ vượt định mức (phần trên ĐM + 2 L/100km, tính theo ngày, đã bù kẹt xe) và chi phí quy đổi theo giá dầu bình quân của kỳ."],
     data_import: ["Hệ thống", "Cập nhật dữ liệu", "Tải file xuất từ hệ thống GPS / Dibee / Leader; trang tự chuẩn hoá định dạng, ghi vào Google Sheet và cập nhật dashboard."],
     data_check: ["Hệ thống", "Kiểm tra dữ liệu", "Các vấn đề phát hiện khi đọc Google Sheet ở lần cập nhật gần nhất: dữ liệu thiếu, biển số lạ, số liệu bất thường, nguồn chậm cập nhật."],
@@ -2869,7 +2891,7 @@ function switchTabImpl(tabName, el) {
         if (tabName === 'fuel_price') openFuelPricePage();
         if (tabName === 'info_drivers') openTaiXe();
         if (tabName === 'toc_do') openTocDo();
-        if (tabName === 'info_vehicles') showCsdlStatus();
+        if (tabName === 'info_vehicles') openPhuongTien();
         return;
     }
     document.getElementById('import-content-wrapper').style.display = tabName === 'data_import' ? 'block' : 'none';
@@ -6130,7 +6152,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { qtSlipHt
 //  Cổng: robot/cong_api_tai_xe.py (chỉ Admin). Xe / đội lấy theo lệnh Leader gần nhất (60 ngày) + chính sách xe.
 //  Ngày hiển thị và nhập dạng dd/mm/yyyy. Họ tên viết hoa. Mỗi dòng bảng cao bằng nhau. Bấm tiêu đề cột để sắp xếp.
 // =====================================================================
-const TX_NHOM = { cccd_truoc: 'CCCD mặt trước', cccd_sau: 'CCCD mặt sau', gplx_truoc: 'GPLX mặt trước', gplx_sau: 'GPLX mặt sau', ksk: 'Giấy khám sức khoẻ', khac: 'Giấy tờ khác' };
+const TX_NHOM = { chan_dung: 'Ảnh chân dung', cccd_truoc: 'CCCD mặt trước', cccd_sau: 'CCCD mặt sau', gplx_truoc: 'GPLX mặt trước', gplx_sau: 'GPLX mặt sau', ksk: 'Giấy khám sức khoẻ', khac: 'Giấy tờ khác' };
 const TX_TT = { dang_lam: 'Đang làm', da_nghi: 'Đã thôi việc' };
 const TX_VT = { lai_xe: 'Lái xe', phu_xe: 'Phụ xe' };
 // Phần chung (3 cột)
@@ -6149,7 +6171,27 @@ const TX_GIAY = [
 const TX_HANG = ['B', 'B1', 'B2', 'C', 'CE', 'FC', 'D'];
 // Cột bảng: [khoá sắp xếp, tiêu đề]
 const TX_COT = [['ma_nv', 'Mã NV'], ['ho_ten', 'Họ tên'], ['ngay_sinh', 'Ngày sinh'], ['sdt', 'SĐT'], ['cccd_so', 'CCCD'], ['gplx_so', 'Số GPLX'],
-    ['gplx_het_han', 'Hạn GPLX'], ['ksk_het_han', 'Hạn KSK'], ['ngay_vao_lam', 'Ngày vào làm'], ['xe_leader', 'Xe (Leader)'], ['doi', 'Đội xe'], ['_anh', 'Ảnh'], ['_cb', 'Cảnh báo']];
+    ['gplx_het_han', 'Hạn GPLX'], ['ksk_het_han', 'Hạn KSK'], ['ngay_vao_lam', 'Ngày vào làm'], ['xe_phan_cong', 'Xe phân công'], ['xe_leader', 'Xe (Leader)'], ['doi', 'Đội xe'], ['_anh', 'Ảnh'], ['_cb', 'Cảnh báo']];
+// Cột file mẫu cập nhật đồng loạt (loat.js)
+const TX_LOAT = [['ma_nv', 'Mã NV', 'chu', null, 9], ['ho_ten', 'Họ và tên', 'chu', null, 24], ['vai_tro', 'Vai trò', 'chon', TX_VT], ['trang_thai', 'Trạng thái', 'chon', TX_TT],
+    ['sdt', 'Số điện thoại', 'chu', null, 13], ['ngay_sinh', 'Ngày sinh', 'ngay'], ['cccd_so', 'Số CCCD', 'chu', null, 14], ['cccd_ngay_cap', 'Ngày cấp CCCD', 'ngay'], ['cccd_noi_cap', 'Nơi cấp CCCD', 'chu', null, 28],
+    ['gplx_so', 'Số GPLX', 'chu', null, 14], ['gplx_hang', 'Hạng GPLX', 'chon', { B: 'B', B1: 'B1', B2: 'B2', C: 'C', CE: 'CE', FC: 'FC', D: 'D' }, 9], ['gplx_het_han', 'Hạn GPLX', 'ngay'],
+    ['ksk_ngay', 'Ngày khám SK', 'ngay'], ['ksk_het_han', 'Hạn KSK', 'ngay'], ['ngay_vao_lam', 'Ngày vào làm', 'ngay'], ['ngay_nghi', 'Ngày nghỉ việc', 'ngay'],
+    ['can_cap_nhat', 'Cần cập nhật', 'chu', null, 30], ['ghi_chu', 'Ghi chú', 'chu', null, 40]];
+function txMoLoat() {
+    loatMo({ ten: 'Tài xế', api: '/tai-xe/cap-nhat-loat', khoa: ['ma_tx', 'Mã hệ thống'], cot: TX_LOAT, rows: TX.rows.slice().sort((a, b) => (a.trang_thai !== b.trang_thai ? (a.trang_thai === 'dang_lam' ? -1 : 1) : String(a.ho_ten).localeCompare(String(b.ho_ten), 'vi'))),
+        tenDong: r => r.ho_ten, choThemMoi: true, sauKhiApDung: () => openTaiXe(true) });
+}
+/** Ảnh chân dung: tải 1 lần mỗi id, giữ trong bộ nhớ (không lưu trình duyệt). */
+const TX_ANH = {};
+async function txAnhUrl(id) {
+    if (!id) return null;
+    if (!TX_ANH[id]) TX_ANH[id] = csdlFetch('/tep/' + id).then(r => r.ok ? r.blob() : null).then(b => b ? URL.createObjectURL(b) : null).catch(() => null);
+    return TX_ANH[id];
+}
+function txVeAnhNho(root) {
+    root.querySelectorAll('[data-chan-dung]').forEach(async el => { const u = await txAnhUrl(el.dataset.chanDung); if (u) el.innerHTML = `<img src="${u}" alt="">`; });
+}
 let TX = { rows: null, loc: { q: '', tt: 'dang_lam', canh: '' }, sort: { k: 'ho_ten', dir: 1 }, chon: {}, busy: false, mo: null, blob: [] };
 
 const txEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6239,7 +6281,7 @@ function txLoc() {
         if (TX.loc.canh === 'chu_y' && !txCanChuY(r)) return false;
         if (TX.loc.canh === 'thieu' && !txCanhBao(r).some(c => c[0] === 'thieu')) return false;
         if (TX.loc.canh === 'chua_anh' && Object.keys(r.tep || {}).length) return false;
-        if (q && !txBoDau([r.ma_nv, r.ho_ten, r.sdt, r.xe_leader, r.cccd_so, r.gplx_so].join(' ')).includes(q)) return false;
+        if (q && !txBoDau([r.ma_nv, r.ho_ten, r.sdt, r.xe_leader, r.xe_phan_cong, r.cccd_so, r.gplx_so].join(' ')).includes(q)) return false;
         return true;
     });
     const { k, dir } = TX.sort;
@@ -6272,7 +6314,7 @@ function txRender() {
         return `<tr class="tx-row${r.trang_thai !== 'dang_lam' ? ' tx-nghi' : ''}" onclick="txMo('${txEsc(r.ma_tx)}')">
             <td onclick="event.stopPropagation()"><input type="checkbox" ${TX.chon[r.ma_tx] ? 'checked' : ''} onchange="txChon('${txEsc(r.ma_tx)}', this.checked)"></td>
             <td>${txEsc(r.ma_nv || '')}</td>
-            <td title="${txEsc(r.ho_ten)}${r.trang_thai !== 'dang_lam' && r.ngay_nghi ? ' – nghỉ ' + txDmy(r.ngay_nghi) : ''}"><b>${txEsc(r.ho_ten)}</b>${nhan}</td>
+            <td title="${txEsc(r.ho_ten)}${r.trang_thai !== 'dang_lam' && r.ngay_nghi ? ' – nghỉ ' + txDmy(r.ngay_nghi) : ''}"><span class="tx-av"${r.anh_chan_dung ? ` data-chan-dung="${r.anh_chan_dung}"` : ''}>${txEsc(String(r.ho_ten || '').split(' ').pop().charAt(0))}</span><b>${txEsc(r.ho_ten)}</b>${nhan}</td>
             <td>${txDmy(r.ngay_sinh)}</td>
             <td>${txEsc(r.sdt || '')}</td>
             <td>${txEsc(r.cccd_so || '')}</td>
@@ -6280,6 +6322,7 @@ function txRender() {
             <td>${r.vai_tro === 'phu_xe' ? '' : txHanHtml(r.gplx_het_han)}</td>
             <td>${txHanHtml(r.ksk_het_han)}</td>
             <td>${txDmy(r.ngay_vao_lam)}</td>
+            <td${r.pc_tu_ngay ? ` title="Từ ${txDmy(r.pc_tu_ngay)}"` : ''}>${r.xe_phan_cong ? `<span class="plate">${txEsc(r.xe_phan_cong)}</span>` : ''}</td>
             <td${r.xe_leader ? ` title="Lệnh gần nhất ${txDmy(r.xe_leader_ngay)}"` : ''}>${r.xe_leader ? `<span class="plate">${txEsc(r.xe_leader)}</span>` : ''}</td>
             <td>${txDoiTag(r)}</td>
             <td>${anh(r)}</td>
@@ -6296,6 +6339,7 @@ function txRender() {
             <div class="qt-tb-right">
                 <button class="alc-btn-primary" onclick="txMo('')">+ Thêm tài xế</button>
                 <button class="tool-btn" onclick="txXuatExcel()">Xuất Excel (${soChon || ds.length})</button>
+                <button class="tool-btn" onclick="txMoLoat()">Cập nhật đồng loạt</button>
                 <button class="tool-btn" onclick="txHopZip()">Tải ảnh giấy tờ${soChon ? ` (${soChon})` : ''}</button>
                 <button class="tool-btn" onclick="openTaiXe(true)">Tải lại</button>
             </div>
@@ -6318,6 +6362,7 @@ function txRender() {
             <tbody>${body || `<tr><td colspan="${TX_COT.length + 1}" class="txt-muted" style="text-align:center;">Không có tài xế nào khớp bộ lọc.</td></tr>`}</tbody>
         </table></div>
     </div>`;
+    txVeAnhNho(root);
     const q = root.querySelector('.tx-loc input');
     if (TX._focus && q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); TX._focus = false; }
 }
@@ -6395,7 +6440,11 @@ function txVeHoSo() {
         </div>`).join('');
     box.innerHTML = `
         <div class="tx-modal-head">
-            <div class="section-heading" style="margin:0;">${d.moi ? 'Thêm tài xế' : `${txEsc(h.ho_ten)}${h.ma_nv ? ` <span class="txt-muted" style="font-weight:500;">· NV ${txEsc(h.ma_nv)}</span>` : ''}`}</div>
+            <div class="tx-dau">
+                ${d.moi ? '' : (() => { const cd = d.tep.filter(t => t.nhom === 'chan_dung')[0]; return `<label class="tx-chan-dung" title="${cd ? 'Đổi ảnh chân dung' : 'Thêm ảnh chân dung'}">${cd ? `<span class="tx-thumb" data-id="${cd.id}" data-loai="anh"><span class="tx-wait">…</span></span>` : '<span class="tx-cd-trong">+ Ảnh<br>chân dung</span>'}<input type="file" accept="image/*" hidden onchange="txTaiLen('chan_dung', this)"></label>`; })()}
+                <div><div class="section-heading" style="margin:0;">${d.moi ? 'Thêm tài xế' : txEsc(h.ho_ten)}</div>
+                ${d.moi ? '' : `<div class="tx-dau-phu">${[h.ma_nv ? 'NV ' + txEsc(h.ma_nv) : '', TX_VT[h.vai_tro] || '', TX_TT[h.trang_thai] || '', (d.phan_cong || []).filter(p => !p.den_ngay).map(p => `Xe <span class="plate">${txEsc(p.bien_so)}</span>`).join(', ')].filter(Boolean).join(' · ')}</div>`}</div>
+            </div>
             <button class="tool-btn" onclick="txDongHoi()">Đóng ✕</button>
         </div>
         ${cb.length ? `<div class="tx-cb" style="margin:0 0 10px;">${cb.map(c => `<span class="tx-cb-i ${c[0]}">${txEsc(c[1])}</span>`).join('')}</div>` : ''}
@@ -6404,6 +6453,8 @@ function txVeHoSo() {
         <div class="tx-giay">${giay}</div>
         <div class="tx-actions"><button class="alc-btn-primary" id="txLuu" onclick="txLuu()">${d.moi ? 'Tạo hồ sơ' : 'Lưu'}</button></div>
         ${d.moi ? '' : `
+        ${(d.phan_cong || []).length ? `<div class="section-heading" style="margin:18px 0 8px;">Xe phân công</div>
+        <div class="table-scroll-box" style="max-height:160px;"><table><thead><tr><th>Biển số</th><th>Từ</th><th>Đến</th><th>Ghi chú</th></tr></thead><tbody>${d.phan_cong.map(p => `<tr><td class="plate">${txEsc(p.bien_so)}</td><td>${txDmy(p.tu_ngay)}</td><td>${p.den_ngay ? txDmy(p.den_ngay) : '<b>đang giữ</b>'}</td><td>${txEsc(p.ghi_chu || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${d.xe_leader_90_ngay.length ? `<div class="section-heading" style="margin:18px 0 8px;">Xe đã chạy (Leader, 90 ngày)</div>
         <div class="table-scroll-box" style="max-height:180px;"><table><thead><tr><th>Biển số</th><th>Từ</th><th>Đến</th><th class="num">Số lệnh</th></tr></thead><tbody>${d.xe_leader_90_ngay.map(x => `<tr><td class="plate">${txEsc(x.bien_so)}</td><td>${txDmy(x.tu)}</td><td>${txDmy(x.den)}</td><td class="num">${x.so_lenh}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${d.nhat_ky.length ? `<div class="section-heading" style="margin:18px 0 8px;">Nhật ký</div>
@@ -6447,12 +6498,13 @@ async function txLuu() {
 }
 
 /** Ảnh > 1,5 MB hoặc cạnh > 2000 px: thu về JPEG 2000 px, chất lượng 0,85. PDF gửi nguyên. */
-async function txThuNho(file) {
+async function txThuNho(file, canh) {
+    canh = canh || 2000;
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
     const img = await createImageBitmap(file).catch(() => null);
     if (!img) return file;
-    const k = Math.min(1, 2000 / Math.max(img.width, img.height));
-    if (k === 1 && file.size <= 1.5e6) return file;
+    const k = Math.min(1, canh / Math.max(img.width, img.height));
+    if (k === 1 && file.size <= (canh < 2000 ? 3e5 : 1.5e6)) return file;
     const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     return await new Promise(ok => cv.toBlob(b => ok(b || file), 'image/jpeg', 0.85));
@@ -6463,7 +6515,7 @@ async function txTaiLen(nhom, input) {
     const ma = TX.mo.ho_so.ma_tx;
     txMsg(`Đang tải ${TX_NHOM[nhom]} lên…`, 'warn');
     try {
-        const body = await txThuNho(f);
+        const body = await txThuNho(f, nhom === 'chan_dung' ? 600 : 2000);
         if (body.size > 15 * 1024 * 1024) throw new Error('Tệp quá lớn (tối đa 15 MB).');
         const r = await callCsdl(`/tai-xe/${encodeURIComponent(ma)}/tep?nhom=${nhom}&ten=${encodeURIComponent(f.name.slice(0, 80))}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body });
         if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải lên được.');
@@ -6477,6 +6529,7 @@ async function txTaiAnh() {
             const res = await csdlFetch('/tep/' + el.dataset.id);
             if (!res.ok) throw new Error();
             const u = URL.createObjectURL(await res.blob()); TX.blob.push(u);
+            if (el.closest('.tx-chan-dung')) { el.innerHTML = `<img src="${u}" alt="">`; continue; }
             const mo = `<a href="${u}" target="_blank" rel="noopener" title="Mở cỡ thật">`;
             el.querySelector(el.dataset.loai === 'pdf' ? '.tx-pdf' : '.tx-wait').outerHTML = el.dataset.loai === 'pdf' ? `${mo}<div class="tx-pdf">PDF ↗</div></a>` : `${mo}<img src="${u}" alt=""></a>`;
         } catch (e) { const w = el.querySelector('.tx-wait'); if (w) w.textContent = 'lỗi'; }
@@ -6515,7 +6568,7 @@ function txHopZip() {
         if (!nhom.length) { txMsg('Chọn ít nhất 1 loại giấy tờ.', 'err'); return; }
         const b = m.querySelector('#txZipBtn'); b.disabled = true; txMsg('Đang gom ảnh…', 'warn');
         try {
-            const res = await csdlFetch('/tep/zip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ma: ds.map(r => r.ma_tx), nhom }) });
+            const res = await csdlFetch('/tep/zip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doi_tuong: 'tai_xe', ma: ds.map(r => r.ma_tx), nhom }) });
             if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.message || 'Không tải được (mã ' + res.status + ').'); }
             const ten = ((res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'Giay_to_tai_xe.zip';
             txLuuFile(await res.blob(), ten); txDong();
@@ -6534,7 +6587,7 @@ async function txXuatExcel() {
     const R = x.style({ border: 'thin', fill: 'FEE2E2', fmt: 'dd/mm/yyyy' }), Y = x.style({ border: 'thin', fill: 'FEF3C7', fmt: 'dd/mm/yyyy' });
     const cot = [['ma_nv', 'Mã NV', 9, 't'], ['ho_ten', 'Họ và tên', 24], ['vai_tro', 'Vai trò', 9, 'vt'], ['trang_thai', 'Trạng thái', 12, 'tt'], ['ngay_sinh', 'Ngày sinh', 11, 'd'], ['sdt', 'SĐT', 13, 't'],
         ['cccd_so', 'Số CCCD', 14, 't'], ['cccd_ngay_cap', 'Ngày cấp', 11, 'd'], ['cccd_noi_cap', 'Nơi cấp', 28], ['gplx_hang', 'Hạng GPLX', 9], ['gplx_so', 'Số GPLX', 14, 't'], ['gplx_het_han', 'Hạn GPLX', 11, 'h'],
-        ['ksk_ngay', 'Ngày khám SK', 11, 'd'], ['ksk_het_han', 'Hạn KSK', 11, 'h'], ['ngay_vao_lam', 'Ngày vào làm', 11, 'd'], ['ngay_nghi', 'Ngày nghỉ', 11, 'd'], ['xe_leader', 'Xe (Leader)', 13], ['_doi', 'Đội xe', 18],
+        ['ksk_ngay', 'Ngày khám SK', 11, 'd'], ['ksk_het_han', 'Hạn KSK', 11, 'h'], ['ngay_vao_lam', 'Ngày vào làm', 11, 'd'], ['ngay_nghi', 'Ngày nghỉ', 11, 'd'], ['xe_phan_cong', 'Xe phân công', 13], ['xe_leader', 'Xe (Leader)', 13], ['_doi', 'Đội xe', 10],
         ['_anh', 'Ảnh giấy tờ', 22], ['can_cap_nhat', 'Cần cập nhật', 30], ['ghi_chu', 'Ghi chú', 50]];
     cot.forEach((c, i) => { x.set(sh, 1, i, c[1], H); sh.widths[i] = c[2]; });
     const serial = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 86400000 : ''; };
@@ -6549,6 +6602,575 @@ async function txXuatExcel() {
     }));
     const now = new Date(), p = n => String(n).padStart(2, '0');
     txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Danh_sach_tai_xe_${p(now.getDate())}${p(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
+}
+
+// =====================================================================
+//  CẬP NHẬT ĐỒNG LOẠT TỪ FILE MẪU (22/12/2026) – dùng chung cho Danh sách tài xế / phương tiện / rơ mooc
+//  1. "Tải file mẫu": Excel có sẵn danh sách hiện tại (cột A = mã hệ thống, không sửa) + sheet Hướng dẫn.
+//  2. Người dùng sửa, tải file lên → cổng so với CSDL (chưa ghi) → bảng xem trước: Sửa / Mới / Lỗi.
+//  3. "Áp dụng" → ghi các dòng hợp lệ trong 1 giao dịch. Ô trống = giữ nguyên; ghi XOA để xoá giá trị.
+//  cfg = { ten, api, khoa: [field, nhãn], cot: [[field, nhãn, kieu ('chu'|'ngay'|'so'|'chon'), {mã: nhãn}?, rộng?]],
+//          rows, tenDong(row), choThemMoi, sauKhiApDung() }
+// =====================================================================
+function loatChuanNhan(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\(.*?\)|\*/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+
+async function loatTaiMau(cfg) {
+    const x = new QtXlsx(), sh = x.addSheet(cfg.ten, { freeze: [1, 2], selected: true });
+    const H = x.style({ b: true, fill: 'DCEFF9', border: 'thin', wrap: true, v: 'center' }), K = x.style({ b: true, fill: 'E2E8F0', border: 'thin', wrap: true, v: 'center' });
+    const C = x.style({ border: 'thin' }), T = x.style({ border: 'thin', fmt: '@' }), D = x.style({ border: 'thin', fmt: 'dd/mm/yyyy' }), G = x.style({ border: 'thin', fill: 'F1F5F9', fmt: '@' });
+    x.set(sh, 1, 0, cfg.khoa[1] + ' (không sửa)', K); sh.widths[0] = 16;
+    cfg.cot.forEach((c, i) => { x.set(sh, 1, i + 1, c[1], H); sh.widths[i + 1] = c[4] || (c[2] === 'ngay' ? 12 : 16); });
+    const serial = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 86400000 : ''; };
+    cfg.rows.forEach((r, j) => {
+        x.set(sh, j + 2, 0, r[cfg.khoa[0]] || '', G);
+        cfg.cot.forEach((c, i) => {
+            let v = r[c[0]];
+            if (c[2] === 'ngay') { x.set(sh, j + 2, i + 1, serial(v), D); return; }
+            if (c[2] === 'chon' && c[3]) v = c[3][v] || v || '';
+            x.set(sh, j + 2, i + 1, v == null ? '' : v, c[2] === 'so' ? C : T);
+        });
+    });
+    const hd = x.addSheet('Hướng dẫn', {});
+    const B = x.style({ b: true }), W = x.style({ wrap: true, v: 'top' });
+    const dong = [
+        ['CÁCH CẬP NHẬT ĐỒNG LOẠT – ' + cfg.ten.toUpperCase(), B],
+        ['1. Sửa trực tiếp trên sheet "' + cfg.ten + '". Không đổi tên cột, không sửa cột A (' + cfg.khoa[1] + ').', W],
+        ['2. Ô để trống = giữ nguyên giá trị đang có. Muốn xoá một giá trị thì ghi chữ XOA vào ô đó.', W],
+        ['3. Ngày ghi dạng dd/mm/yyyy (ví dụ 05/01/2027).', W],
+        [cfg.choThemMoi ? '4. Thêm người mới: thêm dòng ở cuối, để trống cột A, điền ít nhất Họ và tên.' : '4. Không thêm dòng mới qua file (thêm trên trang web).', W],
+        ['5. Lưu file, vào trang web bấm "Cập nhật đồng loạt" → chọn file → xem trước → "Áp dụng".', W],
+        ['', W], ['GIÁ TRỊ ĐƯỢC CHỌN', B],
+        ...cfg.cot.filter(c => c[2] === 'chon').map(c => [c[1] + ': ' + Object.values(c[3]).join(' / '), W]),
+    ];
+    dong.forEach((d, i) => x.set(hd, i + 1, 0, d[0], d[1])); hd.widths[0] = 110;
+    const now = new Date(), p = n => String(n).padStart(2, '0');
+    txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+        `Mau_cap_nhat_${loatChuanNhan(cfg.ten).replace(/ /g, '_')}_${p(now.getDate())}${p(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
+}
+
+/** Đọc file Excel đã sửa -> mảng dòng gửi cổng {_dong, _khoa, _ten, field: giá trị chuỗi (ngày yyyy-mm-dd)} */
+async function loatDocFile(cfg, file) {
+    await loadSheetJs();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+    const ws = wb.Sheets[cfg.ten] || wb.Sheets[wb.SheetNames[0]];
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+    if (!aoa.length) throw new Error('File trống.');
+    const tieuDe = aoa[0].map(loatChuanNhan);
+    const viTri = {}; let khoaCol = -1;
+    tieuDe.forEach((t, i) => {
+        if (t.startsWith(loatChuanNhan(cfg.khoa[1]))) khoaCol = i;
+        const c = cfg.cot.find(c => loatChuanNhan(c[1]) === t);
+        if (c) viTri[c[0]] = i;
+    });
+    if (khoaCol < 0) throw new Error(`Không thấy cột "${cfg.khoa[1]}". Hãy dùng đúng file mẫu tải từ trang này.`);
+    if (!Object.keys(viTri).length) throw new Error('Không nhận ra cột nào. Hãy dùng đúng file mẫu tải từ trang này.');
+    const p = n => String(n).padStart(2, '0');
+    const ngay = v => {
+        if (v instanceof Date && !isNaN(v)) { const d = new Date(v.getTime() + 12 * 3600e3); return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`; }
+        if (typeof v === 'number') { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000); return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`; }
+        const s = String(v).trim(); if (!s || s.toUpperCase() === 'XOA') return s;
+        const iso = txIso(s); return iso === null ? s : iso;           // sai dạng -> gửi nguyên để cổng báo lỗi dòng
+    };
+    const out = [];
+    for (let i = 1; i < aoa.length; i++) {
+        const a = aoa[i];
+        if (!a.some(v => String(v).trim() !== '')) continue;
+        const r = { _dong: i + 1, _khoa: String(a[khoaCol] || '').trim() };
+        cfg.cot.forEach(c => {
+            if (!(c[0] in viTri)) return;
+            let v = a[viTri[c[0]]];
+            if (c[2] === 'ngay') v = ngay(v);
+            else if (c[2] === 'chon' && c[3]) { const s = String(v).trim(); const k = Object.keys(c[3]).find(k => loatChuanNhan(c[3][k]) === loatChuanNhan(s) || k === s); v = s.toUpperCase() === 'XOA' ? 'XOA' : (k || s); }
+            else v = String(v instanceof Date ? '' : v).trim();
+            r[c[0]] = v;
+        });
+        const goc = cfg.rows.find(x => String(x[cfg.khoa[0]]) === r._khoa);
+        r._ten = goc ? cfg.tenDong(goc) : (r.ho_ten || r._khoa || '');
+        out.push(r);
+    }
+    if (!out.length) throw new Error('File không có dòng dữ liệu.');
+    return out;
+}
+
+function loatMo(cfg) {
+    const nhan = Object.fromEntries(cfg.cot.map(c => [c[0], c[1]]));
+    const m = document.createElement('div'); m.id = 'txModal'; m.className = 'tx-modal';
+    const dong = () => { m.remove(); document.removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') dong(); };
+    m.innerHTML = `<div class="tx-modal-box" style="max-width:1100px;">
+        <div class="tx-modal-head"><div class="section-heading" style="margin:0;">Cập nhật đồng loạt – ${txEsc(cfg.ten)}</div><button class="tool-btn" data-dong>Đóng ✕</button></div>
+        <div class="loat-buoc">
+            <div><b>1.</b> <button class="tool-btn" data-mau>Tải file mẫu (${cfg.rows.length} dòng)</button></div>
+            <div><b>2.</b> <label class="alc-btn-primary loat-chon">Chọn file đã sửa…<input type="file" accept=".xlsx,.xls" hidden></label> <span class="txt-muted" data-tenfile></span></div>
+        </div>
+        <div data-msg></div><div data-xem></div></div>`;
+    m.addEventListener('mousedown', e => { if (e.target === m) dong(); });
+    document.body.appendChild(m); document.addEventListener('keydown', esc);
+    m.querySelector('[data-dong]').onclick = dong;
+    const msg = (t, l) => { m.querySelector('[data-msg]').innerHTML = t ? `<div class="qt-msg ${l || 'ok'}">${txEsc(t)}</div>` : ''; };
+    m.querySelector('[data-mau]').onclick = () => loatTaiMau(cfg).catch(e => msg(e.message, 'err'));
+    let rows = null;
+    const goi = async ap => {
+        const r = await callCsdl(cfg.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows, ap_dung: ap }) });
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Cổng CSDL báo lỗi.');
+        return r;
+    };
+    const ve = r => {
+        const t = r.tong, nhanLoai = { sua: 'Sửa', moi: 'Mới', loi: 'Lỗi', giu: 'Không đổi' };
+        const ds = r.ket_qua.filter(k => k.loai !== 'giu');
+        m.querySelector('[data-xem]').innerHTML = `
+            <div class="tx-sum" style="margin:12px 0 8px;"><span class="tx-sum-i"><b>${t.sua}</b> dòng sửa</span><span class="tx-sum-i"><b>${t.moi}</b> dòng mới</span>
+                <span class="tx-sum-i ${t.loi ? 'bad' : ''}"><b>${t.loi}</b> dòng lỗi (bỏ qua)</span><span class="tx-sum-i"><b>${t.giu}</b> không đổi</span></div>
+            ${ds.length ? `<div class="table-scroll-box" style="max-height:420px;"><table class="loat-bang"><thead><tr><th>Dòng</th><th>Loại</th><th>${txEsc(cfg.khoa[1])} / tên</th><th>Thay đổi</th></tr></thead><tbody>
+            ${ds.map(k => `<tr><td>${k.dong}</td><td><span class="loat-l ${k.loai}">${nhanLoai[k.loai]}</span></td><td>${txEsc(k.ten || k.khoa)}</td>
+                <td>${k.loai === 'loi' ? `<span class="loat-loi">${txEsc(k.loi)}</span>` : k.doi.map(d => `<div><b>${txEsc(nhan[d.truong] || d.truong)}</b>: <span class="txt-muted">${txEsc(d.cu || '(trống)')}</span> → ${txEsc(d.moi || '(xoá)')}</div>`).join('')}</td></tr>`).join('')}
+            </tbody></table></div>` : '<div class="chart-note">File không có thay đổi nào so với CSDL.</div>'}
+            <div class="tx-actions"><button class="alc-btn-primary" data-ap ${t.sua + t.moi ? '' : 'disabled'}>Áp dụng ${t.sua + t.moi} dòng</button></div>`;
+        const b = m.querySelector('[data-ap]');
+        if (b) b.onclick = async () => {
+            if (!confirm(`Ghi ${t.sua + t.moi} dòng vào CSDL?`)) return;
+            b.disabled = true; msg('Đang ghi…', 'warn');
+            try { const kq = await goi(true); msg(`Đã ghi: ${kq.tong.sua} dòng sửa, ${kq.tong.moi} dòng mới.`, 'ok'); m.querySelector('[data-xem]').innerHTML = ''; if (cfg.sauKhiApDung) cfg.sauKhiApDung(); }
+            catch (e) { msg(e.message, 'err'); b.disabled = false; }
+        };
+    };
+    m.querySelector('input[type=file]').onchange = async ev => {
+        const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+        if (!f) return;
+        m.querySelector('[data-tenfile]').textContent = f.name; m.querySelector('[data-xem]').innerHTML = '';
+        msg('Đang đọc file và so với CSDL…', 'warn');
+        try { rows = await loatDocFile(cfg, f); const r = await goi(false); msg(''); ve(r); }
+        catch (e) { msg(e.message, 'err'); }
+    };
+}
+
+// =====================================================================
+//  THÔNG TIN › DANH SÁCH PHƯƠNG TIỆN (22/12/2026) – đầu kéo / xe tải + rơ mooc, đọc / ghi CSDL qua cổng API (chỉ Admin)
+//  - Nơi quản lý chính: phân công tài xế ↔ xe (đổi ở đây thì trang tài xế đổi theo), đội / nhóm / định mức theo ngày áp dụng,
+//    giấy tờ (đăng kiểm, cà vẹt, bảo hiểm, phù hiệu) + ảnh / PDF.
+//  - Cổng: robot/cong_api_phuong_tien.py. Dùng lại hàm chung của taixe.js (txEsc, txDmy, txIso, txMuc, txHanHtml…) và loat.js.
+// =====================================================================
+const PT_NHOM = { anh_xe: 'Ảnh xe', dang_kiem: 'Đăng kiểm', cavet: 'Cà vẹt', bh_tnds: 'Bảo hiểm TNDS', bh_vc: 'Bảo hiểm vật chất', phu_hieu: 'Phù hiệu', khac: 'Giấy tờ khác' };
+const PT_TT = { dang_chay: 'Đang chạy', chua_co_tx: 'Chưa có tài xế', cho_thanh_ly: 'Chờ thanh lý', da_ban: 'Đã bán' };
+const PT_TT_MOOC = { san_sang: 'Sẵn sàng', dang_sua: 'Đang sửa', cho_thanh_ly: 'Chờ thanh lý', da_ban: 'Đã bán' };
+const PT_LOAI = { dau_keo: 'Đầu kéo', xe_tai: 'Xe tải' };
+const PT_FORM_XE = [
+    ['Thông tin xe', [['ky_hieu', 'Ký hiệu'], ['model', 'Model'], ['dong_xe', 'Dòng xe'], ['loai', 'Loại', PT_LOAI], ['trang_thai', 'Trạng thái', PT_TT], ['nam_sx', 'Năm sản xuất', 'so'], ['nien_han', 'Niên hạn', 'so'], ['xuat_xu', 'Xuất xứ']]],
+    ['Kỹ thuật', [['so_khung', 'Số khung'], ['so_may', 'Số máy'], ['so_truc', 'Số trục', { '': '', 2: '2', 3: '3' }], ['tai_trong_kg', 'Tải trọng (kg)', 'so'], ['trong_luong_kg', 'Trọng lượng (kg)', 'so'], ['id_eupfin', 'Mã xe GPS (Eupfin)'], ['nhom_xe', 'Nhóm xe (file)']]],
+    ['Ghi chú', [['phu_xe', 'Phụ xe'], ['can_cap_nhat', 'Cần cập nhật', 'area'], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'area'], ['ghi_chu', 'Ghi chú', 'area']]],
+];
+const PT_GIAY_XE = [
+    ['Đăng kiểm', [['dk_so', 'Số giấy chứng nhận'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['dk_het_han', 'Hạn đăng kiểm', 'ngay']], ['dang_kiem']],
+    ['Cà vẹt (đăng ký xe)', [['cavet_so', 'Số đăng ký'], ['cavet_ngay', 'Ngày cấp', 'ngay']], ['cavet']],
+    ['Bảo hiểm TNDS', [['bh_tnds_so', 'Số hợp đồng / GCN'], ['bh_tnds_het_han', 'Hạn bảo hiểm', 'ngay']], ['bh_tnds']],
+    ['Bảo hiểm vật chất', [['bh_vc_so', 'Số hợp đồng / GCN'], ['bh_vc_het_han', 'Hạn bảo hiểm', 'ngay']], ['bh_vc']],
+    ['Phù hiệu', [['phu_hieu_so', 'Số phù hiệu'], ['phu_hieu_het_han', 'Hạn phù hiệu', 'ngay']], ['phu_hieu']],
+    ['Ảnh xe / giấy tờ khác', [], ['anh_xe', 'khac']],
+];
+const PT_FORM_MOOC = [
+    ['Thông tin mooc', [['bien_so', 'Biển số'], ['model', 'Model'], ['nam_sx', 'Năm sản xuất', 'so'], ['so_truc', 'Số trục', { '': '', 2: '2', 3: '3' }], ['xuat_xu', 'Xuất xứ'], ['trang_thai', 'Trạng thái', PT_TT_MOOC], ['tinh_trang', 'Tình trạng (file)']]],
+    ['Kỹ thuật', [['so_khung', 'Số khung'], ['tai_trong_kg', 'Tải trọng (kg)', 'so'], ['trong_luong_kg', 'Trọng lượng (kg)', 'so'], ['nien_han', 'Niên hạn', 'so'], ['id_eupfin', 'Mã GPS (Eupfin)']]],
+    ['Phụ trách & ghi chú', [['ma_tx_phu_trach', 'Tài xế phụ trách', 'tx'], ['can_cap_nhat', 'Cần cập nhật', 'area'], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'area'], ['ghi_chu', 'Ghi chú', 'area']]],
+];
+const PT_GIAY_MOOC = [
+    ['Đăng kiểm', [['dk_so', 'Số giấy chứng nhận'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['han_dang_kiem', 'Hạn đăng kiểm', 'ngay']], ['dang_kiem']],
+    ['Cà vẹt (đăng ký)', [['cavet_so', 'Số đăng ký'], ['cavet_ngay', 'Ngày cấp', 'ngay']], ['cavet']],
+    ['Bảo hiểm TNDS', [['bh_tnds_so', 'Số hợp đồng / GCN'], ['bh_tnds_het_han', 'Hạn bảo hiểm', 'ngay']], ['bh_tnds']],
+    ['Ảnh mooc / giấy tờ khác', [], ['anh_xe', 'khac']],
+];
+const PT_COT_XE = [['bien_so', 'Biển số'], ['ky_hieu', 'Ký hiệu'], ['model', 'Model'], ['doi', 'Đội'], ['nhom_doi_xe', 'Nhóm'], ['dm_ly_thuyet', 'Định mức'],
+    ['pc_ho_ten', 'Tài xế phân công'], ['dk_het_han', 'Hạn ĐK'], ['bh_tnds_het_han', 'Hạn BH TNDS'], ['phu_hieu_het_han', 'Hạn phù hiệu'], ['_anh', 'Ảnh'], ['_cb', 'Cảnh báo']];
+const PT_COT_MOOC = [['so_mooc', 'Số mooc'], ['bien_so', 'Biển số'], ['model', 'Model'], ['nam_sx', 'Năm SX'], ['so_truc', 'Trục'], ['pt_ho_ten', 'Tài xế phụ trách'],
+    ['han_dang_kiem', 'Hạn ĐK'], ['bh_tnds_het_han', 'Hạn BH TNDS'], ['trang_thai', 'Trạng thái'], ['_anh', 'Ảnh'], ['_cb', 'Cảnh báo']];
+let PT = { tab: 'xe', xe: null, mooc: null, tx: [], loc: { q: '', tt: 'hoat_dong', doi: '', canh: '' }, sort: { xe: { k: 'bien_so', dir: 1 }, mooc: { k: 'so_mooc', dir: 1 } }, chon: {}, mo: null, busy: false };
+
+// ---------- mở trang ----------
+async function openPhuongTien(force) {
+    const root = document.getElementById('ptRoot');
+    if (!root) return;
+    if (((CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role) || '') !== 'Admin') { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Trang này dành cho tài khoản Admin.</div></div>`; return; }
+    const key = PT.tab;
+    if (PT[key] && !force) { ptRender(); return; }
+    root.innerHTML = `<div class="card"><div class="chart-note" style="margin:0;">Đang tải…</div></div>`;
+    try {
+        const r = await callCsdl(key === 'xe' ? '/phuong-tien' : '/ro-mooc');
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải được danh sách.');
+        PT[key] = r.rows; PT.tx = r.tai_xe || PT.tx; PT.chon = {};
+    } catch (e) {
+        root.innerHTML = `<div class="card"><div class="qt-msg err" style="margin:0 0 10px;">${txEsc(e.message)}</div><button class="tool-btn" onclick="openPhuongTien(true)">Thử lại</button></div>`;
+        return;
+    }
+    ptRender();
+}
+function ptDoiTab(t) { PT.tab = t; PT.chon = {}; PT.loc = { q: '', tt: 'hoat_dong', doi: '', canh: '' }; openPhuongTien(); }
+
+/** Cảnh báo của 1 xe / mooc còn hoạt động. */
+function ptCanhBao(r, xe) {
+    const tt = r.trang_thai;
+    if (tt === 'da_ban' || tt === 'cho_thanh_ly') return [];
+    const out = [], han = (iso, ten, batBuoc) => {
+        const m = txMuc(iso);
+        if (m === 'het') out.push(['het', ten + ' quá hạn']); else if (m === 'do' || m === 'cam') out.push([m, ten + ' sắp hết hạn']);
+        else if (m === 'thieu' && batBuoc) out.push(['thieu', 'Thiếu hạn ' + ten]);
+    };
+    if (xe) {
+        han(r.dk_het_han, 'đăng kiểm', r.loai !== 'xe_tai'); han(r.bh_tnds_het_han, 'BH TNDS'); han(r.bh_vc_het_han, 'BH vật chất'); han(r.phu_hieu_het_han, 'phù hiệu');
+        if (!r.pc_ma_tx && tt === 'dang_chay') out.push(['cam', 'Chưa phân công tài xế']);
+        else if (r.pc_tam) out.push(['thieu', 'Tài xế theo Leader (chưa phân công)']);
+        if (r.leader_khac) out.push(['cam', 'Leader: ' + r.leader_tai_xe + ' chạy nhiều nhất']);
+        if (r.loai !== 'xe_tai' && r.doi && r.doi !== 'Trực NM' && !(Number(r.dm_ly_thuyet) > 0)) out.push(['thieu', 'Thiếu định mức']);
+    } else {
+        han(r.han_dang_kiem, 'đăng kiểm', true); han(r.bh_tnds_het_han, 'BH TNDS');
+    }
+    if (r.can_cap_nhat) out.push(['cam', r.can_cap_nhat]);
+    return out;
+}
+function ptGiaTri(r, k) {
+    if (k === '_anh') return Object.keys(r.tep || {}).length;
+    if (k === '_cb') return ptCanhBao(r, PT.tab === 'xe').length;
+    if (k === 'doi') return txDoi(r);
+    if (k === 'dm_ly_thuyet' || k === 'nam_sx' || k === 'so_truc') return r[k] == null || r[k] === '' ? '' : Number(r[k]);
+    return r[k] == null ? '' : String(r[k]);
+}
+function ptLoc() {
+    const xe = PT.tab === 'xe', q = txBoDau(PT.loc.q.trim());
+    const ds = (PT[PT.tab] || []).filter(r => {
+        const tt = r.trang_thai;
+        if (PT.loc.tt === 'hoat_dong' && (tt === 'da_ban' || tt === 'cho_thanh_ly')) return false;
+        if (PT.loc.tt && PT.loc.tt !== 'hoat_dong' && PT.loc.tt !== 'tat_ca' && tt !== PT.loc.tt) return false;
+        if (xe && PT.loc.doi && txDoi(r) !== PT.loc.doi) return false;
+        if (PT.loc.canh === 'chu_y' && !ptCanhBao(r, xe).some(c => c[0] !== 'thieu')) return false;
+        if (PT.loc.canh === 'chua_anh' && Object.keys(r.tep || {}).length) return false;
+        if (q && !txBoDau([r.bien_so, r.so_mooc, r.ky_hieu, r.model, r.pc_ho_ten, r.pt_ho_ten, r.so_khung].join(' ')).includes(q)) return false;
+        return true;
+    });
+    const { k, dir } = PT.sort[PT.tab];
+    return ds.sort((a, b) => {
+        const x = ptGiaTri(a, k), y = ptGiaTri(b, k);
+        if (x === '' && y !== '') return 1;
+        if (y === '' && x !== '') return -1;
+        const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'vi', { numeric: true });
+        return c * dir || String(a.bien_so || a.so_mooc).localeCompare(String(b.bien_so || b.so_mooc), 'vi', { numeric: true });
+    });
+}
+function ptSapXep(k) { const s = PT.sort[PT.tab]; PT.sort[PT.tab] = s.k === k ? { k, dir: -s.dir } : { k, dir: 1 }; ptRender(); }
+const ptKhoa = r => PT.tab === 'xe' ? r.bien_so : r.so_mooc;
+function ptPills(r) {
+    const t = r.tep || {}, p = (ten, n) => `<span class="tx-pill ${n ? 'du' : ''}" title="${ten}: ${n ? 'có' : 'chưa có'}">${ten}</span>`;
+    return PT.tab === 'xe' ? p('ĐK', t.dang_kiem) + p('CV', t.cavet) + p('BH', t.bh_tnds) + p('PH', t.phu_hieu) : p('ĐK', t.dang_kiem) + p('CV', t.cavet) + p('BH', t.bh_tnds);
+}
+
+function ptRender() {
+    const root = document.getElementById('ptRoot'), xe = PT.tab === 'xe';
+    const tat = PT[PT.tab] || [], ds = ptLoc(), hd = tat.filter(r => r.trang_thai !== 'da_ban' && r.trang_thai !== 'cho_thanh_ly');
+    const dem = f => hd.filter(f).length, soChon = Object.keys(PT.chon).length;
+    const hanXau = iso => ['het', 'do', 'cam'].includes(txMuc(iso));
+    const nDK = dem(r => hanXau(xe ? r.dk_het_han : r.han_dang_kiem)), nBH = dem(r => hanXau(r.bh_tnds_het_han) || (xe && hanXau(r.bh_vc_het_han)));
+    const nPH = xe ? dem(r => hanXau(r.phu_hieu_het_han)) : 0, nPC = xe ? dem(r => !r.pc_ma_tx || r.pc_tam) : 0, nLech = xe ? dem(r => r.leader_khac) : 0;
+    const cot = xe ? PT_COT_XE : PT_COT_MOOC, s = PT.sort[PT.tab];
+    const th = cot.map(([k, ten]) => `<th class="tx-sort${s.k === k ? ' on' : ''}" onclick="ptSapXep('${k}')">${ten}<span>${s.k === k ? (s.dir > 0 ? '▲' : '▼') : '↕'}</span></th>`).join('');
+    const body = ds.map(r => {
+        const cb = ptCanhBao(r, xe), cbT = cb.map(c => c[1]).join(' · '), cbM = cb.some(c => c[0] === 'het' || c[0] === 'do') ? 'het' : cb.some(c => c[0] === 'cam') ? 'cam' : 'thieu';
+        const k = ptKhoa(r), dim = r.trang_thai === 'da_ban' || r.trang_thai === 'cho_thanh_ly';
+        const ttTag = dim ? ` <span class="badge tx-b-nghi">${txEsc((xe ? PT_TT : PT_TT_MOOC)[r.trang_thai] || r.trang_thai)}</span>` : '';
+        const cells = xe ? `
+            <td><span class="plate">${txEsc(r.bien_so)}</span>${r.loai === 'xe_tai' ? ' <span class="badge tx-b-phu">Xe tải</span>' : ''}${ttTag}</td>
+            <td>${txEsc(r.ky_hieu || '')}</td><td title="${txEsc(r.model || r.dong_xe || '')}">${txEsc(r.model || r.dong_xe || '')}</td>
+            <td>${txDoiTag(r)}</td><td>${txEsc(r.nhom_doi_xe || '')}</td>
+            <td class="num">${r.dm_ly_thuyet != null ? txEsc(String(Number(r.dm_ly_thuyet)).replace('.', ',')) : ''}</td>
+            <td title="${r.pc_ma_tx ? (r.pc_tam ? 'Theo Leader, chưa phân công chính thức' : 'Từ ' + txDmy(r.pc_tu_ngay)) : ''}">${r.pc_ma_tx ? `${txEsc(r.pc_ho_ten)}${r.pc_tam ? ' <span class="badge tx-b-nghi">Leader</span>' : ''}` : ''}</td>
+            <td>${txHanHtml(r.dk_het_han)}</td><td>${txHanHtml(r.bh_tnds_het_han)}</td><td>${txHanHtml(r.phu_hieu_het_han)}</td>` : `
+            <td><b>${txEsc(r.so_mooc)}</b>${ttTag}</td><td><span class="plate">${txEsc(r.bien_so || '')}</span></td><td>${txEsc(r.model || '')}</td>
+            <td>${txEsc(r.nam_sx || '')}</td><td>${txEsc(r.so_truc || '')}</td><td>${txEsc(r.pt_ho_ten || '')}</td>
+            <td>${txHanHtml(r.han_dang_kiem)}</td><td>${txHanHtml(r.bh_tnds_het_han)}</td><td>${txEsc(PT_TT_MOOC[r.trang_thai] || r.trang_thai || '')}</td>`;
+        return `<tr class="tx-row${dim ? ' tx-nghi' : ''}" onclick="ptMo('${txEsc(k)}')">
+            <td onclick="event.stopPropagation()"><input type="checkbox" ${PT.chon[k] ? 'checked' : ''} onchange="ptChon('${txEsc(k)}', this.checked)"></td>${cells}
+            <td>${ptPills(r)}</td><td class="tx-cb-o" title="${txEsc(cbT)}">${cb.length ? `<span class="tx-cb-i ${cbM}">${txEsc(cbT)}</span>` : ''}</td></tr>`;
+    }).join('');
+    const sel = (id, v, opts) => `<select class="qt-in" onchange="PT.loc.${id}=this.value;ptRender()">${opts.map(o => `<option value="${o[0]}" ${o[0] === v ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+    const loc = c => `PT.loc={q:'',tt:'hoat_dong',doi:'',canh:'${c}'};ptRender()`;
+    root.innerHTML = `
+    <div class="card">
+        <div class="pt-tabs"><button class="${xe ? 'on' : ''}" onclick="ptDoiTab('xe')">Đầu kéo / xe tải${PT.xe ? ` (${PT.xe.length})` : ''}</button><button class="${xe ? '' : 'on'}" onclick="ptDoiTab('mooc')">Rơ mooc${PT.mooc ? ` (${PT.mooc.length})` : ''}</button></div>
+        <div class="qt-toolbar">
+            <div class="qt-tb-left"><div class="section-heading" style="margin:0;">${xe ? 'Danh sách xe' : 'Danh sách rơ mooc'} <span class="txt-muted" style="font-weight:500;">· ${hd.length} đang dùng / ${tat.length}</span></div></div>
+            <div class="qt-tb-right">
+                <button class="tool-btn" onclick="ptXuatExcel()">Xuất Excel (${soChon || ds.length})</button>
+                <button class="tool-btn" onclick="ptMoLoat()">Cập nhật đồng loạt</button>
+                <button class="tool-btn" onclick="ptHopZip()">Tải ảnh giấy tờ${soChon ? ` (${soChon})` : ''}</button>
+                <button class="tool-btn" onclick="openPhuongTien(true)">Tải lại</button>
+            </div>
+        </div>
+        <div class="tx-sum">
+            <button class="tx-sum-i ${nDK ? 'bad' : ''}" onclick="${loc('chu_y')}"><b>${nDK}</b> đăng kiểm hết / sắp hết hạn</button>
+            <button class="tx-sum-i ${nBH ? 'bad' : ''}" onclick="${loc('chu_y')}"><b>${nBH}</b> bảo hiểm hết / sắp hết hạn</button>
+            ${xe ? `<button class="tx-sum-i ${nPH ? 'bad' : ''}" onclick="${loc('chu_y')}"><b>${nPH}</b> phù hiệu hết / sắp hết hạn</button>
+            <button class="tx-sum-i ${nPC ? 'warn' : ''}" onclick="${loc('chu_y')}"><b>${nPC}</b> chưa phân công chính thức</button>
+            <button class="tx-sum-i ${nLech ? 'warn' : ''}" onclick="${loc('chu_y')}"><b>${nLech}</b> Leader khác phân công</button>` : ''}
+            <button class="tx-sum-i" onclick="${loc('chua_anh')}"><b>${dem(r => !Object.keys(r.tep || {}).length)}</b> chưa có ảnh</button>
+        </div>
+        <div class="tx-loc">
+            <input class="qt-in" style="min-width:240px;" placeholder="${xe ? 'Tìm biển số, ký hiệu, tài xế, số khung…' : 'Tìm số mooc, biển số, tài xế…'}" value="${txEsc(PT.loc.q)}" oninput="PT.loc.q=this.value;ptRenderSoon()">
+            ${sel('tt', PT.loc.tt, [['hoat_dong', 'Đang dùng'], ['tat_ca', 'Tất cả']].concat(Object.entries(xe ? PT_TT : PT_TT_MOOC)))}
+            ${xe ? sel('doi', PT.loc.doi, [['', 'Mọi đội'], ['Đội 1', 'Đội 1'], ['Đội 2', 'Đội 2'], ['Trực NM', 'Trực NM']]) : ''}
+            ${sel('canh', PT.loc.canh, [['', 'Mọi cảnh báo'], ['chu_y', 'Cần chú ý'], ['chua_anh', 'Chưa có ảnh']])}
+            <span class="chart-note" style="margin:0;">${ds.length} dòng${soChon ? ` · <a href="#" onclick="PT.chon={};ptRender();return false;">bỏ chọn ${soChon}</a>` : ''}</span>
+        </div>
+        <div class="table-scroll-box tx-table" style="max-height:640px;"><table>
+            <thead><tr><th><input type="checkbox" onchange="ptChonHet(this.checked)"></th>${th}</tr></thead>
+            <tbody>${body || `<tr><td colspan="${cot.length + 1}" class="txt-muted" style="text-align:center;">Không có dòng nào khớp bộ lọc.</td></tr>`}</tbody>
+        </table></div>
+    </div>`;
+    const q = root.querySelector('.tx-loc input');
+    if (PT._focus && q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); PT._focus = false; }
+}
+let ptHen = null;
+function ptRenderSoon() { clearTimeout(ptHen); ptHen = setTimeout(() => { PT._focus = true; ptRender(); }, 200); }
+function ptChon(k, on) { if (on) PT.chon[k] = 1; else delete PT.chon[k]; ptRender(); }
+function ptChonHet(on) { ptLoc().forEach(r => { if (on) PT.chon[ptKhoa(r)] = 1; else delete PT.chon[ptKhoa(r)]; }); ptRender(); }
+
+// ---------- hồ sơ 1 xe / mooc ----------
+function ptDong() { TX.blob.forEach(u => URL.revokeObjectURL(u)); TX.blob = []; const m = document.getElementById('txModal'); if (m) m.remove(); document.removeEventListener('keydown', ptEscKey); PT.mo = null; }
+function ptCoSua() { const d = PT.mo; return !!d && [...document.querySelectorAll('#txModal [data-pf]')].some(el => el.value.trim() !== ptGoc(d.ho_so, el.dataset.pf, el.dataset.k)); }
+function ptDongHoi() { if (ptCoSua() && !confirm('Có ô đã sửa nhưng chưa lưu. Đóng và bỏ thay đổi?')) return; ptDong(); }
+function ptEscKey(e) { if (e.key === 'Escape') ptDongHoi(); }
+function ptGoc(h, f, k) { const v = h[f] == null ? '' : String(h[f]); return k === 'ngay' ? txDmy(v) : k === 'so' && v !== '' ? String(Number(v)) : v; }
+async function ptMo(ma) {
+    ptDong(); txDong();
+    const m = document.createElement('div'); m.id = 'txModal'; m.className = 'tx-modal';
+    m.innerHTML = `<div class="tx-modal-box"><div class="chart-note">Đang mở…</div></div>`;
+    m.addEventListener('mousedown', e => { if (e.target === m) ptDongHoi(); });
+    document.body.appendChild(m); document.addEventListener('keydown', ptEscKey);
+    try {
+        const r = await callCsdl((PT.tab === 'xe' ? '/phuong-tien/' : '/ro-mooc/') + encodeURIComponent(ma));
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không mở được hồ sơ.');
+        PT.mo = r; PT.mo.xe = PT.tab === 'xe'; ptVeHoSo(); ptTaiAnh();
+    } catch (e) { m.querySelector('.tx-modal-box').innerHTML = `<div class="qt-msg err">${txEsc(e.message)}</div><button class="tool-btn" onclick="ptDong()">Đóng</button>`; }
+}
+function ptO(f, nhan, kieu, h) {
+    const v = ptGoc(h, f, kieu === 'ngay' || kieu === 'so' ? kieu : '');
+    let inp;
+    if (kieu && typeof kieu === 'object') inp = `<select class="qt-in" data-pf="${f}" data-k="chon">${Object.keys(kieu).map(k => `<option value="${k}" ${String(k) === v ? 'selected' : ''}>${kieu[k]}</option>`).join('')}</select>`;
+    else if (kieu === 'tx') inp = `<select class="qt-in" data-pf="${f}" data-k="chon"><option value=""></option>${ptTxOpts(v)}</select>`;
+    else if (kieu === 'area') inp = `<textarea class="qt-in" data-pf="${f}" data-k="area" rows="2">${txEsc(v)}</textarea>`;
+    else if (kieu === 'ngay') inp = `<input class="qt-in" data-pf="${f}" data-k="ngay" value="${txEsc(v)}" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" onblur="txNgayBlur(this)">`;
+    else inp = `<input class="qt-in" data-pf="${f}" data-k="${kieu || 'chu'}" value="${txEsc(v)}"${kieu === 'so' ? ' inputmode="decimal"' : ''}>`;
+    return `<label class="tx-f${kieu === 'area' ? ' rong' : ''}"><span>${nhan}</span>${inp}</label>`;
+}
+function ptTxOpts(chon) {
+    const ds = (PT.mo && PT.mo.tai_xe) || PT.tx || [];
+    return ds.map(t => `<option value="${txEsc(t.ma_tx)}" ${t.ma_tx === chon ? 'selected' : ''}>${txEsc(t.ho_ten)}${t.ma_nv ? ' · NV ' + txEsc(t.ma_nv) : ''}</option>`).join('');
+}
+function ptSlot(n, d) {
+    const ts = d.tep.filter(t => t.nhom === n), up = `<input type="file" accept="image/*,application/pdf" hidden onchange="ptTaiLen('${n}', this)">`;
+    const than = ts.length ? ts.map(t => `<div class="tx-thumb" data-id="${t.id}" data-loai="${t.loai}">${t.loai === 'pdf' ? '<div class="tx-pdf">PDF</div>' : '<div class="tx-wait">…</div>'}
+        <div class="tx-thumb-c"><span title="${txEsc(t.nguoi_tai || '')}">${txDmy(t.tai_luc)}</span><a href="#" onclick="ptAn(${t.id});return false;">ẩn</a></div></div>`).join('')
+        : `<label class="tx-slot-trong">+ ${PT_NHOM[n]}${up}</label>`;
+    return `<div class="tx-slot"><div class="tx-slot-h">${PT_NHOM[n]}${ts.length ? `<label class="tool-btn tx-up">+ thêm${up}</label>` : ''}</div>${than}</div>`;
+}
+function ptVeHoSo() {
+    const d = PT.mo, h = d.ho_so, xe = d.xe, box = document.querySelector('#txModal .tx-modal-box');
+    if (!box) return;
+    const cb = ptCanhBao(Object.assign({}, h, xe ? ptDongDs(h.bien_so) : {}), xe);
+    const giay = (xe ? PT_GIAY_XE : PT_GIAY_MOOC).map(([ten, fs, nhom]) => `
+        <div class="tx-gt${fs.length ? '' : ' chi-anh'}">
+            ${fs.length ? `<fieldset><legend>${ten}</legend>${fs.map(([f, nhan, k]) => ptO(f, nhan, k, h)).join('')}</fieldset>` : ''}
+            <div class="tx-gt-anh">${fs.length ? '' : `<div class="tx-gt-ten">${ten}</div>`}<div class="tx-slots">${nhom.map(n => ptSlot(n, d)).join('')}</div></div>
+        </div>`).join('');
+    const homIso = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), csDs = xe ? d.chinh_sach || [] : [];
+    const csDang = csDs.find(c => c.hieu_luc_tu <= homIso && (!c.hieu_luc_den || c.hieu_luc_den >= homIso)) || csDs.find(c => !c.hieu_luc_den) || {};
+    const csSap = csDs.filter(c => c.hieu_luc_tu > homIso).sort((a, b) => a.hieu_luc_tu < b.hieu_luc_tu ? -1 : 1);
+    const pcDang = xe ? (d.phan_cong || []).filter(p => !p.den_ngay) : [];
+    const homNay = txDmy(new Date(Date.now() + 7 * 3600e3).toISOString());
+    const quanLy = !xe ? '' : `
+        <div class="pt-ql">
+            <fieldset class="pt-card"><legend>Tài xế phân công</legend>
+                <div class="pt-dang">${pcDang.length ? pcDang.map(p => `<b>${txEsc(p.ho_ten)}</b>${p.ma_nv ? ' · NV ' + txEsc(p.ma_nv) : ''} <span class="txt-muted">từ ${txDmy(p.tu_ngay)}</span>${p.tam ? ' <span class="badge tx-b-nghi">theo Leader – chưa chính thức</span>' : ''}`).join('<br>') : '<span class="txt-muted">Chưa phân công</span>'}</div>
+                <label class="tx-f"><span>Đổi / phân công tài xế</span><select class="qt-in" id="ptPcTx"><option value="">— chọn tài xế —</option>${ptTxOpts('')}</select></label>
+                <div class="pt-2"><label class="tx-f"><span>Từ ngày</span><input class="qt-in" id="ptPcNgay" value="${homNay}" placeholder="dd/mm/yyyy" maxlength="10" onblur="txNgayBlur(this)"></label>
+                <label class="tx-f"><span>Ghi chú</span><input class="qt-in" id="ptPcGhi" placeholder="VD: bàn giao xe"></label></div>
+                <div class="tx-actions" style="margin:6px 0 0;"><button class="alc-btn-primary" onclick="ptPhanCong(false)">Phân công</button>${pcDang.length ? '<button class="tool-btn" onclick="ptPhanCong(true)">Bỏ phân công</button>' : ''}</div>
+                ${(d.phan_cong || []).filter(p => p.den_ngay).length ? `<div class="pt-ls">${d.phan_cong.filter(p => p.den_ngay).slice(0, 8).map(p => `<div>${txDmy(p.tu_ngay)} – ${txDmy(p.den_ngay)} · ${txEsc(p.ho_ten)}</div>`).join('')}</div>` : ''}
+            </fieldset>
+            <fieldset class="pt-card"><legend>Đội & định mức</legend>
+                <div class="pt-dang">${txDoiTag(csDang) || '<span class="txt-muted">Chưa có đội</span>'} ${txEsc(csDang.nhom_doi_xe || '')} · <b>${csDang.dm_ly_thuyet != null ? String(Number(csDang.dm_ly_thuyet)).replace('.', ',') + ' L/100 km' : 'chưa có định mức'}</b>${csDang.hieu_luc_tu ? ` <span class="txt-muted">từ ${txDmy(csDang.hieu_luc_tu)}</span>` : ''}${csSap.map(c => `<br><span class="badge tx-b-phu">Sắp áp dụng</span> từ ${txDmy(c.hieu_luc_tu)}: ${txEsc(c.doi || '–')} · ${txEsc(c.nhom_doi_xe || '')} · <b>${c.dm_ly_thuyet != null ? String(Number(c.dm_ly_thuyet)).replace('.', ',') : '–'}</b>`).join('')}</div>
+                <div class="pt-2"><label class="tx-f"><span>Đội</span><select class="qt-in" id="ptCsDoi">${['', 'Đội 1', 'Đội 2', 'Trực NM'].map(x => `<option ${x === (csDang.doi || '') ? 'selected' : ''} value="${x}">${x || '(không)'}</option>`).join('')}</select></label>
+                <label class="tx-f"><span>Nhóm</span><input class="qt-in" id="ptCsNhom" value="${txEsc(csDang.nhom_doi_xe || '')}" list="ptNhomDs"></label></div>
+                <datalist id="ptNhomDs">${['TRÒN TUA', 'CẮT MOOC', 'CHUYỂN TẢI', 'HỖ TRỢ', 'TRỰC NM', 'XE TẢI'].map(x => `<option value="${x}">`).join('')}</datalist>
+                <div class="pt-2"><label class="tx-f"><span>Định mức (L/100 km)</span><input class="qt-in" id="ptCsDm" inputmode="decimal" value="${csDang.dm_ly_thuyet != null ? String(Number(csDang.dm_ly_thuyet)).replace('.', ',') : ''}"></label>
+                <label class="tx-f"><span>Áp dụng từ</span><input class="qt-in" id="ptCsNgay" value="${homNay}" placeholder="dd/mm/yyyy" maxlength="10" onblur="txNgayBlur(this)"></label></div>
+                <label class="tx-f"><span>Lý do</span><input class="qt-in" id="ptCsLyDo" placeholder="VD: đổi tuyến, thay xe"></label>
+                <div class="tx-actions" style="margin:6px 0 0;"><button class="alc-btn-primary" onclick="ptChinhSach()">Lưu đội / định mức</button></div>
+                ${csDs.filter(c => c !== csDang && !csSap.includes(c)).length ? `<div class="pt-ls">${csDs.filter(c => c !== csDang && !csSap.includes(c)).slice(0, 8).map(c => `<div>${txDmy(c.hieu_luc_tu)} – ${txDmy(c.hieu_luc_den)} · ${txEsc(c.doi || '–')} · ${txEsc(c.nhom_doi_xe || '')} · ${c.dm_ly_thuyet != null ? String(Number(c.dm_ly_thuyet)).replace('.', ',') : '–'}</div>`).join('')}</div>` : ''}
+            </fieldset>
+        </div>`;
+    box.innerHTML = `
+        <div class="tx-modal-head">
+            <div><div class="section-heading" style="margin:0;">${xe ? `<span class="plate">${txEsc(h.bien_so)}</span> ${txEsc(h.ky_hieu || '')}` : `Mooc ${txEsc(h.so_mooc)} · <span class="plate">${txEsc(h.bien_so || '')}</span>`}</div>
+            <div class="tx-dau-phu">${[h.model || h.dong_xe, h.nam_sx, xe ? PT_TT[h.trang_thai] : PT_TT_MOOC[h.trang_thai], !xe && h.pt_ho_ten ? 'Phụ trách: ' + h.pt_ho_ten : ''].filter(Boolean).map(txEsc).join(' · ')}</div></div>
+            <button class="tool-btn" onclick="ptDongHoi()">Đóng ✕</button>
+        </div>
+        ${cb.length ? `<div class="tx-cb" style="margin:0 0 10px;">${cb.map(c => `<span class="tx-cb-i ${c[0]}">${txEsc(c[1])}</span>`).join('')}</div>` : ''}
+        <div id="txMsg"></div>
+        ${quanLy}
+        <div class="tx-form" style="margin-top:12px;">${(xe ? PT_FORM_XE : PT_FORM_MOOC).map(([nhom, fs]) => `<fieldset><legend>${nhom}</legend>${fs.map(([f, nhan, k]) => ptO(f, nhan, k, h)).join('')}</fieldset>`).join('')}</div>
+        <div class="tx-giay">${giay}</div>
+        <div class="tx-actions"><button class="alc-btn-primary" id="ptLuu" onclick="ptLuu()">Lưu hồ sơ</button></div>
+        ${xe && (d.leader_90_ngay || []).length ? `<div class="section-heading" style="margin:18px 0 8px;">Tài xế chạy trên Leader (90 ngày)</div>
+        <div class="table-scroll-box" style="max-height:180px;"><table><thead><tr><th>Tài xế</th><th>Từ</th><th>Đến</th><th class="num">Số lệnh</th></tr></thead><tbody>${d.leader_90_ngay.map(x => `<tr><td>${txEsc(x.ho_ten || x.tai_xe)}</td><td>${txDmy(x.tu)}</td><td>${txDmy(x.den)}</td><td class="num">${x.so_lenh}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${(d.nhat_ky || []).length ? `<div class="section-heading" style="margin:18px 0 8px;">Nhật ký</div>
+        <div class="tx-nk">${d.nhat_ky.map(n => `<div><span class="txt-muted">${txDmy(n.luc)} ${txEsc(String(n.luc || '').slice(11, 16))}</span> · <b>${txEsc(n.nguoi)}</b> · ${txEsc(ptNkMoTa(n))}</div>`).join('')}</div>` : ''}`;
+}
+const ptDongDs = bs => (PT.xe || []).find(r => r.bien_so === bs) || {};
+function ptNkMoTa(n) {
+    const c = n.chi_tiet || {};
+    if (c.phan_cong !== undefined) return c.phan_cong ? `phân công tài xế từ ${txDmy(c.tu_ngay)}` : `bỏ phân công từ ${txDmy(c.tu_ngay)}`;
+    if (c.chinh_sach) return `đội / định mức: ${c.chinh_sach.doi || '–'} · ${c.chinh_sach.nhom || ''} · ${c.chinh_sach.dm ?? '–'} từ ${txDmy(c.chinh_sach.tu_ngay)}`;
+    if (c.tai_len) return 'tải lên ' + (PT_NHOM[c.tai_len] || c.tai_len);
+    if (c.an_tep) return 'ẩn ảnh ' + (PT_NHOM[c.an_tep] || c.an_tep);
+    if (c.truong) return 'sửa ' + c.truong.join(', ');
+    return n.hanh_dong;
+}
+async function ptSauGhi(thongBao) {
+    const ma = PT.mo.xe ? PT.mo.ho_so.bien_so : PT.mo.ho_so.so_mooc;
+    showToast(thongBao); PT[PT.tab] = null;
+    await openPhuongTien(true); await ptMo(ma);
+}
+async function ptLuu() {
+    const d = PT.mo; if (!d || PT.busy) return;
+    const du = {}, sai = [];
+    document.querySelectorAll('#txModal [data-pf]').forEach(el => {
+        const f = el.dataset.pf, k = el.dataset.k; let v = el.value.trim();
+        if (v === ptGoc(d.ho_so, f, k)) return;
+        if (k === 'ngay') { const iso = txIso(v); if (iso === null) { sai.push(el.closest('label').querySelector('span').textContent.trim()); el.classList.add('qt-bad'); return; } v = iso; }
+        if (k === 'so') v = v.replace(',', '.');
+        du[f] = v;
+    });
+    if (sai.length) { txMsg('Ngày không đúng dạng dd/mm/yyyy: ' + sai.join(', '), 'err'); return; }
+    if (!Object.keys(du).length) { txMsg('Chưa có ô nào thay đổi.', 'warn'); return; }
+    PT.busy = true;
+    try {
+        const r = await callCsdl((d.xe ? '/phuong-tien/' : '/ro-mooc/') + encodeURIComponent(d.xe ? d.ho_so.bien_so : d.ho_so.so_mooc), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(du) });
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không lưu được.');
+        PT.busy = false; await ptSauGhi(`Đã lưu ${r.doi.length} ô`);
+    } catch (e) { txMsg(e.message, 'err'); } finally { PT.busy = false; }
+}
+async function ptPhanCong(bo) {
+    const d = PT.mo, bs = d.ho_so.bien_so;
+    const ma = bo ? null : document.getElementById('ptPcTx').value, ngay = txIso(document.getElementById('ptPcNgay').value);
+    if (!bo && !ma) { txMsg('Chọn tài xế cần phân công.', 'err'); return; }
+    if (!ngay) { txMsg('Ngày phân công không đúng dạng dd/mm/yyyy.', 'err'); return; }
+    const ten = ma ? (d.tai_xe.find(t => t.ma_tx === ma) || {}).ho_ten : '';
+    if (!confirm(bo ? `Bỏ phân công xe ${bs} từ ${txDmy(ngay)}?` : `Phân công ${ten} cho xe ${bs} từ ${txDmy(ngay)}?\n(Phân công đang có sẽ kết thúc hôm trước ngày này.)`)) return;
+    try {
+        const r = await callCsdl(`/phuong-tien/${encodeURIComponent(bs)}/phan-cong`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ma_tx: ma, tu_ngay: ngay, ghi_chu: document.getElementById('ptPcGhi').value }) });
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không phân công được.');
+        TX.rows = null;                       // trang tài xế tải lại khi mở
+        await ptSauGhi(bo ? 'Đã bỏ phân công' : 'Đã phân công ' + ten);
+    } catch (e) { txMsg(e.message, 'err'); }
+}
+async function ptChinhSach() {
+    const bs = PT.mo.ho_so.bien_so, ngay = txIso(document.getElementById('ptCsNgay').value);
+    if (!ngay) { txMsg('Ngày áp dụng không đúng dạng dd/mm/yyyy.', 'err'); return; }
+    const body = { doi: document.getElementById('ptCsDoi').value, nhom_doi_xe: document.getElementById('ptCsNhom').value, dm_ly_thuyet: document.getElementById('ptCsDm').value.replace(',', '.'), tu_ngay: ngay, ly_do: document.getElementById('ptCsLyDo').value };
+    if (!confirm(`Áp dụng cho xe ${bs} từ ${txDmy(ngay)}: ${body.doi || '(không đội)'} · ${body.nhom_doi_xe || ''} · ${body.dm_ly_thuyet || '–'} L/100 km?\n(Mức cũ giữ lại trong lịch sử, kết thúc hôm trước ngày này.)`)) return;
+    try {
+        const r = await callCsdl(`/phuong-tien/${encodeURIComponent(bs)}/chinh-sach`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không lưu được.');
+        TX.rows = null; await ptSauGhi('Đã lưu đội / định mức');
+    } catch (e) { txMsg(e.message, 'err'); }
+}
+async function ptTaiLen(nhom, input) {
+    const f = input.files && input.files[0]; input.value = '';
+    if (!f || !PT.mo) return;
+    const xe = PT.mo.xe, ma = xe ? PT.mo.ho_so.bien_so : PT.mo.ho_so.so_mooc;
+    txMsg(`Đang tải ${PT_NHOM[nhom]} lên…`, 'warn');
+    try {
+        const body = await txThuNho(f);
+        if (body.size > 15 * 1024 * 1024) throw new Error('Tệp quá lớn (tối đa 15 MB).');
+        const r = await callCsdl(`${xe ? '/phuong-tien/' : '/ro-mooc/'}${encodeURIComponent(ma)}/tep?nhom=${nhom}&ten=${encodeURIComponent(f.name.slice(0, 80))}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body });
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải lên được.');
+        await ptSauGhi('Đã lưu ' + PT_NHOM[nhom]);
+    } catch (e) { txMsg(e.message, 'err'); }
+}
+async function ptTaiAnh() {
+    for (const el of document.querySelectorAll('#txModal .tx-thumb')) {
+        try {
+            const res = await csdlFetch('/tep/' + el.dataset.id);
+            if (!res.ok) throw new Error();
+            const u = URL.createObjectURL(await res.blob()); TX.blob.push(u);
+            const mo = `<a href="${u}" target="_blank" rel="noopener" title="Mở cỡ thật">`;
+            el.querySelector(el.dataset.loai === 'pdf' ? '.tx-pdf' : '.tx-wait').outerHTML = el.dataset.loai === 'pdf' ? `${mo}<div class="tx-pdf">PDF ↗</div></a>` : `${mo}<img src="${u}" alt=""></a>`;
+        } catch (e) { const w = el.querySelector('.tx-wait'); if (w) w.textContent = 'lỗi'; }
+    }
+}
+async function ptAn(id) {
+    if (!confirm('Ẩn ảnh này khỏi hồ sơ?')) return;
+    const r = await callCsdl('/tep/' + id, { method: 'DELETE' }).catch(e => ({ ok: false, message: e.message }));
+    if (!r.ok) { txMsg(r.message || 'Không ẩn được.', 'err'); return; }
+    await ptSauGhi('Đã ẩn ảnh');
+}
+
+// ---------- xuất / tải đồng loạt ----------
+function ptDsXuat() {
+    if (!Object.keys(PT.chon).length) return ptLoc();
+    const cu = PT.loc; PT.loc = { q: '', tt: 'tat_ca', doi: '', canh: '' };
+    const ds = ptLoc().filter(r => PT.chon[ptKhoa(r)]); PT.loc = cu; return ds;
+}
+const PT_LOAT_XE = [['ky_hieu', 'Ký hiệu'], ['model', 'Model', 'chu', null, 22], ['dong_xe', 'Dòng xe'], ['loai', 'Loại', 'chon', PT_LOAI], ['trang_thai', 'Trạng thái', 'chon', PT_TT], ['nam_sx', 'Năm sản xuất', 'so', null, 10],
+    ['so_khung', 'Số khung', 'chu', null, 22], ['so_may', 'Số máy', 'chu', null, 24], ['so_truc', 'Số trục', 'so', null, 8], ['xuat_xu', 'Xuất xứ'], ['nien_han', 'Niên hạn', 'so', null, 9], ['tai_trong_kg', 'Tải trọng (kg)', 'so', null, 11], ['trong_luong_kg', 'Trọng lượng (kg)', 'so', null, 11],
+    ['id_eupfin', 'Mã xe GPS (Eupfin)'], ['dk_so', 'Số GCN đăng kiểm'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['dk_het_han', 'Hạn đăng kiểm', 'ngay'], ['cavet_so', 'Số đăng ký (cà vẹt)'], ['cavet_ngay', 'Ngày cấp cà vẹt', 'ngay'],
+    ['bh_tnds_so', 'Số BH TNDS'], ['bh_tnds_het_han', 'Hạn BH TNDS', 'ngay'], ['bh_vc_so', 'Số BH vật chất'], ['bh_vc_het_han', 'Hạn BH vật chất', 'ngay'], ['phu_hieu_so', 'Số phù hiệu'], ['phu_hieu_het_han', 'Hạn phù hiệu', 'ngay'],
+    ['phu_xe', 'Phụ xe'], ['can_cap_nhat', 'Cần cập nhật', 'chu', null, 30], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'chu', null, 30], ['ghi_chu', 'Ghi chú', 'chu', null, 30]];
+const PT_LOAT_MOOC = [['bien_so', 'Biển số', 'chu', null, 13], ['model', 'Model'], ['nam_sx', 'Năm sản xuất', 'so', null, 10], ['so_truc', 'Số trục', 'so', null, 8], ['xuat_xu', 'Xuất xứ'], ['trang_thai', 'Trạng thái', 'chon', PT_TT_MOOC], ['tinh_trang', 'Tình trạng (file)', 'chu', null, 20],
+    ['so_khung', 'Số khung', 'chu', null, 22], ['tai_trong_kg', 'Tải trọng (kg)', 'so', null, 11], ['trong_luong_kg', 'Trọng lượng (kg)', 'so', null, 11], ['dk_so', 'Số GCN đăng kiểm'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['han_dang_kiem', 'Hạn đăng kiểm', 'ngay'],
+    ['cavet_so', 'Số đăng ký (cà vẹt)'], ['cavet_ngay', 'Ngày cấp cà vẹt', 'ngay'], ['bh_tnds_so', 'Số BH TNDS'], ['bh_tnds_het_han', 'Hạn BH TNDS', 'ngay'], ['can_cap_nhat', 'Cần cập nhật', 'chu', null, 30], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'chu', null, 30], ['ghi_chu', 'Ghi chú', 'chu', null, 30]];
+function ptMoLoat() {
+    const xe = PT.tab === 'xe';
+    loatMo({ ten: xe ? 'Xe' : 'Rơ mooc', api: xe ? '/phuong-tien/cap-nhat-loat' : '/ro-mooc/cap-nhat-loat', khoa: xe ? ['bien_so', 'Biển số'] : ['so_mooc', 'Số mooc'],
+        cot: xe ? PT_LOAT_XE : PT_LOAT_MOOC, rows: ptLoc(), tenDong: r => xe ? r.bien_so : r.so_mooc + ' ' + (r.bien_so || ''), choThemMoi: false, sauKhiApDung: () => openPhuongTien(true) });
+}
+function ptHopZip() {
+    const xe = PT.tab === 'xe', ds = ptDsXuat(), coAnh = ds.filter(r => Object.keys(r.tep || {}).length).length;
+    ptDong();
+    const m = document.createElement('div'); m.id = 'txModal'; m.className = 'tx-modal';
+    m.innerHTML = `<div class="tx-modal-box" style="max-width:460px;">
+        <div class="tx-modal-head"><div class="section-heading" style="margin:0;">Tải ảnh giấy tờ</div><button class="tool-btn" onclick="ptDong()">✕</button></div>
+        <div class="chart-note">${ds.length} ${xe ? 'xe' : 'mooc'} · ${coAnh} có ảnh</div><div id="txMsg"></div>
+        <div class="tx-zip-nhom">${Object.keys(PT_NHOM).filter(n => xe || !['bh_vc', 'phu_hieu'].includes(n)).map(n => `<label><input type="checkbox" value="${n}" checked> ${PT_NHOM[n]}</label>`).join('')}</div>
+        <div class="tx-actions"><button class="alc-btn-primary" id="ptZipBtn" ${coAnh ? '' : 'disabled'}>Tải về</button></div></div>`;
+    m.addEventListener('mousedown', e => { if (e.target === m) ptDong(); });
+    document.body.appendChild(m); document.addEventListener('keydown', ptEscKey);
+    m.querySelector('#ptZipBtn').onclick = async () => {
+        const nhom = [...m.querySelectorAll('.tx-zip-nhom input:checked')].map(i => i.value);
+        if (!nhom.length) { txMsg('Chọn ít nhất 1 loại giấy tờ.', 'err'); return; }
+        const b = m.querySelector('#ptZipBtn'); b.disabled = true; txMsg('Đang gom ảnh…', 'warn');
+        try {
+            const res = await csdlFetch('/tep/zip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doi_tuong: xe ? 'phuong_tien' : 'ro_mooc', ma: ds.map(ptKhoa), nhom }) });
+            if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.message || 'Không tải được (mã ' + res.status + ').'); }
+            const ten = ((res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'Giay_to.zip';
+            txLuuFile(await res.blob(), ten); ptDong();
+        } catch (e) { txMsg(e.message, 'err'); b.disabled = false; }
+    };
+}
+async function ptXuatExcel() {
+    const xe = PT.tab === 'xe', ds = ptDsXuat();
+    const x = new QtXlsx(), sh = x.addSheet(xe ? 'Xe' : 'Rơ mooc', { freeze: [1, 1], selected: true });
+    const H = x.style({ b: true, fill: 'DCEFF9', border: 'thin', wrap: true, v: 'center' }), C = x.style({ border: 'thin' }), T = x.style({ border: 'thin', fmt: '@' });
+    const D = x.style({ border: 'thin', fmt: 'dd/mm/yyyy' }), R = x.style({ border: 'thin', fill: 'FEE2E2', fmt: 'dd/mm/yyyy' }), Y = x.style({ border: 'thin', fill: 'FEF3C7', fmt: 'dd/mm/yyyy' });
+    const goc = xe ? [['bien_so', 'Biển số', 'chu', null, 12], ['_doi', 'Đội', 'chu', null, 9], ['nhom_doi_xe', 'Nhóm', 'chu', null, 12], ['dm_ly_thuyet', 'Định mức (L/100 km)', 'so', null, 10], ['pc_ho_ten', 'Tài xế phân công', 'chu', null, 22], ['pc_tu_ngay', 'Phân công từ', 'ngay']].concat(PT_LOAT_XE)
+        : [['so_mooc', 'Số mooc', 'chu', null, 9], ['pt_ho_ten', 'Tài xế phụ trách', 'chu', null, 22]].concat(PT_LOAT_MOOC);
+    goc.forEach((c, i) => { x.set(sh, 1, i, c[1], H); sh.widths[i] = c[4] || (c[2] === 'ngay' ? 11 : 15); });
+    const serial = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(1899, 11, 30)) / 86400000 : ''; };
+    ds.forEach((r, j) => goc.forEach((c, i) => {
+        let v = c[0] === '_doi' ? txDoi(r) : r[c[0]], s = c[2] === 'so' ? C : T;
+        if (c[2] === 'chon' && c[3]) v = c[3][v] || v;
+        if (c[2] === 'so' && v != null && v !== '') v = Number(v);
+        if (c[2] === 'ngay') { const muc = /han/.test(c[0]) && r.trang_thai !== 'da_ban' ? txMuc(v) : 'ok'; s = muc === 'het' || muc === 'do' ? R : muc === 'cam' ? Y : D; v = serial(v); }
+        x.set(sh, j + 2, i, v == null ? '' : v, s);
+    }));
+    const now = new Date(), p = n => String(n).padStart(2, '0');
+    txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Danh_sach_${xe ? 'xe' : 'ro_mooc'}_${p(now.getDate())}${p(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
 }
 
 // =====================================================================
