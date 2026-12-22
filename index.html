@@ -2167,8 +2167,19 @@ function csdlLamNong() {
     if (!id || CSDL_LAM_NONG === id || OFFLINE_INITIAL_PAYLOAD || EMBED_MODE) return;
     CSDL_LAM_NONG = id;
     setTimeout(() => {
-        csdlVe().then(v => fetch(v.url + "/suc-khoe", { cache: "no-store" })).catch(() => {});
+        csdlVe().then(v => fetch(v.url + "/suc-khoe", { cache: "no-store" })).then(() => {
+            // 22/12: tải sẵn danh sách trang Thông tin (mở trang là có ngay, không chờ)
+            if (['Admin', 'KeToan', 'DieuDo'].includes(CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role))
+                ['/tai-xe', '/phuong-tien', '/ro-mooc'].forEach((p, i) => setTimeout(() => csdlTaiSan(p), 400 * i));
+        }).catch(() => {});
     }, 300);
+}
+/** Kết quả tải sẵn: dùng 1 lần, trong 5 phút; mọi thao tác ghi xoá hết. */
+const CSDL_SAN = {};
+function csdlTaiSan(path) {
+    if (CSDL_SAN[path]) return;
+    const p = callCsdlMang(path).catch(() => null);
+    CSDL_SAN[path] = { luc: Date.now(), p };
 }
 /** Gọi cổng CSDL, trả về Response thô (ảnh, ZIP…). Vé hết hạn -> xin vé mới, thử lại 1 lần. */
 async function csdlFetch(path, opts) {
@@ -2190,6 +2201,15 @@ async function csdlFetch(path, opts) {
 }
 /** Gọi cổng CSDL, trả về JSON {ok, ...}. */
 async function callCsdl(path, opts) {
+    const get = !opts || !opts.method || opts.method === 'GET';
+    if (!get) Object.keys(CSDL_SAN).forEach(k => delete CSDL_SAN[k]);
+    else if (CSDL_SAN[path]) {
+        const san = CSDL_SAN[path]; delete CSDL_SAN[path];
+        if (Date.now() - san.luc < 300000) { const j = await san.p; if (j && j.ok) return j; }
+    }
+    return callCsdlMang(path, opts);
+}
+async function callCsdlMang(path, opts) {
     const res = await csdlFetch(path, opts);
     const json = await res.json().catch(() => ({ ok: false, message: "Cổng CSDL trả lời lạ (mã " + res.status + ")." }));
     if (!res.ok && json.ok !== false) json.ok = false;
