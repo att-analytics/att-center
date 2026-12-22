@@ -6750,26 +6750,26 @@ function loatMo(cfg) {
 //    giấy tờ (đăng kiểm, cà vẹt, bảo hiểm, phù hiệu) + ảnh / PDF.
 //  - Cổng: robot/cong_api_phuong_tien.py. Dùng lại hàm chung của taixe.js (txEsc, txDmy, txIso, txMuc, txHanHtml…) và loat.js.
 // =====================================================================
-const PT_NHOM = { anh_xe: 'Ảnh xe', dang_kiem: 'Đăng kiểm', cavet: 'Cà vẹt', bh_tnds: 'Bảo hiểm TNDS', bh_vc: 'Bảo hiểm vật chất', phu_hieu: 'Phù hiệu', khac: 'Giấy tờ khác' };
+const PT_NHOM = { anh_xe: 'Ảnh xe', dang_kiem: 'Đăng kiểm', cavet: 'Cà vẹt', bh_tnds: 'Bảo hiểm TNDS', bh_vc: 'Bảo hiểm thân vỏ', phu_hieu: 'Phù hiệu', khac: 'Giấy tờ khác' };
 const PT_TT = { dang_chay: 'Đang chạy', chua_co_tx: 'Chưa có tài xế', cho_thanh_ly: 'Chờ thanh lý', da_ban: 'Đã bán' };
 const PT_TT_MOOC = { san_sang: 'Sẵn sàng', dang_sua: 'Đang sửa', cho_thanh_ly: 'Chờ thanh lý', da_ban: 'Đã bán' };
 const PT_LOAI = { dau_keo: 'Đầu kéo', xe_tai: 'Xe tải' };
 const PT_FORM_XE = [
     ['Thông tin xe', [['ky_hieu', 'Ký hiệu'], ['model', 'Model'], ['dong_xe', 'Dòng xe'], ['loai', 'Loại', PT_LOAI], ['trang_thai', 'Trạng thái', PT_TT], ['nam_sx', 'Năm sản xuất', 'so'], ['nien_han', 'Niên hạn', 'so'], ['xuat_xu', 'Xuất xứ']]],
-    ['Kỹ thuật', [['so_khung', 'Số khung'], ['so_may', 'Số máy'], ['so_truc', 'Số trục', { '': '', 2: '2', 3: '3' }], ['tai_trong_kg', 'Tải trọng (kg)', 'so'], ['trong_luong_kg', 'Trọng lượng (kg)', 'so'], ['id_eupfin', 'Mã xe GPS (Eupfin)'], ['nhom_xe', 'Nhóm xe (file)']]],
+    ['Kỹ thuật', [['so_khung', 'Số khung'], ['so_may', 'Số máy'], ['so_truc', 'Số trục', { '': '', 2: '2', 3: '3' }], ['tai_trong_kg', 'Tải trọng (kg)', 'so'], ['trong_luong_kg', 'Trọng lượng (kg)', 'so']]],
     ['Ghi chú', [['phu_xe', 'Phụ xe'], ['can_cap_nhat', 'Cần cập nhật', 'area'], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'area'], ['ghi_chu', 'Ghi chú', 'area']]],
 ];
 const PT_GIAY_XE = [
     ['Đăng kiểm', [['dk_so', 'Số giấy chứng nhận'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['dk_het_han', 'Hạn đăng kiểm', 'ngay']], ['dang_kiem']],
     ['Cà vẹt (đăng ký xe)', [['cavet_so', 'Số đăng ký'], ['cavet_ngay', 'Ngày cấp', 'ngay']], ['cavet']],
     ['Bảo hiểm TNDS', [['bh_tnds_so', 'Số hợp đồng / GCN'], ['bh_tnds_het_han', 'Hạn bảo hiểm', 'ngay']], ['bh_tnds']],
-    ['Bảo hiểm vật chất', [['bh_vc_so', 'Số hợp đồng / GCN'], ['bh_vc_het_han', 'Hạn bảo hiểm', 'ngay']], ['bh_vc']],
+    ['Bảo hiểm thân vỏ', [['bh_vc_so', 'Số hợp đồng / GCN'], ['bh_vc_het_han', 'Hạn bảo hiểm', 'ngay']], ['bh_vc']],
     ['Phù hiệu', [['phu_hieu_so', 'Số phù hiệu'], ['phu_hieu_het_han', 'Hạn phù hiệu', 'ngay']], ['phu_hieu']],
     ['Ảnh xe / giấy tờ khác', [], ['anh_xe', 'khac']],
 ];
 const PT_FORM_MOOC = [
     ['Thông tin mooc', [['bien_so', 'Biển số'], ['model', 'Model'], ['nam_sx', 'Năm sản xuất', 'so'], ['so_truc', 'Số trục', { '': '', 2: '2', 3: '3' }], ['xuat_xu', 'Xuất xứ'], ['trang_thai', 'Trạng thái', PT_TT_MOOC], ['tinh_trang', 'Tình trạng (file)']]],
-    ['Kỹ thuật', [['so_khung', 'Số khung'], ['tai_trong_kg', 'Tải trọng (kg)', 'so'], ['trong_luong_kg', 'Trọng lượng (kg)', 'so'], ['nien_han', 'Niên hạn', 'so'], ['id_eupfin', 'Mã GPS (Eupfin)']]],
+    ['Kỹ thuật', [['so_khung', 'Số khung'], ['tai_trong_kg', 'Tải trọng (kg)', 'so'], ['trong_luong_kg', 'Trọng lượng (kg)', 'so'], ['nien_han', 'Niên hạn', 'so']]],
     ['Phụ trách & ghi chú', [['ma_tx_phu_trach', 'Tài xế phụ trách', 'tx'], ['can_cap_nhat', 'Cần cập nhật', 'area'], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'area'], ['ghi_chu', 'Ghi chú', 'area']]],
 ];
 const PT_GIAY_MOOC = [
@@ -6778,18 +6778,18 @@ const PT_GIAY_MOOC = [
     ['Bảo hiểm TNDS', [['bh_tnds_so', 'Số hợp đồng / GCN'], ['bh_tnds_het_han', 'Hạn bảo hiểm', 'ngay']], ['bh_tnds']],
     ['Ảnh mooc / giấy tờ khác', [], ['anh_xe', 'khac']],
 ];
-const PT_COT_XE = [['bien_so', 'Biển số'], ['ky_hieu', 'Ký hiệu'], ['model', 'Model'], ['doi', 'Đội'], ['nhom_doi_xe', 'Nhóm'], ['dm_ly_thuyet', 'Định mức'],
-    ['pc_ho_ten', 'Tài xế phân công'], ['dk_het_han', 'Hạn ĐK'], ['bh_tnds_het_han', 'Hạn BH TNDS'], ['phu_hieu_het_han', 'Hạn phù hiệu'], ['_anh', 'Ảnh'], ['_cb', 'Cảnh báo']];
+const PT_COT_XE = [['bien_so', 'Biển số'], ['pc_ho_ten', 'Tài xế phân công'], ['ky_hieu', 'Ký hiệu'], ['model', 'Model'], ['nam_sx', 'Năm SX'], ['dm_ly_thuyet', 'Định mức (L/100 km)'],
+    ['dk_het_han', 'Hạn ĐK'], ['bh_tnds_het_han', 'Hạn BH TNDS'], ['bh_vc_het_han', 'Hạn BH thân vỏ'], ['phu_hieu_het_han', 'Hạn phù hiệu'], ['_anh', 'Ảnh'], ['_cb', 'Cảnh báo']];
 const PT_COT_MOOC = [['so_mooc', 'Số mooc'], ['bien_so', 'Biển số'], ['model', 'Model'], ['nam_sx', 'Năm SX'], ['so_truc', 'Trục'], ['pt_ho_ten', 'Tài xế phụ trách'],
     ['han_dang_kiem', 'Hạn ĐK'], ['bh_tnds_het_han', 'Hạn BH TNDS'], ['trang_thai', 'Trạng thái'], ['_anh', 'Ảnh'], ['_cb', 'Cảnh báo']];
-let PT = { tab: 'xe', xe: null, mooc: null, tx: [], loc: { q: '', tt: 'hoat_dong', doi: '', canh: '' }, sort: { xe: { k: 'bien_so', dir: 1 }, mooc: { k: 'so_mooc', dir: 1 } }, chon: {}, mo: null, busy: false };
+let PT = { tab: 'xe', xe: null, mooc: null, tx: [], loc: { q: '', tt: 'hoat_dong', doi: '', canh: '' }, sort: { xe: { k: 'bien_so', dir: 1 }, tai: { k: 'bien_so', dir: 1 }, mooc: { k: 'so_mooc', dir: 1 } }, chon: {}, mo: null, busy: false };
 
 // ---------- mở trang ----------
 async function openPhuongTien(force) {
     const root = document.getElementById('ptRoot');
     if (!root) return;
     if (((CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role) || '') !== 'Admin') { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Trang này dành cho tài khoản Admin.</div></div>`; return; }
-    const key = PT.tab;
+    const key = ptKey();
     if (PT[key] && !force) { ptRender(); return; }
     root.innerHTML = `<div class="card"><div class="chart-note" style="margin:0;">Đang tải…</div></div>`;
     try {
@@ -6802,6 +6802,10 @@ async function openPhuongTien(force) {
     }
     ptRender();
 }
+const ptKey = () => PT.tab === 'mooc' ? 'mooc' : 'xe';
+const ptLaXe = () => PT.tab !== 'mooc';
+/** Dòng của tab đang mở: xe tải tách khỏi đầu kéo. */
+function ptDsTab() { const ds = PT[ptKey()] || []; return PT.tab === 'mooc' ? ds : ds.filter(r => (r.loai === 'xe_tai') === (PT.tab === 'tai')); }
 function ptDoiTab(t) { PT.tab = t; PT.chon = {}; PT.loc = { q: '', tt: 'hoat_dong', doi: '', canh: '' }; openPhuongTien(); }
 
 /** Cảnh báo của 1 xe / mooc còn hoạt động. */
@@ -6814,7 +6818,7 @@ function ptCanhBao(r, xe) {
         else if (m === 'thieu' && batBuoc) out.push(['thieu', 'Thiếu hạn ' + ten]);
     };
     if (xe) {
-        han(r.dk_het_han, 'đăng kiểm', r.loai !== 'xe_tai'); han(r.bh_tnds_het_han, 'BH TNDS'); han(r.bh_vc_het_han, 'BH vật chất'); han(r.phu_hieu_het_han, 'phù hiệu');
+        han(r.dk_het_han, 'đăng kiểm', r.loai !== 'xe_tai'); han(r.bh_tnds_het_han, 'BH TNDS'); han(r.bh_vc_het_han, 'BH thân vỏ'); han(r.phu_hieu_het_han, 'phù hiệu');
         if (!r.pc_ma_tx && tt === 'dang_chay') out.push(['cam', 'Chưa phân công tài xế']);
         else if (r.pc_tam) out.push(['thieu', 'Tài xế theo Leader (chưa phân công)']);
         if (r.leader_khac) out.push(['cam', 'Leader: ' + r.leader_tai_xe + ' chạy nhiều nhất']);
@@ -6827,14 +6831,14 @@ function ptCanhBao(r, xe) {
 }
 function ptGiaTri(r, k) {
     if (k === '_anh') return Object.keys(r.tep || {}).length;
-    if (k === '_cb') return ptCanhBao(r, PT.tab === 'xe').length;
+    if (k === '_cb') return ptCanhBao(r, ptLaXe()).length;
     if (k === 'doi') return txDoi(r);
     if (k === 'dm_ly_thuyet' || k === 'nam_sx' || k === 'so_truc') return r[k] == null || r[k] === '' ? '' : Number(r[k]);
     return r[k] == null ? '' : String(r[k]);
 }
 function ptLoc() {
-    const xe = PT.tab === 'xe', q = txBoDau(PT.loc.q.trim());
-    const ds = (PT[PT.tab] || []).filter(r => {
+    const xe = ptLaXe(), q = txBoDau(PT.loc.q.trim());
+    const ds = ptDsTab().filter(r => {
         const tt = r.trang_thai;
         if (PT.loc.tt === 'hoat_dong' && (tt === 'da_ban' || tt === 'cho_thanh_ly')) return false;
         if (PT.loc.tt && PT.loc.tt !== 'hoat_dong' && PT.loc.tt !== 'tat_ca' && tt !== PT.loc.tt) return false;
@@ -6854,32 +6858,32 @@ function ptLoc() {
     });
 }
 function ptSapXep(k) { const s = PT.sort[PT.tab]; PT.sort[PT.tab] = s.k === k ? { k, dir: -s.dir } : { k, dir: 1 }; ptRender(); }
-const ptKhoa = r => PT.tab === 'xe' ? r.bien_so : r.so_mooc;
+const ptKhoa = r => ptLaXe() ? r.bien_so : r.so_mooc;
 function ptPills(r) {
     const t = r.tep || {}, p = (ten, n) => `<span class="tx-pill ${n ? 'du' : ''}" title="${ten}: ${n ? 'có' : 'chưa có'}">${ten}</span>`;
-    return PT.tab === 'xe' ? p('ĐK', t.dang_kiem) + p('CV', t.cavet) + p('BH', t.bh_tnds) + p('PH', t.phu_hieu) : p('ĐK', t.dang_kiem) + p('CV', t.cavet) + p('BH', t.bh_tnds);
+    return ptLaXe() ? p('ĐK', t.dang_kiem) + p('CV', t.cavet) + p('BH', t.bh_tnds) + p('PH', t.phu_hieu) : p('ĐK', t.dang_kiem) + p('CV', t.cavet) + p('BH', t.bh_tnds);
 }
 
 function ptRender() {
-    const root = document.getElementById('ptRoot'), xe = PT.tab === 'xe';
-    const tat = PT[PT.tab] || [], ds = ptLoc(), hd = tat.filter(r => r.trang_thai !== 'da_ban' && r.trang_thai !== 'cho_thanh_ly');
+    const root = document.getElementById('ptRoot'), xe = ptLaXe();
+    const tat = ptDsTab(), ds = ptLoc(), hd = tat.filter(r => r.trang_thai !== 'da_ban' && r.trang_thai !== 'cho_thanh_ly');
     const dem = f => hd.filter(f).length, soChon = Object.keys(PT.chon).length;
     const hanXau = iso => ['het', 'do', 'cam'].includes(txMuc(iso));
     const nDK = dem(r => hanXau(xe ? r.dk_het_han : r.han_dang_kiem)), nBH = dem(r => hanXau(r.bh_tnds_het_han) || (xe && hanXau(r.bh_vc_het_han)));
     const nPH = xe ? dem(r => hanXau(r.phu_hieu_het_han)) : 0, nPC = xe ? dem(r => !r.pc_ma_tx || r.pc_tam) : 0, nLech = xe ? dem(r => r.leader_khac) : 0;
     const cot = xe ? PT_COT_XE : PT_COT_MOOC, s = PT.sort[PT.tab];
+    const n = t => (PT.xe || []).filter(r => (r.loai === 'xe_tai') === t).length;
     const th = cot.map(([k, ten]) => `<th class="tx-sort${s.k === k ? ' on' : ''}" onclick="ptSapXep('${k}')">${ten}<span>${s.k === k ? (s.dir > 0 ? '▲' : '▼') : '↕'}</span></th>`).join('');
     const body = ds.map(r => {
         const cb = ptCanhBao(r, xe), cbT = cb.map(c => c[1]).join(' · '), cbM = cb.some(c => c[0] === 'het' || c[0] === 'do') ? 'het' : cb.some(c => c[0] === 'cam') ? 'cam' : 'thieu';
         const k = ptKhoa(r), dim = r.trang_thai === 'da_ban' || r.trang_thai === 'cho_thanh_ly';
         const ttTag = dim ? ` <span class="badge tx-b-nghi">${txEsc((xe ? PT_TT : PT_TT_MOOC)[r.trang_thai] || r.trang_thai)}</span>` : '';
         const cells = xe ? `
-            <td><span class="plate">${txEsc(r.bien_so)}</span>${r.loai === 'xe_tai' ? ' <span class="badge tx-b-phu">Xe tải</span>' : ''}${ttTag}</td>
-            <td>${txEsc(r.ky_hieu || '')}</td><td title="${txEsc(r.model || r.dong_xe || '')}">${txEsc(r.model || r.dong_xe || '')}</td>
-            <td>${txDoiTag(r)}</td><td>${txEsc(r.nhom_doi_xe || '')}</td>
-            <td class="num">${r.dm_ly_thuyet != null ? txEsc(String(Number(r.dm_ly_thuyet)).replace('.', ',')) : ''}</td>
+            <td><span class="plate">${txEsc(r.bien_so)}</span>${ttTag}</td>
             <td title="${r.pc_ma_tx ? (r.pc_tam ? 'Theo Leader, chưa phân công chính thức' : 'Từ ' + txDmy(r.pc_tu_ngay)) : ''}">${r.pc_ma_tx ? `${txEsc(r.pc_ho_ten)}${r.pc_tam ? ' <span class="badge tx-b-nghi">Leader</span>' : ''}` : ''}</td>
-            <td>${txHanHtml(r.dk_het_han)}</td><td>${txHanHtml(r.bh_tnds_het_han)}</td><td>${txHanHtml(r.phu_hieu_het_han)}</td>` : `
+            <td>${txEsc(r.ky_hieu || '')}</td><td title="${txEsc(r.model || r.dong_xe || '')}">${txEsc(r.model || r.dong_xe || '')}</td><td>${txEsc(r.nam_sx || '')}</td>
+            <td class="num">${r.dm_ly_thuyet != null ? txEsc(String(Number(r.dm_ly_thuyet)).replace('.', ',')) : ''}</td>
+            <td>${txHanHtml(r.dk_het_han)}</td><td>${txHanHtml(r.bh_tnds_het_han)}</td><td>${txHanHtml(r.bh_vc_het_han)}</td><td>${txHanHtml(r.phu_hieu_het_han)}</td>` : `
             <td><b>${txEsc(r.so_mooc)}</b>${ttTag}</td><td><span class="plate">${txEsc(r.bien_so || '')}</span></td><td>${txEsc(r.model || '')}</td>
             <td>${txEsc(r.nam_sx || '')}</td><td>${txEsc(r.so_truc || '')}</td><td>${txEsc(r.pt_ho_ten || '')}</td>
             <td>${txHanHtml(r.han_dang_kiem)}</td><td>${txHanHtml(r.bh_tnds_het_han)}</td><td>${txEsc(PT_TT_MOOC[r.trang_thai] || r.trang_thai || '')}</td>`;
@@ -6891,9 +6895,9 @@ function ptRender() {
     const loc = c => `PT.loc={q:'',tt:'hoat_dong',doi:'',canh:'${c}'};ptRender()`;
     root.innerHTML = `
     <div class="card">
-        <div class="pt-tabs"><button class="${xe ? 'on' : ''}" onclick="ptDoiTab('xe')">Đầu kéo / xe tải${PT.xe ? ` (${PT.xe.length})` : ''}</button><button class="${xe ? '' : 'on'}" onclick="ptDoiTab('mooc')">Rơ mooc${PT.mooc ? ` (${PT.mooc.length})` : ''}</button></div>
+        <div class="pt-tabs">${[['xe', 'Đầu kéo', PT.xe && n(false)], ['tai', 'Xe tải', PT.xe && n(true)], ['mooc', 'Rơ mooc', PT.mooc && PT.mooc.length]].map(([t, ten, so]) => `<button class="${PT.tab === t ? 'on' : ''}" onclick="ptDoiTab('${t}')">${ten}${so != null && so !== null ? ` (${so})` : ''}</button>`).join('')}</div>
         <div class="qt-toolbar">
-            <div class="qt-tb-left"><div class="section-heading" style="margin:0;">${xe ? 'Danh sách xe' : 'Danh sách rơ mooc'} <span class="txt-muted" style="font-weight:500;">· ${hd.length} đang dùng / ${tat.length}</span></div></div>
+            <div class="qt-tb-left"><div class="section-heading" style="margin:0;">${{ xe: 'Danh sách đầu kéo', tai: 'Danh sách xe tải', mooc: 'Danh sách rơ mooc' }[PT.tab]} <span class="txt-muted" style="font-weight:500;">· ${hd.length} đang dùng / ${tat.length}</span></div></div>
             <div class="qt-tb-right">
                 <button class="tool-btn" onclick="ptXuatExcel()">Xuất Excel (${soChon || ds.length})</button>
                 <button class="tool-btn" onclick="ptMoLoat()">Cập nhật đồng loạt</button>
@@ -6912,7 +6916,7 @@ function ptRender() {
         <div class="tx-loc">
             <input class="qt-in" style="min-width:240px;" placeholder="${xe ? 'Tìm biển số, ký hiệu, tài xế, số khung…' : 'Tìm số mooc, biển số, tài xế…'}" value="${txEsc(PT.loc.q)}" oninput="PT.loc.q=this.value;ptRenderSoon()">
             ${sel('tt', PT.loc.tt, [['hoat_dong', 'Đang dùng'], ['tat_ca', 'Tất cả']].concat(Object.entries(xe ? PT_TT : PT_TT_MOOC)))}
-            ${xe ? sel('doi', PT.loc.doi, [['', 'Mọi đội'], ['Đội 1', 'Đội 1'], ['Đội 2', 'Đội 2'], ['Trực NM', 'Trực NM']]) : ''}
+            ${PT.tab === 'xe' ? sel('doi', PT.loc.doi, [['', 'Mọi đội'], ['Đội 1', 'Đội 1'], ['Đội 2', 'Đội 2'], ['Trực NM', 'Trực NM']]) : ''}
             ${sel('canh', PT.loc.canh, [['', 'Mọi cảnh báo'], ['chu_y', 'Cần chú ý'], ['chua_anh', 'Chưa có ảnh']])}
             <span class="chart-note" style="margin:0;">${ds.length} dòng${soChon ? ` · <a href="#" onclick="PT.chon={};ptRender();return false;">bỏ chọn ${soChon}</a>` : ''}</span>
         </div>
@@ -6942,9 +6946,9 @@ async function ptMo(ma) {
     m.addEventListener('mousedown', e => { if (e.target === m) ptDongHoi(); });
     document.body.appendChild(m); document.addEventListener('keydown', ptEscKey);
     try {
-        const r = await callCsdl((PT.tab === 'xe' ? '/phuong-tien/' : '/ro-mooc/') + encodeURIComponent(ma));
+        const r = await callCsdl((ptLaXe() ? '/phuong-tien/' : '/ro-mooc/') + encodeURIComponent(ma));
         if (!r || !r.ok) throw new Error((r && r.message) || 'Không mở được hồ sơ.');
-        PT.mo = r; PT.mo.xe = PT.tab === 'xe'; ptVeHoSo(); ptTaiAnh();
+        PT.mo = r; PT.mo.xe = ptLaXe(); ptVeHoSo(); ptTaiAnh();
     } catch (e) { m.querySelector('.tx-modal-box').innerHTML = `<div class="qt-msg err">${txEsc(e.message)}</div><button class="tool-btn" onclick="ptDong()">Đóng</button>`; }
 }
 function ptO(f, nhan, kieu, h) {
@@ -7033,7 +7037,7 @@ function ptNkMoTa(n) {
 }
 async function ptSauGhi(thongBao) {
     const ma = PT.mo.xe ? PT.mo.ho_so.bien_so : PT.mo.ho_so.so_mooc;
-    showToast(thongBao); PT[PT.tab] = null;
+    showToast(thongBao); PT[ptKey()] = null;
     await openPhuongTien(true); await ptMo(ma);
 }
 async function ptLuu() {
@@ -7120,18 +7124,18 @@ function ptDsXuat() {
 const PT_LOAT_XE = [['ky_hieu', 'Ký hiệu'], ['model', 'Model', 'chu', null, 22], ['dong_xe', 'Dòng xe'], ['loai', 'Loại', 'chon', PT_LOAI], ['trang_thai', 'Trạng thái', 'chon', PT_TT], ['nam_sx', 'Năm sản xuất', 'so', null, 10],
     ['so_khung', 'Số khung', 'chu', null, 22], ['so_may', 'Số máy', 'chu', null, 24], ['so_truc', 'Số trục', 'so', null, 8], ['xuat_xu', 'Xuất xứ'], ['nien_han', 'Niên hạn', 'so', null, 9], ['tai_trong_kg', 'Tải trọng (kg)', 'so', null, 11], ['trong_luong_kg', 'Trọng lượng (kg)', 'so', null, 11],
     ['id_eupfin', 'Mã xe GPS (Eupfin)'], ['dk_so', 'Số GCN đăng kiểm'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['dk_het_han', 'Hạn đăng kiểm', 'ngay'], ['cavet_so', 'Số đăng ký (cà vẹt)'], ['cavet_ngay', 'Ngày cấp cà vẹt', 'ngay'],
-    ['bh_tnds_so', 'Số BH TNDS'], ['bh_tnds_het_han', 'Hạn BH TNDS', 'ngay'], ['bh_vc_so', 'Số BH vật chất'], ['bh_vc_het_han', 'Hạn BH vật chất', 'ngay'], ['phu_hieu_so', 'Số phù hiệu'], ['phu_hieu_het_han', 'Hạn phù hiệu', 'ngay'],
+    ['bh_tnds_so', 'Số BH TNDS'], ['bh_tnds_het_han', 'Hạn BH TNDS', 'ngay'], ['bh_vc_so', 'Số BH thân vỏ'], ['bh_vc_het_han', 'Hạn BH thân vỏ', 'ngay'], ['phu_hieu_so', 'Số phù hiệu'], ['phu_hieu_het_han', 'Hạn phù hiệu', 'ngay'],
     ['phu_xe', 'Phụ xe'], ['can_cap_nhat', 'Cần cập nhật', 'chu', null, 30], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'chu', null, 30], ['ghi_chu', 'Ghi chú', 'chu', null, 30]];
 const PT_LOAT_MOOC = [['bien_so', 'Biển số', 'chu', null, 13], ['model', 'Model'], ['nam_sx', 'Năm sản xuất', 'so', null, 10], ['so_truc', 'Số trục', 'so', null, 8], ['xuat_xu', 'Xuất xứ'], ['trang_thai', 'Trạng thái', 'chon', PT_TT_MOOC], ['tinh_trang', 'Tình trạng (file)', 'chu', null, 20],
     ['so_khung', 'Số khung', 'chu', null, 22], ['tai_trong_kg', 'Tải trọng (kg)', 'so', null, 11], ['trong_luong_kg', 'Trọng lượng (kg)', 'so', null, 11], ['dk_so', 'Số GCN đăng kiểm'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['han_dang_kiem', 'Hạn đăng kiểm', 'ngay'],
     ['cavet_so', 'Số đăng ký (cà vẹt)'], ['cavet_ngay', 'Ngày cấp cà vẹt', 'ngay'], ['bh_tnds_so', 'Số BH TNDS'], ['bh_tnds_het_han', 'Hạn BH TNDS', 'ngay'], ['can_cap_nhat', 'Cần cập nhật', 'chu', null, 30], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'chu', null, 30], ['ghi_chu', 'Ghi chú', 'chu', null, 30]];
 function ptMoLoat() {
-    const xe = PT.tab === 'xe';
-    loatMo({ ten: xe ? 'Xe' : 'Rơ mooc', api: xe ? '/phuong-tien/cap-nhat-loat' : '/ro-mooc/cap-nhat-loat', khoa: xe ? ['bien_so', 'Biển số'] : ['so_mooc', 'Số mooc'],
+    const xe = ptLaXe();
+    loatMo({ ten: PT.tab === 'tai' ? 'Xe tải' : xe ? 'Đầu kéo' : 'Rơ mooc', api: xe ? '/phuong-tien/cap-nhat-loat' : '/ro-mooc/cap-nhat-loat', khoa: xe ? ['bien_so', 'Biển số'] : ['so_mooc', 'Số mooc'],
         cot: xe ? PT_LOAT_XE : PT_LOAT_MOOC, rows: ptLoc(), tenDong: r => xe ? r.bien_so : r.so_mooc + ' ' + (r.bien_so || ''), choThemMoi: false, sauKhiApDung: () => openPhuongTien(true) });
 }
 function ptHopZip() {
-    const xe = PT.tab === 'xe', ds = ptDsXuat(), coAnh = ds.filter(r => Object.keys(r.tep || {}).length).length;
+    const xe = ptLaXe(), ds = ptDsXuat(), coAnh = ds.filter(r => Object.keys(r.tep || {}).length).length;
     ptDong();
     const m = document.createElement('div'); m.id = 'txModal'; m.className = 'tx-modal';
     m.innerHTML = `<div class="tx-modal-box" style="max-width:460px;">
@@ -7154,7 +7158,7 @@ function ptHopZip() {
     };
 }
 async function ptXuatExcel() {
-    const xe = PT.tab === 'xe', ds = ptDsXuat();
+    const xe = ptLaXe(), ds = ptDsXuat();
     const x = new QtXlsx(), sh = x.addSheet(xe ? 'Xe' : 'Rơ mooc', { freeze: [1, 1], selected: true });
     const H = x.style({ b: true, fill: 'DCEFF9', border: 'thin', wrap: true, v: 'center' }), C = x.style({ border: 'thin' }), T = x.style({ border: 'thin', fmt: '@' });
     const D = x.style({ border: 'thin', fmt: 'dd/mm/yyyy' }), R = x.style({ border: 'thin', fill: 'FEE2E2', fmt: 'dd/mm/yyyy' }), Y = x.style({ border: 'thin', fill: 'FEF3C7', fmt: 'dd/mm/yyyy' });
@@ -7170,7 +7174,7 @@ async function ptXuatExcel() {
         x.set(sh, j + 2, i, v == null ? '' : v, s);
     }));
     const now = new Date(), p = n => String(n).padStart(2, '0');
-    txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Danh_sach_${xe ? 'xe' : 'ro_mooc'}_${p(now.getDate())}${p(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
+    txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Danh_sach_${{ xe: 'dau_keo', tai: 'xe_tai', mooc: 'ro_mooc' }[PT.tab]}_${p(now.getDate())}${p(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
 }
 
 // =====================================================================
