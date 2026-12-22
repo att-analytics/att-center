@@ -711,6 +711,8 @@ span.tx-sum-i { cursor: default; }
 .q1-doi { outline: 2px solid #F59E0B; }
 .q1-con { background: #F8FAFC; font-weight: 700; }
 .q1-am { color: #C00000; }
+.q1-gps { background: #E8F1FB; color: #1F4E79; }
+.q1-gps::placeholder { color: #2E75B6; opacity: 1; }
 .q1-duong { color: #137333; }
 .q1-tong td { font-weight: 700; background: #F2F2F2; }
 .q1-nhom { font-weight: 700; margin: 14px 0 6px; color: #1E3A8A; }
@@ -7604,6 +7606,17 @@ function q1O(x, f, rong, w) {
     return `<input class="q1-so" style="${w ? 'width:' + w : ''}" value="${v == null ? '' : q1Esc(v)}" ${q1CoSua() ? '' : 'disabled'}
         onchange="q1DatXe('${q1Esc(x.bien_so)}','${q1Esc(x.tai_xe).replace(/'/g, '&#39;')}','${f}',${rong ? 'this.value' : 'q1Num(this.value)'})">`;
 }
+// ô tồn trả / giao xe: chưa nhập tay mà có gợi ý GPS (xe đổi tài xế) -> hiện số GPS mờ trong ô, KT gõ số thật để xác nhận
+function q1OGps(x, f, k) {
+    const g = x.goi_y_gps, dung = (x.dung_gps || []).includes(k);
+    let o = q1O(x, f);
+    if (dung && q1XeGT(x, f) == null) {
+        const v = x.dau[k];
+        o = o.replace('value=""', `value="" placeholder="${q1F(v, 1)} GPS" title="Theo mức dầu GPS cuối ngày bàn giao (${q1Esc((g.ngay || []).join('; '))}). Gõ số thật để xác nhận / sửa."`)
+             .replace('class="q1-so"', 'class="q1-so q1-gps"');
+    }
+    return o;
+}
 function q1Buoc2(d) {
     let h = `<div class="card"><div class="section-heading">2. Chỉnh số km</div>
       <div class="chart-note">Km hàng / rỗng theo loại lấy từ lệnh (bước 1). <b>Km định vị</b> = km GPS trong kỳ (chia theo ngày tài xế chạy) + km cộng (mất định vị) − km trừ (không phát sinh). Loại rỗng cuối (VT7 mức 1, VT9 mức 2) = km định vị − các loại còn lại.</div>`;
@@ -7675,13 +7688,30 @@ function q1Buoc4(d) {
     h += `<div class="table-scroll-box q1-bang"><table><thead><tr><th>Xe</th><th>Tài xế</th><th>Giao xe</th><th>Đổ ngoài</th><th>HN cấp</th><th>VT cấp</th><th>Khác</th><th>HN 276</th><th>Chuyển TX</th><th>Điều chỉnh ±</th><th>Đã giao</th><th>Tồn trả xe</th><th>Dầu khoán</th><th>Được TT</th><th>Lít hưởng</th><th>Lít trừ</th><th>Tiền hưởng</th><th>Tiền trừ</th><th>Ghi chú</th></tr></thead><tbody>`;
     d.xe.forEach(x => {
         const u = x.dau;
-        h += `<tr><td>${q1Esc(x.bien_so)}</td><td>${q1Esc(x.tai_xe)}</td><td>${q1O(x, 'dau_giao_xe')}</td><td class="num">${q1F(u.ngoai, 1)}</td><td class="num">${q1F(u.hn, 1)}</td><td class="num">${q1F(u.vt, 1)}</td><td class="num">${q1F(u.khac, 1)}</td>
-          <td>${q1O(x, 'hn276')}</td><td>${q1O(x, 'chuyen_tx')}</td><td>${q1O(x, 'dc_giao')}</td><td class="num">${q1F(x.da_giao, 1)}</td><td>${q1O(x, 'dau_ton_tra')}</td><td class="num">${q1F(x.dau_khoan)}</td><td class="num">${q1F(x.thanh_toan, 1)}</td>
+        h += `<tr><td>${q1Esc(x.bien_so)}</td><td>${q1Esc(x.tai_xe)}</td><td>${q1OGps(x, 'dau_giao_xe', 'giao_xe')}</td><td class="num">${q1F(u.ngoai, 1)}</td><td class="num">${q1F(u.hn, 1)}</td><td class="num">${q1F(u.vt, 1)}</td><td class="num">${q1F(u.khac, 1)}</td>
+          <td>${q1O(x, 'hn276')}</td><td>${q1O(x, 'chuyen_tx')}</td><td>${q1O(x, 'dc_giao')}</td><td class="num">${q1F(x.da_giao, 1)}</td><td>${q1OGps(x, 'dau_ton_tra', 'ton_tra')}</td><td class="num">${q1F(x.dau_khoan)}</td><td class="num">${q1F(x.thanh_toan, 1)}</td>
           <td class="num q1-duong">${x.chenh > 0 ? q1F(x.chenh, 1) : ''}</td><td class="num q1-am">${x.chenh < 0 ? q1F(x.chenh, 1) : ''}</td>
           <td class="num q1-duong">${x.tien > 0 ? q1F(x.tien) : ''}</td><td class="num q1-am">${x.tien < 0 ? q1F(x.tien) : ''}</td><td>${q1O(x, 'ghi_chu', true, '160px')}</td></tr>`;
     });
     const t = d.tong;
-    h += `<tr class="q1-tong"><td colspan="10">Tổng</td><td class="num">${q1F(t.da_giao, 1)}</td><td></td><td class="num">${q1F(t.dau_khoan)}</td><td></td><td colspan="2" class="num">${q1F(t.chenh, 1)}</td><td class="num q1-duong">${q1F(t.tien_huong)}</td><td class="num q1-am">${q1F(t.tien_tru)}</td><td></td></tr></tbody></table></div></div>`;
+    h += `<tr class="q1-tong"><td colspan="10">Tổng</td><td class="num">${q1F(t.da_giao, 1)}</td><td></td><td class="num">${q1F(t.dau_khoan)}</td><td></td><td colspan="2" class="num">${q1F(t.chenh, 1)}</td><td class="num q1-duong">${q1F(t.tien_huong)}</td><td class="num q1-am">${q1F(t.tien_tru)}</td><td></td></tr></tbody></table></div>
+      <div class="chart-note">Ô <span class="q1-gps" style="padding:0 4px">xanh</span> = xe đổi tài xế trong kỳ, đang tạm dùng mức dầu trong bình theo GPS cuối ngày bàn giao (tồn trả của tài xế cũ = giao xe của tài xế mới). Gõ số thật vào 1 bên, bên kia tự lấy theo. Xe không có cảm biến: nhập tay.</div>`;
+    const tk = d.xe.filter(x => x.tham_khao);
+    if (tk.length) {
+        h += `<div class="q1-nhom">Tham khảo GPS – không tính vào tiền</div>
+          <div class="chart-note">Chỉ xe có cảm biến dầu. <b>Không vào bình</b> = lít đổ trên Dibee (đổ ngoài + HN + VT + khác) − lít GPS ghi nhận đổ vào bình: phần dầu khoán tài xế giữ lại (Đội 2 dầu công ty: GPS ≈ 97–103% Dibee). <b>Khoán − tiêu hao GPS</b> = dư định mức so với xe chạy thật, dùng khi xem lại định mức.</div>
+          <div class="table-scroll-box q1-bang"><table><thead><tr><th>Xe</th><th>Tài xế</th><th>Đổ Dibee</th><th>GPS ghi đổ</th><th>% vào bình</th><th>Không vào bình</th><th>Tiêu hao GPS</th><th>Dầu khoán</th><th>Khoán − tiêu hao GPS</th></tr></thead><tbody>`;
+        let a = 0, b = 0, c = 0, e = 0;
+        tk.forEach(x => {
+            const k = x.tham_khao, u = x.dau, bom = u.ngoai + u.hn + u.vt + u.khac;
+            a += bom; b += k.gps_do; c += k.tieu_thu_gps; e += x.dau_khoan;
+            h += `<tr><td>${q1Esc(x.bien_so)}</td><td>${q1Esc(x.tai_xe)}</td><td class="num">${q1F(bom, 1)}</td><td class="num">${q1F(k.gps_do, 1)}</td>
+              <td class="num ${k.ty_le != null && k.ty_le < 85 ? 'q1-am' : ''}">${k.ty_le == null ? '' : k.ty_le + '%'}</td><td class="num">${q1F(k.khong_vao_binh, 1)}</td>
+              <td class="num">${q1F(k.tieu_thu_gps, 1)}</td><td class="num">${q1F(x.dau_khoan)}</td><td class="num">${q1F(x.dau_khoan - k.tieu_thu_gps, 1)}</td></tr>`;
+        });
+        h += `<tr class="q1-tong"><td colspan="2">Tổng ${tk.length} dòng</td><td class="num">${q1F(a, 1)}</td><td class="num">${q1F(b, 1)}</td><td class="num">${a ? Math.round(100 * b / a) + '%' : ''}</td><td class="num">${q1F(a - b, 1)}</td><td class="num">${q1F(c, 1)}</td><td class="num">${q1F(e)}</td><td class="num">${q1F(e - c, 1)}</td></tr></tbody></table></div>`;
+    }
+    h += '</div>';
     return h;
 }
 
@@ -7694,6 +7724,8 @@ function q1Buoc5(d) {
       ${muc(!t.lenh_chua_km, `Lệnh chưa có km: <b>${t.lenh_chua_km}</b> (bắt buộc = 0)`)}
       ${muc(!canhBaoXe.length, `Xe còn cảnh báo: <b>${canhBaoXe.length}</b>${canhBaoXe.length ? ' – ' + canhBaoXe.map(x => q1Esc(x.bien_so)).join(', ') : ''}`)}
       ${muc(!(d.canh_bao_dibee || []).length, `Cảnh báo Dibee (biển số / tài xế lệch): <b>${(d.canh_bao_dibee || []).length}</b>`)}
+      ${muc(!t.xe_dung_gps, `Dòng đổi tài xế đang dùng mức dầu GPS (chưa gõ số thật): <b>${t.xe_dung_gps || 0}</b> – không bắt buộc`)}
+      ${muc(!t.doi_tx_thieu_gps, `Dòng đổi tài xế xe không cảm biến chưa nhập tồn trả / giao xe: <b>${t.doi_tx_thieu_gps || 0}</b>`)}
       ${muc(!!d.don_gia, `Đơn giá Vân Trúc: <b>${d.don_gia ? q1F(d.don_gia, 2) : 'chưa có'}</b>`)}
       </ul>
       <div class="chart-note">Chốt: lưu nguyên kết quả hiện tại, không tính lại nữa (Leader / GPS / Dibee về sau có đổi cũng không ảnh hưởng). Mở khoá: chỉ Quản trị viên, bắt buộc ghi lý do.</div>
@@ -7744,6 +7776,9 @@ async function q1Excel() {
     const tieu = `Quyết toán dầu Đội 1 – kỳ ${d.ky} (${d.tu} → ${d.den})${q1Khoa() ? '' : ' – BẢN NHÁP'}`;
     const kq = bang('QT DAU', tieu, [['Biển số', 's', 12], ['Tài xế', 's', 24], ['Mức', 'n', 6], ['Giao xe', 'n1'], ['Đổ ngoài', 'n1'], ['HN cấp', 'n1'], ['VT cấp', 'n1'], ['Khác', 'n1'], ['HN 276', 'n1'], ['Chuyển TX', 'n1'], ['Điều chỉnh', 'n1'], ['Đã giao', 'n1'], ['Tồn trả xe', 'n1'], ['Dầu khoán', 'n'], ['Được TT', 'n1'], ['Lít chênh', 'n1'], ['Số tiền', 'n', 14], ['Ghi chú', 's', 30]],
         d.xe.map(x => [x.bien_so, x.tai_xe, x.muc, x.dau.giao_xe, x.dau.ngoai, x.dau.hn, x.dau.vt, x.dau.khac, x.dau.hn276, x.dau.chuyen_tx, x.dau.dc_giao, x.da_giao, x.dau.ton_tra, x.dau_khoan, x.thanh_toan, x.chenh, x.tien, (x.sua || {}).ghi_chu || '']));
+    const tkx = d.xe.filter(x => x.tham_khao);
+    if (tkx.length) bang('THAM KHAO GPS', `Tham khảo GPS (không tính tiền) – kỳ ${d.ky}`, [['Biển số', 's', 12], ['Tài xế', 's', 24], ['Đổ Dibee', 'n1'], ['GPS ghi đổ', 'n1'], ['% vào bình', 'n'], ['Không vào bình', 'n1'], ['Tiêu hao GPS', 'n1'], ['Dầu khoán', 'n'], ['Khoán − tiêu hao GPS', 'n1', 16]],
+        tkx.map(x => { const u = x.dau, k = x.tham_khao; return [x.bien_so, x.tai_xe, u.ngoai + u.hn + u.vt + u.khac, k.gps_do, k.ty_le, k.khong_vao_binh, k.tieu_thu_gps, x.dau_khoan, x.dau_khoan - k.tieu_thu_gps]; }));
     X.set(kq, 2, 1, `Đơn giá Vân Trúc bình quân: ${d.don_gia ? q1F(d.don_gia, 2) : '–'} đ/L`, 0);
     kq.selected = true;
     ['1', '2'].forEach(m => {
