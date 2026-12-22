@@ -658,6 +658,13 @@ span.tx-sum-i { cursor: default; }
 .pt-dang { font-size: 13px; line-height: 1.6; }
 .pt-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pt-ls { font-size: 11.5px; color: var(--ink-2); border-top: 1px dashed var(--line); padding-top: 6px; display: grid; gap: 2px; max-height: 120px; overflow: auto; }
+/* 22/12 11:11: ảnh chân dung nằm cùng hàng Thông tin chung – Công việc */
+.tx-form.co-cd { grid-template-columns: 190px repeat(2, minmax(260px, 1fr)); }
+.tx-form.co-cd .tx-chan-dung { width: 100%; height: 100%; min-height: 240px; }
+.tx-chan-dung.tat { cursor: default; } .tx-chan-dung.tat:hover { outline: none; }
+.tx-chan-dung.tat .tx-cd-trong { color: var(--muted); padding: 8px; }
+.tx-cb-i a { margin-left: 6px; font-weight: 700; }
+@media (max-width: 900px) { .tx-form.co-cd { grid-template-columns: 1fr; } .tx-form.co-cd .tx-chan-dung { width: 150px; min-height: 190px; } }
 
     </style>
 </head>
@@ -6155,11 +6162,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { qtSlipHt
 const TX_NHOM = { chan_dung: 'Ảnh chân dung', cccd_truoc: 'CCCD mặt trước', cccd_sau: 'CCCD mặt sau', gplx_truoc: 'GPLX mặt trước', gplx_sau: 'GPLX mặt sau', ksk: 'Giấy khám sức khoẻ', khac: 'Giấy tờ khác' };
 const TX_TT = { dang_lam: 'Đang làm', da_nghi: 'Đã thôi việc' };
 const TX_VT = { lai_xe: 'Lái xe', phu_xe: 'Phụ xe' };
-// Phần chung (3 cột)
+// Phần chung: ảnh chân dung | Thông tin chung | Công việc (chủ ATT 22/12: bỏ Tên trên Leader, Cần cập nhật khỏi hồ sơ)
 const TX_FORM = [
     ['Thông tin chung', [['ho_ten', 'Họ và tên *', 'text'], ['ma_nv', 'Mã NV', 'text'], ['vai_tro', 'Vai trò', 'vai_tro'], ['sdt', 'Số điện thoại', 'tel'], ['ngay_sinh', 'Ngày sinh', 'date']]],
-    ['Công việc', [['trang_thai', 'Trạng thái', 'trang_thai'], ['ngay_vao_lam', 'Ngày vào làm', 'date'], ['ngay_nghi', 'Ngày nghỉ việc', 'date'], ['ten_tren_leader', 'Tên trên Leader', 'text']]],
-    ['Ghi chú', [['can_cap_nhat', 'Cần cập nhật', 'area'], ['ghi_chu', 'Ghi chú', 'area']]],
+    ['Công việc', [['trang_thai', 'Trạng thái', 'trang_thai'], ['ngay_vao_lam', 'Ngày vào làm', 'date'], ['ngay_nghi', 'Ngày nghỉ việc', 'date'], ['ghi_chu', 'Ghi chú', 'area']]],
 ];
 // Giấy tờ: bên trái ô điền, bên phải ảnh / PDF để đối soát (chủ ATT 19/12)
 const TX_GIAY = [
@@ -6314,7 +6320,7 @@ function txRender() {
         return `<tr class="tx-row${r.trang_thai !== 'dang_lam' ? ' tx-nghi' : ''}" onclick="txMo('${txEsc(r.ma_tx)}')">
             <td onclick="event.stopPropagation()"><input type="checkbox" ${TX.chon[r.ma_tx] ? 'checked' : ''} onchange="txChon('${txEsc(r.ma_tx)}', this.checked)"></td>
             <td>${txEsc(r.ma_nv || '')}</td>
-            <td title="${txEsc(r.ho_ten)}${r.trang_thai !== 'dang_lam' && r.ngay_nghi ? ' – nghỉ ' + txDmy(r.ngay_nghi) : ''}"><span class="tx-av"${r.anh_chan_dung ? ` data-chan-dung="${r.anh_chan_dung}"` : ''}>${txEsc(String(r.ho_ten || '').split(' ').pop().charAt(0))}</span><b>${txEsc(r.ho_ten)}</b>${nhan}</td>
+            <td title="${txEsc(r.ho_ten)}${r.trang_thai !== 'dang_lam' && r.ngay_nghi ? ' – nghỉ ' + txDmy(r.ngay_nghi) : ''}">${r.anh_chan_dung ? `<span class="tx-av" data-chan-dung="${r.anh_chan_dung}"></span>` : ''}<b>${txEsc(r.ho_ten)}</b>${nhan}</td>
             <td>${txDmy(r.ngay_sinh)}</td>
             <td>${txEsc(r.sdt || '')}</td>
             <td>${txEsc(r.cccd_so || '')}</td>
@@ -6419,6 +6425,19 @@ function txNgayBlur(el) {
     const iso = txIso(el.value);
     el.classList.toggle('qt-bad', iso === null);
     if (iso) el.value = txDmy(iso);
+    // chủ ATT 22/12: hạn khám sức khoẻ = 12 tháng kể từ ngày khám (tự điền)
+    if (iso && el.dataset.f === 'ksk_ngay') {
+        const o = document.getElementById('txf_ksk_het_han'), [y, m, d] = iso.split('-').map(Number);
+        const han = new Date(Date.UTC(y + 1, m - 1, Math.min(d, m === 2 && d === 29 ? 28 : d)));
+        if (o) { o.value = txDmy(han.toISOString().slice(0, 10)); o.classList.remove('qt-bad'); }
+    }
+}
+async function txXongCanCapNhat() {
+    const h = TX.mo && TX.mo.ho_so; if (!h) return;
+    if (!confirm('Bỏ nhắc "' + h.can_cap_nhat + '"?')) return;
+    const r = await callCsdl('/tai-xe/' + encodeURIComponent(h.ma_tx), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ can_cap_nhat: '' }) }).catch(e => ({ ok: false, message: e.message }));
+    if (!r || !r.ok) { txMsg((r && r.message) || 'Không lưu được.', 'err'); return; }
+    TX.rows = null; showToast('Đã bỏ nhắc'); const ma = h.ma_tx; await openTaiXe(true); await txMo(ma);
 }
 /** 1 ô ảnh của 1 loại giấy tờ: chưa có -> khung nét đứt bấm để tải; có -> ảnh lớn (mới nhất trước). */
 function txSlot(n, d) {
@@ -6441,15 +6460,14 @@ function txVeHoSo() {
     box.innerHTML = `
         <div class="tx-modal-head">
             <div class="tx-dau">
-                ${d.moi ? '' : (() => { const cd = d.tep.filter(t => t.nhom === 'chan_dung')[0]; return `<label class="tx-chan-dung" title="${cd ? 'Đổi ảnh chân dung' : 'Thêm ảnh chân dung'}">${cd ? `<span class="tx-thumb" data-id="${cd.id}" data-loai="anh"><span class="tx-wait">…</span></span>` : '<span class="tx-cd-trong">+ Ảnh<br>chân dung</span>'}<input type="file" accept="image/*" hidden onchange="txTaiLen('chan_dung', this)"></label>`; })()}
                 <div><div class="section-heading" style="margin:0;">${d.moi ? 'Thêm tài xế' : txEsc(h.ho_ten)}</div>
                 ${d.moi ? '' : `<div class="tx-dau-phu">${[h.ma_nv ? 'NV ' + txEsc(h.ma_nv) : '', TX_VT[h.vai_tro] || '', TX_TT[h.trang_thai] || '', (d.phan_cong || []).filter(p => !p.den_ngay).map(p => `Xe <span class="plate">${txEsc(p.bien_so)}</span>`).join(', ')].filter(Boolean).join(' · ')}</div>`}</div>
             </div>
             <button class="tool-btn" onclick="txDongHoi()">Đóng ✕</button>
         </div>
-        ${cb.length ? `<div class="tx-cb" style="margin:0 0 10px;">${cb.map(c => `<span class="tx-cb-i ${c[0]}">${txEsc(c[1])}</span>`).join('')}</div>` : ''}
+        ${cb.length ? `<div class="tx-cb" style="margin:0 0 10px;">${cb.map(c => `<span class="tx-cb-i ${c[0]}">${txEsc(c[1])}${c[1] === h.can_cap_nhat ? ` <a href="#" title="Đã cập nhật xong" onclick="txXongCanCapNhat();return false;">✓ xong</a>` : ''}</span>`).join('')}</div>` : ''}
         <div id="txMsg"></div>
-        <div class="tx-form">${TX_FORM.map(([nhom, fs]) => `<fieldset><legend>${nhom}</legend>${fs.map(([f, nhan, kieu]) => txO(f, nhan, kieu, h)).join('')}</fieldset>`).join('')}</div>
+        <div class="tx-form co-cd">${d.moi ? '<div class="tx-chan-dung tat"><span class="tx-cd-trong">Tạo hồ sơ trước khi thêm ảnh</span></div>' : (() => { const cd = d.tep.filter(t => t.nhom === 'chan_dung')[0]; return `<label class="tx-chan-dung" title="${cd ? 'Đổi ảnh chân dung' : 'Thêm ảnh chân dung'}">${cd ? `<span class="tx-thumb" data-id="${cd.id}" data-loai="anh"><span class="tx-wait">…</span></span>` : '<span class="tx-cd-trong">+ Ảnh<br>chân dung</span>'}<input type="file" accept="image/*" hidden onchange="txTaiLen('chan_dung', this)"></label>`; })()}${TX_FORM.map(([nhom, fs]) => `<fieldset><legend>${nhom}</legend>${fs.map(([f, nhan, kieu]) => txO(f, nhan, kieu, h)).join('')}</fieldset>`).join('')}</div>
         <div class="tx-giay">${giay}</div>
         <div class="tx-actions"><button class="alc-btn-primary" id="txLuu" onclick="txLuu()">${d.moi ? 'Tạo hồ sơ' : 'Lưu'}</button></div>
         ${d.moi ? '' : `
