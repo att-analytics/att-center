@@ -673,6 +673,15 @@ span.tx-sum-i { cursor: default; }
 .tx-cb-i a { margin-left: 6px; font-weight: 700; }
 @media (max-width: 900px) { .tx-form.co-cd { grid-template-columns: 1fr; } .tx-form.co-cd .tx-chan-dung { width: 150px; min-height: 190px; } }
 
+/* ===== 22/12: Hệ thống › Lịch sử thao tác ===== */
+#nkRoot { min-width: 0; max-width: 100%; }
+.nk-f { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+.nk-vach { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.nk-table td.nk-ct { max-width: 520px; }
+.nk-m { font-size: 11px; background: #F1F5F9; color: #475569; }
+.nk-m0 { background: #DBEAFE; color: #1D4ED8; } .nk-m1 { background: #E0E7FF; color: #4338CA; } .nk-m2 { background: #FEF3C7; color: #B45309; }
+.nk-m3 { background: #DCFCE7; color: #15803D; } .nk-m4 { background: #FFEDD5; color: #C2410C; } .nk-m5 { background: #CFFAFE; color: #0E7490; }
+
     </style>
 </head>
 <body>
@@ -782,6 +791,7 @@ span.tx-sum-i { cursor: default; }
                     <div class="single-nav-header" id="nav-import-label" style="display:none;" onclick="switchTab('data_import', this)">Cập nhật dữ liệu</div>
                     <div class="single-nav-header" id="nav-check-label" onclick="switchTab('data_check', this)">Kiểm tra dữ liệu <span class="nav-count" id="navCheckCount"></span></div>
                     <div class="single-nav-header" id="nav-tocdo-label" style="display:none;" onclick="switchTab('toc_do', this)">Đo tốc độ</div>
+                    <div class="single-nav-header" id="nav-nhatky-label" style="display:none;" onclick="switchTab('nhat_ky', this)">Lịch sử thao tác</div>
                     <div class="single-nav-header" id="nav-admin-label" onclick="switchTab('user_admin', this)">Quản lý tài khoản</div>
                 </div>
             </div>
@@ -1225,6 +1235,7 @@ span.tx-sum-i { cursor: default; }
                 <div id="ptRoot"></div>
             </div>
             <div id="panelTocDo" class="cost-panel"><div id="tdRoot"></div></div>
+            <div id="panelNhatKy" class="cost-panel"><div id="nkRoot"></div></div>
             <div id="panelCost" class="cost-panel">
                 <div class="card placeholder-card">
                     <div class="section-heading">Tính cost vận chuyển – đang chuẩn bị</div>
@@ -1669,6 +1680,7 @@ const TAB_META = {
     cost_salary: ["Kế toán", "Lương tài xế", "Tạm tính thu nhập tài xế theo chính sách lương và dữ liệu lệnh Leader (đang chuẩn bị)."],
     fuel_price: ["Báo cáo ATT · Nhiên liệu", "Giá dầu", "Giá DO 0,05S theo giá chuẩn Petrolimex vùng 1, đối chiếu giá trần Bộ Công Thương, các nhà bán lẻ và giá ALC thực trả tại trạm (Dibee)."],
     cost_calc: ["Chi phí vận hành", "Tính cost vận chuyển", "Ước tính chi phí một chuyến: dầu, lương, BOT, hao mòn và chi phí khác (đang chuẩn bị)."],
+    nhat_ky: ["Hệ thống", "Lịch sử thao tác", "Ai đã làm gì, lúc nào: đăng nhập, tài khoản, nhập dữ liệu, giá dầu, kế toán, điều độ, hồ sơ tài xế / phương tiện. Chỉ Quản trị viên."],
     toc_do: ["Hệ thống", "Đo tốc độ", "Đo thời gian gọi máy chủ và vẽ của từng trang (chỉ đọc, không ghi dữ liệu). Chỉ Admin."],
     info_drivers: ["Thông tin", "Danh sách tài xế", "Hồ sơ, giấy tờ và hạn GPLX / khám sức khoẻ của tài xế."],
     info_vehicles: ["Thông tin", "Danh sách phương tiện", "Đầu kéo, xe tải, rơ mooc: phân công tài xế, đội và định mức, giấy tờ và hạn."],
@@ -2322,7 +2334,7 @@ async function handleAlcLogout() {
 const ROLE_MENU_GROUPS = ['acc-leader', 'acc-fuel', 'acc-dieudo', 'acc-ketoan', 'acc-info'];
 const ROLE_MENU = { Viewer: ['acc-leader', 'acc-fuel'], KeToan: ['acc-leader', 'acc-fuel', 'acc-ketoan', 'acc-info'], DieuDo: ['acc-leader', 'acc-fuel', 'acc-dieudo', 'acc-info'] };
 const ROLE_HOME = { Viewer: 'exec_report', KeToan: 'exec_report', DieuDo: 'exec_report', Admin: 'exec_report' };
-const ADMIN_TABS = ['data_import', 'data_check', 'toc_do'];
+const ADMIN_TABS = ['data_import', 'data_check', 'toc_do', 'nhat_ky'];
 const roleGroups = role => role === 'Admin' ? ROLE_MENU_GROUPS : (ROLE_MENU[role] || ROLE_MENU.Viewer);
 function tabGroupOf(tab) {
     const it = [...document.querySelectorAll('.sub-nav-item')].find(x => (x.getAttribute('onclick') || '').includes(`'${tab}'`));
@@ -2356,6 +2368,7 @@ function applyUserPermissions(user) {
     const bc = document.getElementById('acc-baocao'); if (bc) bc.style.display = groups.includes('acc-leader') || groups.includes('acc-fuel') ? '' : 'none';
     const chk = document.getElementById("nav-check-label"); if (chk) chk.style.display = isAdmin ? '' : 'none';
     const tdo = document.getElementById("nav-tocdo-label"); if (tdo) tdo.style.display = isAdmin && !OFFLINE_INITIAL_PAYLOAD ? '' : 'none';
+    const nky = document.getElementById("nav-nhatky-label"); if (nky) nky.style.display = isAdmin && !OFFLINE_INITIAL_PAYLOAD ? '' : 'none';
     if (['Admin', 'KeToan', 'DieuDo'].includes(user.role)) csdlLamNong();
     document.getElementById("nav-admin-item").style.display = "block";
     document.getElementById("nav-admin-label").innerText = isAdmin ? "Quản lý tài khoản" : "Đổi mật khẩu";
@@ -2895,7 +2908,7 @@ function switchTabImpl(tabName, el) {
         renderExecReport();
         return;
     }
-    const COST_TABS = { cost_salary: 'panelSalary', fuel_price: 'panelFuel', cost_calc: 'panelCost', info_drivers: 'panelDrivers', info_vehicles: 'panelVehicles', toc_do: 'panelTocDo' };
+    const COST_TABS = { cost_salary: 'panelSalary', fuel_price: 'panelFuel', cost_calc: 'panelCost', info_drivers: 'panelDrivers', info_vehicles: 'panelVehicles', toc_do: 'panelTocDo', nhat_ky: 'panelNhatKy' };
     document.getElementById('cost-content-wrapper').style.display = COST_TABS[tabName] ? 'block' : 'none';
     if (COST_TABS[tabName]) {
         ['report-content-wrapper', 'admin-content-wrapper', 'import-content-wrapper'].forEach(id => { document.getElementById(id).style.display = 'none'; });
@@ -2903,6 +2916,7 @@ function switchTabImpl(tabName, el) {
         if (tabName === 'fuel_price') openFuelPricePage();
         if (tabName === 'info_drivers') openTaiXe();
         if (tabName === 'toc_do') openTocDo();
+        if (tabName === 'nhat_ky') openNhatKy();
         if (tabName === 'info_vehicles') openPhuongTien();
         return;
     }
@@ -7203,6 +7217,193 @@ async function ptXuatExcel() {
     }));
     const now = new Date(), p = n => String(n).padStart(2, '0');
     txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Danh_sach_${{ xe: 'dau_keo', tai: 'xe_tai', mooc: 'ro_mooc' }[PT.tab]}_${p(now.getDate())}${p(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
+}
+
+// =====================================================================
+//  HỆ THỐNG › LỊCH SỬ THAO TÁC (22/12/2026) – chỉ Quản trị viên
+//  Ghép 2 nguồn: Apps Script (đăng nhập, tài khoản, nhập dữ liệu, giá dầu, quyết toán, điều độ – sheet ẩn _ALC_NHAT_KY_)
+//  và cổng CSDL (trang Thông tin: tài xế, phương tiện, rơ mooc, ảnh – bảng att.nhat_ky_web).
+//  Dùng lại hàm chung của taixe.js (txEsc, txDmy, txIso, txNgayBlur, txLuuFile).
+// =====================================================================
+let NK = { rows: null, loi: [], loc: { tu: '', den: '', nguoi: '', muc: '', xem: false, q: '', ket: '' }, busy: false };
+const NK_MUC = ['Tài khoản', 'Nhập dữ liệu', 'Giá dầu', 'Kế toán', 'Điều độ', 'Thông tin', 'Hệ thống'];
+const NK_MUC_AS = { login: 'Tài khoản', logout: 'Tài khoản', change_password: 'Tài khoản', add_user: 'Tài khoản', delete_user: 'Tài khoản',
+    import_data: 'Nhập dữ liệu', import_undo_last: 'Nhập dữ liệu', trigger_build: 'Nhập dữ liệu', robot_import: 'Nhập dữ liệu',
+    dd_request: 'Điều độ', neo_request: 'Điều độ' };
+const NK_TRUONG = { ho_ten: 'họ tên', ma_nv: 'mã NV', vai_tro: 'vai trò', trang_thai: 'trạng thái', sdt: 'SĐT', ngay_sinh: 'ngày sinh', cccd_so: 'số CCCD',
+    cccd_ngay_cap: 'ngày cấp CCCD', cccd_noi_cap: 'nơi cấp CCCD', gplx_so: 'số GPLX', gplx_hang: 'hạng GPLX', gplx_het_han: 'hạn GPLX', ksk_ngay: 'ngày khám SK',
+    ksk_het_han: 'hạn KSK', ngay_vao_lam: 'ngày vào làm', ngay_nghi: 'ngày nghỉ', ghi_chu: 'ghi chú', can_cap_nhat: 'cần cập nhật', ky_hieu: 'ký hiệu', model: 'model',
+    dong_xe: 'dòng xe', loai: 'loại', nam_sx: 'năm SX', so_khung: 'số khung', so_may: 'số máy', so_truc: 'số trục', dk_so: 'số đăng kiểm', dk_ngay: 'ngày kiểm định',
+    dk_het_han: 'hạn đăng kiểm', han_dang_kiem: 'hạn đăng kiểm', cavet_so: 'số cà vẹt', cavet_ngay: 'ngày cấp cà vẹt', bh_tnds_so: 'số BH TNDS', bh_tnds_het_han: 'hạn BH TNDS',
+    bh_vc_so: 'số BH thân vỏ', bh_vc_het_han: 'hạn BH thân vỏ', phu_hieu_so: 'số phù hiệu', phu_hieu_het_han: 'hạn phù hiệu', ma_tx_phu_trach: 'tài xế phụ trách',
+    phu_xe: 'phụ xe', ghi_chu_ky_thuat: 'ghi chú kỹ thuật', bien_so: 'biển số', tai_trong_kg: 'tải trọng', trong_luong_kg: 'trọng lượng', xuat_xu: 'xuất xứ', nien_han: 'niên hạn' };
+const NK_NHOM_TEP = Object.assign({ chan_dung: 'chân dung', cccd_truoc: 'CCCD mặt trước', cccd_sau: 'CCCD mặt sau', gplx_truoc: 'GPLX mặt trước', gplx_sau: 'GPLX mặt sau', ksk: 'giấy khám SK' },
+    { anh_xe: 'ảnh xe', dang_kiem: 'đăng kiểm', cavet: 'cà vẹt', bh_tnds: 'BH TNDS', bh_vc: 'BH thân vỏ', phu_hieu: 'phù hiệu', khac: 'giấy tờ khác' });
+
+/** Lời gọi cổng CSDL (method + đường dẫn) -> [mục, thao tác]. */
+function nkDichCong(hd) {
+    const [m, p] = String(hd || '').split(' '), xem = m === 'GET';
+    const doi = /^\/ro-mooc/.test(p) ? 'mooc' : /^\/phuong-tien/.test(p) ? 'xe' : 'tài xế';
+    const bang = [
+        [/^\/(tai-xe|phuong-tien|ro-mooc)$/, xem ? `Xem danh sách ${doi}` : `Thêm ${doi}`],
+        [/^\/(tai-xe|phuong-tien|ro-mooc)\/cap-nhat-loat$/, `Cập nhật đồng loạt ${doi}`],
+        [/^\/phuong-tien\/[^/]+\/phan-cong$/, 'Phân công tài xế'],
+        [/^\/phuong-tien\/[^/]+\/chinh-sach$/, 'Đổi đội / định mức'],
+        [/^\/(tai-xe|phuong-tien|ro-mooc)\/[^/]+\/tep$/, `Tải ảnh / giấy tờ ${doi}`],
+        [/^\/(tai-xe|phuong-tien|ro-mooc)\/[^/]+$/, xem ? `Xem hồ sơ ${doi}` : `Sửa hồ sơ ${doi}`],
+        [/^\/tep\/zip$/, 'Tải ảnh hàng loạt (ZIP)'],
+        [/^\/tep\/\d+$/, m === 'DELETE' ? 'Ẩn ảnh' : 'Xem ảnh'],
+        [/^\/chinh-sach-xe$/, 'Quyết toán đọc định mức'],
+        [/^\/nhat-ky$/, 'Xem lịch sử thao tác'],
+        [/^\/toi$/, 'Kiểm tra kết nối CSDL'],
+    ];
+    const t = bang.find(b => b[0].test(p));
+    const muc = /^\/chinh-sach-xe/.test(p) ? 'Kế toán' : /^\/(nhat-ky|toi)$/.test(p) ? 'Hệ thống' : 'Thông tin';
+    return [muc, t ? t[1] : hd];
+}
+function nkDoiTuong(dt, ten) {
+    if (!dt) return '';
+    const i = dt.indexOf(':'), loai = dt.slice(0, i), ma = dt.slice(i + 1);
+    if (loai === 'tai_xe') return `Tài xế ${ten || ''} (${ma})`.replace('  ', ' ');
+    if (loai === 'phuong_tien') return 'Xe ' + ma;
+    if (loai === 'ro_mooc') return `Mooc ${ma}${ten ? ' · ' + ten : ''}`;
+    return dt;
+}
+function nkChiTietCong(c, r) {
+    if (!c || typeof c !== 'object') return c ? String(c) : '';
+    if (c.truong) return 'Sửa: ' + c.truong.map(f => NK_TRUONG[f] || f).join(', ');
+    if ('phan_cong' in c) return c.phan_cong ? `Giao cho ${(r && r.ten_phan_cong) || c.phan_cong} từ ${txDmy(c.tu_ngay)}` : `Bỏ phân công từ ${txDmy(c.tu_ngay)}`;
+    if (c.phan_cong_xe) return `Được giao xe ${c.phan_cong_xe} từ ${txDmy(c.tu_ngay)}`;
+    if (c.chinh_sach) { const s = c.chinh_sach; return `${s.doi || '(không đội)'} · ${s.nhom || ''} · ${s.dm != null ? String(s.dm).replace('.', ',') + ' L/100km' : 'không định mức'} từ ${txDmy(s.tu_ngay)}`; }
+    if (c.tai_len) return `Tải ${NK_NHOM_TEP[c.tai_len] || c.tai_len}${c.kb ? ` (${c.kb} KB)` : ''}`;
+    if (c.an_tep) return 'Ẩn ' + (NK_NHOM_TEP[c.an_tep] || c.an_tep);
+    if (c.xem) return 'Xem ' + (NK_NHOM_TEP[c.xem] || c.xem);
+    if (c.zip_tep != null) return `${c.zip_tep} tệp của ${c.so_dong} hồ sơ`;
+    if (c.cap_nhat_loat) return `Sửa ${c.sua || 0}, thêm ${c.moi || 0}, lỗi ${c.loi || 0}, không đổi ${c.giu || 0}`;
+    if (c.so_dong != null) return c.so_dong + ' dòng';
+    return Object.entries(c).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ');
+}
+function nkChiTietAs(r) {
+    const c = r.chi_tiet || {}, out = [];
+    if (typeof c !== 'object') return String(c);
+    if (c.ky) out.push('Kỳ ' + c.ky);
+    if (c.id && r.ma !== 'login') out.push('Tài khoản ' + c.id);
+    if (c.user && c.user.id) out.push(`Tài khoản ${c.user.id}${c.user.role ? ' · ' + (QT_ROLE_LABEL[c.user.role] || c.user.role) : ''}`);
+    if (c.kind) out.push('Loại ' + c.kind);
+    if (c.rows) out.push(c.rows);
+    if (c.fileName) out.push(c.fileName);
+    if (c.reason) out.push('Lý do: ' + c.reason);
+    Object.keys(c).forEach(k => { if (!['ky', 'id', 'user', 'kind', 'rows', 'fileName', 'reason', 'keep', 'have'].includes(k)) out.push(`${k}: ${typeof c[k] === 'object' ? JSON.stringify(c[k]) : c[k]}`); });
+    if (r.thong_bao && r.ket_qua !== 'OK') out.unshift(r.thong_bao);
+    else if (r.thong_bao && /^(import_data|robot_import|import_undo_last|qt_generate)$/.test(r.ma)) out.push(r.thong_bao);
+    return out.join(' · ');
+}
+
+function nkMacDinh() {
+    const p = n => String(n).padStart(2, '0'), f = x => `${p(x.getDate())}/${p(x.getMonth() + 1)}/${x.getFullYear()}`;
+    const den = new Date(), tu = new Date(Date.now() - 6 * 86400e3);
+    return { tu: f(tu), den: f(den) };
+}
+
+async function openNhatKy(force) {
+    const root = document.getElementById('nkRoot');
+    if (!root) return;
+    if (((CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role) || '') !== 'Admin') { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Trang này chỉ dành cho Quản trị viên.</div></div>`; return; }
+    if (!NK.loc.tu) Object.assign(NK.loc, nkMacDinh());
+    if (NK.rows && !force) { nkRender(); return; }
+    await nkTai();
+}
+
+async function nkTai() {
+    const root = document.getElementById('nkRoot');
+    const tu = txIso(NK.loc.tu), den = txIso(NK.loc.den);
+    if (!tu || !den || tu > den) { NK.loi = ['Khoảng ngày không đúng (dd/mm/yyyy, Từ ≤ Đến).']; nkRender(); return; }
+    if (NK.busy) return;
+    NK.busy = true; NK.rows = NK.rows || []; NK.loi = [];
+    const tt = root.querySelector('#nkTrangThai');
+    if (tt) tt.textContent = 'Đang tải…'; else root.innerHTML = `<div class="card"><div class="chart-note" style="margin:0;">Đang tải…</div></div>`;
+    const nguoi = NK.loc.nguoi;
+    const [as, cg] = await Promise.all([
+        callApi('nhat_ky_list', { tu, den, nguoi }).catch(e => ({ ok: false, message: e.message })),
+        callCsdl(`/nhat-ky?tu=${tu}&den=${den}&xem=${NK.loc.xem ? 1 : 0}${nguoi ? '&nguoi=' + encodeURIComponent(nguoi) : ''}`).catch(e => ({ ok: false, message: e.message })),
+    ]);
+    const rows = [];
+    if (as && as.ok) as.rows.forEach(r => rows.push({ luc: r.luc, nguoi: r.nguoi, vai_tro: r.vai_tro, muc: NK_MUC_AS[r.ma] || (/^qt_/.test(r.ma) ? 'Kế toán' : /^fuel_/.test(r.ma) ? 'Giá dầu' : 'Hệ thống'),
+        thao_tac: r.thao_tac, doi_tuong: '', chi_tiet: nkChiTietAs(r), ok: r.ket_qua === 'OK', nguon: 'Web' }));
+    else NK.loi.push('Không đọc được nhật ký máy chủ web: ' + ((as && as.message) || 'lỗi'));
+    if (cg && cg.ok) {
+        cg.rows.forEach(r => { const [muc, tt] = nkDichCong(r.hanh_dong);
+            rows.push({ luc: r.luc, nguoi: r.nguoi, vai_tro: r.vai_tro, muc, thao_tac: tt, doi_tuong: nkDoiTuong(r.doi_tuong, r.ten), chi_tiet: nkChiTietCong(r.chi_tiet, r), ok: !r.ket_qua || r.ket_qua < 400, nguon: 'CSDL', ip: r.ip }); });
+        if (cg.du) NK.loi.push('Nhật ký CSDL có hơn 5.000 dòng trong khoảng này – chỉ hiện 5.000 dòng mới nhất. Thu hẹp khoảng ngày.');
+    } else NK.loi.push('Không đọc được nhật ký CSDL (trang Thông tin): ' + ((cg && cg.message) || 'cổng CSDL lỗi'));
+    rows.sort((a, b) => a.luc < b.luc ? 1 : a.luc > b.luc ? -1 : 0);
+    NK.rows = rows; NK.busy = false;
+    nkRender();
+}
+
+function nkGio(iso) {
+    const d = new Date(iso); if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function nkLoc() {
+    const q = txBoDau(NK.loc.q.trim());
+    return (NK.rows || []).filter(r => (!NK.loc.muc || r.muc === NK.loc.muc) && (!NK.loc.ket || (NK.loc.ket === 'loi') === !r.ok)
+        && (!q || txBoDau([r.nguoi, r.thao_tac, r.doi_tuong, r.chi_tiet].join(' ')).includes(q)));
+}
+
+function nkRender() {
+    const root = document.getElementById('nkRoot');
+    if (!root) return;
+    const ds = nkLoc(), nguoiDs = [...new Set((typeof CLOUD_ACCOUNTS !== 'undefined' ? CLOUD_ACCOUNTS : []).map(u => u.id).concat((NK.rows || []).map(r => r.nguoi)))].filter(Boolean).sort();
+    const soNguoi = new Set(ds.map(r => String(r.nguoi).toLowerCase())).size, soLoi = ds.filter(r => !r.ok).length;
+    const opt = (v, list) => list.map(([k, t]) => `<option value="${txEsc(k)}" ${k === v ? 'selected' : ''}>${txEsc(t)}</option>`).join('');
+    const body = ds.slice(0, 2000).map(r => `<tr>
+        <td class="c">${nkGio(r.luc)}</td>
+        <td title="${txEsc(r.ip ? 'IP ' + r.ip : '')}"><b>${txEsc(r.nguoi)}</b></td>
+        <td class="c">${txEsc(QT_ROLE_LABEL[r.vai_tro] || r.vai_tro || '')}</td>
+        <td class="c"><span class="badge nk-m nk-m${NK_MUC.indexOf(r.muc)}">${txEsc(r.muc)}</span></td>
+        <td>${txEsc(r.thao_tac)}</td>
+        <td title="${txEsc(r.doi_tuong)}">${txEsc(r.doi_tuong)}</td>
+        <td class="nk-ct" title="${txEsc(r.chi_tiet)}">${txEsc(r.chi_tiet)}</td>
+        <td class="c">${r.ok ? '<span class="badge bg-green">OK</span>' : '<span class="badge tx-b-nghi" style="background:var(--bad-bg);color:var(--bad);">Lỗi</span>'}</td>
+    </tr>`).join('');
+    root.innerHTML = `
+    <div class="card">
+        <div class="qt-toolbar">
+            <div class="qt-tb-left"><div class="section-heading" style="margin:0;">Lịch sử thao tác</div></div>
+            <div class="qt-tb-right"><button class="tool-btn" onclick="nkXuatExcel()" ${ds.length ? '' : 'disabled'}>Xuất Excel (${ds.length})</button></div>
+        </div>
+        <div class="tx-loc">
+            <label class="nk-f">Từ <input class="qt-in" style="width:104px" value="${txEsc(NK.loc.tu)}" placeholder="dd/mm/yyyy" maxlength="10" onblur="txNgayBlur(this)" onchange="NK.loc.tu=this.value"></label>
+            <label class="nk-f">Đến <input class="qt-in" style="width:104px" value="${txEsc(NK.loc.den)}" placeholder="dd/mm/yyyy" maxlength="10" onblur="txNgayBlur(this)" onchange="NK.loc.den=this.value"></label>
+            <select class="qt-in" onchange="NK.loc.nguoi=this.value">${opt(NK.loc.nguoi, [['', 'Mọi người']].concat(nguoiDs.map(x => [x, x])))}</select>
+            <label class="nk-f"><input type="checkbox" ${NK.loc.xem ? 'checked' : ''} onchange="NK.loc.xem=this.checked"> Gồm lượt xem</label>
+            <button class="alc-btn-primary" onclick="nkTai()">Xem</button>
+            <span class="nk-vach"></span>
+            <select class="qt-in" onchange="NK.loc.muc=this.value;nkRender()">${opt(NK.loc.muc, [['', 'Mọi mục']].concat(NK_MUC.map(m => [m, m])))}</select>
+            <select class="qt-in" onchange="NK.loc.ket=this.value;nkRender()">${opt(NK.loc.ket, [['', 'Mọi kết quả'], ['ok', 'OK'], ['loi', 'Lỗi']])}</select>
+            <input class="qt-in nk-q" style="min-width:200px;" placeholder="Tìm người, thao tác, đối tượng…" value="${txEsc(NK.loc.q)}" oninput="NK.loc.q=this.value;clearTimeout(NK._h);NK._h=setTimeout(()=>{nkRender();const i=document.querySelector('#nkRoot .nk-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">
+            <span id="nkTrangThai" class="chart-note" style="margin:0;">${ds.length} thao tác · ${soNguoi} người${soLoi ? ` · <b style="color:var(--bad)">${soLoi} lỗi</b>` : ''}${ds.length > 2000 ? ' · hiện 2.000 dòng đầu, xuất Excel để xem đủ' : ''}</span>
+        </div>
+        ${NK.loi.map(m => `<div class="qt-msg warn" style="margin:0 0 8px;">${txEsc(m)}</div>`).join('')}
+        <div class="table-scroll-box tx-table nk-table" style="max-height:680px;"><table>
+            <thead><tr><th style="width:130px">Thời gian</th><th style="width:120px">Người</th><th style="width:84px">Quyền</th><th style="width:96px">Mục</th><th style="width:190px">Thao tác</th><th style="width:200px">Đối tượng</th><th style="width:100%">Chi tiết</th><th style="width:66px">Kết quả</th></tr></thead>
+            <tbody>${body || `<tr><td colspan="8" class="txt-muted" style="text-align:center;">Không có thao tác nào trong khoảng này.</td></tr>`}</tbody>
+        </table></div>
+        <div class="chart-note">Thông tin, ảnh: lưu trong CSDL · Đăng nhập, tài khoản, nhập dữ liệu, giá dầu, kế toán, điều độ: lưu từ 22/12/2026. Không ghi mật khẩu.</div>
+    </div>`;
+}
+
+async function nkXuatExcel() {
+    const ds = nkLoc(), x = new QtXlsx(), sh = x.addSheet('Lịch sử thao tác', { freeze: [1, 0], selected: true });
+    const H = x.style({ b: true, fill: 'DCEFF9', border: 'thin', wrap: true, v: 'center' }), C = x.style({ border: 'thin', fmt: '@' });
+    const cot = [['Thời gian', 20], ['Người', 22], ['Quyền', 14], ['Mục', 14], ['Thao tác', 32], ['Đối tượng', 32], ['Chi tiết', 70], ['Kết quả', 9], ['Nguồn', 8]];
+    cot.forEach((c, i) => { x.set(sh, 1, i, c[0], H); sh.widths[i] = c[1]; });
+    ds.forEach((r, j) => [nkGio(r.luc), r.nguoi, QT_ROLE_LABEL[r.vai_tro] || r.vai_tro || '', r.muc, r.thao_tac, r.doi_tuong, r.chi_tiet, r.ok ? 'OK' : 'Lỗi', r.nguon]
+        .forEach((v, i) => x.set(sh, j + 2, i, v == null ? '' : String(v), C)));
+    const p = n => String(n).padStart(2, '0'), now = new Date();
+    txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Lich_su_thao_tac_${p(now.getDate())}${p(now.getMonth() + 1)}${now.getFullYear()}.xlsx`);
 }
 
 // =====================================================================
