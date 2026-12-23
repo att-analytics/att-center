@@ -677,41 +677,36 @@ span.tx-sum-i { cursor: default; }
 .nk-m0 { background: #DBEAFE; color: #1D4ED8; } .nk-m1 { background: #E0E7FF; color: #4338CA; } .nk-m2 { background: #FEF3C7; color: #B45309; }
 .nk-m3 { background: #DCFCE7; color: #15803D; } .nk-m4 { background: #FFEDD5; color: #C2410C; } .nk-m5 { background: #CFFAFE; color: #0E7490; }
 
-/* 22/12/2026: Quyết toán dầu Đội 1 (bản thử, qt1.js) */
-.q1-hang { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
-.q1-tt { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; background: #FFF4E5; color: #B45309; }
-.q1-tt.chot { background: #E6F4EA; color: #137333; }
-.q1-buoc { display: flex; align-items: center; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
-.q1-buoc i { color: #94A3B8; font-style: normal; font-size: 18px; }
-.q1-b { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid #CBD5E1; border-radius: 10px; background: #fff; cursor: pointer; }
-.q1-b span { width: 24px; height: 24px; border-radius: 50%; background: #E2E8F0; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
-.q1-b small { color: #64748B; }
-.q1-b.on { border-color: #2563EB; background: #EFF6FF; }
-.q1-b.on span { background: #2563EB; color: #fff; }
-.q1-chip { border: 1px solid #CBD5E1; background: #fff; border-radius: 14px; padding: 3px 10px; cursor: pointer; font-size: 12px; }
-.q1-chip.on { background: #1E3A8A; color: #fff; border-color: #1E3A8A; }
-.q1-tim { padding: 5px 8px; min-width: 240px; border: 1px solid #CBD5E1; border-radius: 6px; }
-.q1-bang { max-height: 70vh; }
-.q1-bang table { font-size: 12px; border-collapse: collapse; }
-.q1-bang th { position: sticky; top: 0; background: #F1F5F9; z-index: 1; white-space: nowrap; }
-.q1-bang td, .q1-bang th { padding: 4px 6px; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
-.q1-bang td.num { text-align: right; white-space: nowrap; }
-.q1-w { min-width: 180px; max-width: 320px; }
-.q1-so { width: 72px; text-align: right; padding: 2px 4px; border: 1px solid #CBD5E1; border-radius: 4px; }
-.q1-thieu { background: #FFFF00; border-color: #F59E0B; }
-.q1-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: rgba(255,255,255,.7); border: 1px solid #94A3B8; margin: 1px 0; white-space: nowrap; }
-.q1-ck { color: #B45309; font-size: 11px; }
-.q1-sua { color: #2563EB; font-size: 11px; font-weight: 700; }
-.q1-bo { opacity: .45; text-decoration: line-through; }
-.q1-doi { outline: 2px solid #F59E0B; }
-.q1-con { background: #F8FAFC; font-weight: 700; }
-.q1-am { color: #C00000; }
-.q1-gps { background: #E8F1FB; color: #1F4E79; }
-.q1-gps::placeholder { color: #2E75B6; opacity: 1; }
-.q1-duong { color: #137333; }
-.q1-tong td { font-weight: 700; background: #F2F2F2; }
-.q1-nhom { font-weight: 700; margin: 14px 0 6px; color: #1E3A8A; }
-.q1-ds { list-style: none; padding: 0; } .q1-ds li { padding: 4px 0; } .q1-okl { color: #137333; } .q1-chua { color: #B45309; }
+/* 22/12/2026: Quyết toán dầu Đội 1 (qt1.js) */
+/* Quyết toán dầu Đội 1 – trang 3 bước (23/12/2026). Màu riêng khai trong #qt1Root để không đụng trang khác. */
+#qt1Root { --brand:#0B6FA4; --ink:#0F172A; --ink2:#334155; --mo:#5B6B80; --ke:#E1E7EF; --ke2:#C3CEDB; --nen:#F4F6F9; --tot:#15803D; --do:#C81E1E; --vang:#FFF6DF; font-size:14px; line-height:1.45; }
+#qt1Root * { min-width:0; }
+#qt1Root button,#qt1Root input,#qt1Root select{font:inherit;color:inherit}#qt1Root :focus-visible{outline:2px solid #2E9BD6;outline-offset:1px}
+#qt1Root h3{font-size:17px;margin:0}#qt1Root h4{font-size:14px;margin:2px 0}#qt1Root p{margin:2px 0}#qt1Root small{display:block;font-size:12px;color:var(--mo)}
+.q1-thanh{position:sticky;top:0;z-index:20;background:var(--nen);padding:6px 0 0}.q1-hang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.q1-gian{flex:1}
+.q1-mo{color:var(--mo);font-size:13px}.q1-do{color:var(--do)!important}#qt1Root .tot{color:var(--tot)!important}.q1-xanh{color:var(--brand)!important}
+.q1-nhan{background:var(--vang);color:#8A5200;border-radius:5px;padding:2px 8px;font-size:13px;font-weight:600}.q1-nhan.tot{background:#E5F5EA}
+.q1-nut{min-height:34px;padding:0 12px;border:1px solid var(--ke2);background:#fff;border-radius:7px;cursor:pointer;white-space:nowrap}.q1-nut:hover:enabled{border-color:var(--brand)}.q1-nut:disabled{opacity:.45;cursor:default}
+#qt1Root .q1-nut.chinh{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}.q1-link{border:0;background:none;padding:2px 0;color:var(--brand)!important;text-decoration:underline;cursor:pointer}
+#qt1Root select{min-height:34px;border:1px solid var(--ke2);border-radius:7px;background:#fff;padding:0 8px;max-width:100%}.q1-ky{font-weight:600}
+.q1-tabs{display:flex;gap:4px;margin-top:10px;border-bottom:1px solid var(--ke2)}.q1-tabs button{border:0;background:none;padding:8px 14px 9px;cursor:pointer;border-bottom:3px solid transparent;display:flex;gap:8px;align-items:baseline;margin-bottom:-1px}.q1-tabs b{font-weight:600;color:var(--ink2)}.q1-tabs .on{border-color:var(--brand)}.q1-tabs .on b{color:var(--brand)}
+.q1-note{color:var(--mo);margin:12px 0!important;max-width:90ch}.q1-dau{margin:12px 0}
+.q1-chon{display:flex;border:1px solid var(--ke2);border-radius:7px;overflow:hidden;background:#fff}.q1-chon button{border:0;background:none;min-height:32px;padding:0 12px;cursor:pointer;border-right:1px solid var(--ke)}.q1-chon .on{background:#E3F1F9;color:var(--brand);font-weight:600}
+.q1-viec{background:#fff;border:1px solid var(--ke);border-radius:9px;padding:12px 14px;margin:0 0 10px}.q1-viec.gap{border-color:#E0A030;background:#FFFCF4}.q1-viec header{display:flex;justify-content:space-between;gap:10px 20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}.q1-viec header>div:first-child{flex:1 1 320px}.q1-viec p{color:var(--mo);font-size:13px}
+.q1-viec.gon{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;padding:7px 14px;background:#FAFBFD;min-height:42px}
+.q1-bang{overflow-x:auto}.q1-bang.dinh{overflow:visible;background:#fff;border:1px solid var(--ke);border-radius:9px}
+#qt1Root table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}#qt1Root th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mo);padding:7px 8px;border-bottom:1px solid var(--ke);background:#fff;position:static;white-space:nowrap}#qt1Root td{padding:7px 8px;border-bottom:1px solid var(--ke);vertical-align:top;color:var(--ink)}#qt1Root .num{text-align:right;white-space:nowrap}
+#qt1Root tbody tr:last-child td{border-bottom:0}#qt1Root .q1-bang.dinh>table>thead>tr>th{position:sticky;top:89px;z-index:5;background:#F0F4F8}#qt1Root tfoot td{font-weight:700;background:#F0F4F8;border-top:1px solid var(--ke2)}
+.q1-xe{cursor:pointer}.q1-xe:hover td,.q1-xe.mo td{background:#F2F8FC}.q1-xe b{white-space:nowrap}.q1-xe small{padding-left:18px}.q1-mui{font-style:normal;display:inline-block;width:18px;color:var(--brand)}.q1-ct>td{background:#F8FBFD;padding:10px 14px 14px!important}.q1-cb td{color:#8A5200!important;background:var(--vang);font-size:13px}.q1-gc{max-width:180px}
+.q1-rong{min-width:210px}#qt1Root .bo td{opacity:.5}.q1-tay{display:inline-block;font-size:12px;color:#8A5200;background:var(--vang);border-radius:4px;padding:0 6px;margin-top:3px}
+.q1-o{display:inline-block}.q1-o small{max-width:150px;white-space:normal;text-align:left}#qt1Root input[type=text]{border:1px solid var(--ke2);border-radius:6px;background:#fff;padding:0 8px;min-height:32px}#qt1Root .q1-so{width:92px;text-align:right}#qt1Root input:disabled{background:#F3F5F8;color:var(--mo)}#qt1Root input.sai{border-color:var(--do);background:#FFF3F3}#qt1Root input.thieu{border-color:#D98A00;background:#FFF6DF}#qt1Root input.gps{background:#E3F1F9;border-color:#8CC3E3}
+.q1-tick{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;min-height:32px;cursor:pointer;font-size:13px}.q1-tick input{width:17px;height:17px;margin:0;accent-color:var(--brand)}
+.q1-form{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:10px}.q1-form label{font-size:13px;color:var(--ink2);display:grid;gap:3px;align-content:start}.q1-form .dai{flex:1 1 220px}.q1-form .dai .q1-o,.q1-form .dai input{width:100%}#qt1Root .q1-form .q1-so{width:120px}.q1-form.tinh{margin:0;gap:8px 28px}.q1-form.tinh div{font-size:13px;color:var(--mo)}.q1-form.tinh b{display:block;color:var(--ink);font-size:15px}
+#qt1Root .q1-loai{font-size:13px;background:#fff;border:1px solid var(--ke)}#qt1Root .q1-loai th{white-space:normal;vertical-align:bottom}#qt1Root .q1-loai .q1-tong td{font-weight:600}
+.q1-kpi{display:flex;flex-wrap:wrap;gap:10px 34px;margin:14px 0}.q1-kpi span{display:block;color:var(--mo);font-size:13px}.q1-kpi b{font-size:20px;font-weight:650;white-space:nowrap}
+.q1-chot{margin-top:14px;background:#fff;border:1px solid var(--ke2);border-radius:9px;padding:14px;display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:flex-end}.q1-chot ul,.q1-hop ul{margin:4px 0;padding-left:18px}.q1-giua{display:block;margin:12px auto}
+.q1-nen{position:fixed;inset:0;z-index:5000;background:rgba(15,23,42,.4);display:grid;place-items:center;padding:16px}.q1-hop{background:#fff;border-radius:11px;width:min(480px,100%);max-height:88vh;display:flex;flex-direction:column}.q1-hop.rong{width:min(980px,100%)}.q1-hop header,.q1-hop footer{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ke)}.q1-hop footer{border:0;border-top:1px solid var(--ke);justify-content:flex-end;flex-wrap:wrap}.q1-hop footer .q1-chu{flex:1 1 200px}.q1-cuon{padding:12px 16px;overflow:auto}.q1-hop label input{display:block;width:100%;margin-top:4px}.q1-luuy{background:var(--vang);color:#7A4800;padding:7px 10px;border-radius:6px;margin-bottom:10px!important}#qt1Root .q1-dm th{white-space:normal}#qt1Root .q1-dm td{padding:4px}#qt1Root .q1-dm .q1-so{width:62px}
+@media(max-width:760px){.q1-ct .q1-bang{max-width:calc(100vw - 92px)}#qt1Root .q1-lenh thead{display:none}#qt1Root .q1-lenh tr{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ke)}#qt1Root .q1-lenh td{border:0;padding:2px 4px}.q1-lenh .q1-rong{flex:1 1 100%;min-width:0}.p2{display:none!important}.q1-thanh{position:static}.q1-tabs{overflow-x:auto}.q1-tabs button{flex:none;display:block;text-align:left;padding:8px 10px}#qt1Root .q1-bang.dinh>table>thead>tr>th{position:static}.q1-kpi b{font-size:17px}#qt1Root input[type=text]{font-size:16px;min-height:40px}.q1-nut{min-height:40px}}
 
 /* ===== 23/12: đọc ảnh giấy tờ tự điền ===== */
 .qt-in.da-goi-y { background: #FEF9C3; border-color: #EAB308; box-shadow: 0 0 0 2px rgba(234,179,8,.18); }
@@ -2943,7 +2938,7 @@ function qtShowTeam(team, fromNav) {
     document.getElementById('qtTeam1Panel').style.display = QT_TEAM === '1' ? 'block' : 'none';
     document.getElementById('qtRoot').style.display = QT_TEAM === '2' ? 'block' : 'none';
     document.getElementById('pageDesc').innerText = QT_TEAM === '1'
-        ? 'Đội 1: quyết toán dầu khoán theo kỳ lương (bản thử): lệnh đôi → km → dầu khoán → kết quả → chốt kỳ.'
+        ? 'Đội 1: quyết toán dầu khoán theo kỳ lương. Kiểm lệnh → Km và dầu khoán → Kết quả và chốt.'
         : TAB_META.ketoan_qt[2];
     if (QT_TEAM === '2') openQuyetToan();
     else if (typeof openQuyetToanDoi1 === 'function') openQuyetToanDoi1();
@@ -7962,313 +7957,348 @@ async function nkXuatExcel() {
 }
 
 // ===================================================================================================
-//  MỤC KẾ TOÁN – QUYẾT TOÁN DẦU ĐỘI 1 (KHOÁN DẦU) – BẢN THỬ (22/12/2026)
-//  Dữ liệu từ cổng CSDL ATS 03 (/qt1/*, cong_api_qt1.py). Trình tự: 1 Lệnh đôi → 2 Km → 3 Dầu khoán → 4 Kết quả → 5 Chốt kỳ.
-//  Cổng tính lại toàn bộ mỗi lần mở / lưu (kỳ chưa chốt); trang chỉ gửi phần người sửa.
+//  KẾ TOÁN – QUYẾT TOÁN DẦU ĐỘI 1 (KHOÁN DẦU) – trang 3 bước, chủ ATT duyệt 23/12/2026
+//  Dữ liệu từ cổng CSDL ATS 03 (/qt1/*, cong_api_qt1.py): cổng tính lại, trang chỉ gửi phần người sửa.
+// 3 bước: 1 Kiểm lệnh → 2 Km và dầu khoán → 3 Kết quả và chốt. Mỗi ô tự lưu; trang chỉ sửa chỗ đổi (q1Khop) nên không mất chỗ cuộn, con trỏ.
 // ===================================================================================================
-const Q1 = { ky: '', data: null, buoc: 1, loc: 'can_kiem', tim: '', sua: {}, suaXe: {}, dang: false, dsKy: [] };
-const Q1_DAU_HIEU = {
-    doi_ghi_chu: ['Đôi theo ghi chú', '#F8CBAD'], doi_nghi: ['Nghi đôi', '#D9C3E9'], cap_lech: ['Cặp lệch X–N', '#BDD7EE'],
-    doi_leader: ['Đôi (2 cont)', '#C6EFCE'], trung: ['Trùng số lệnh', '#FFE699'], nhieu_xe: ['Lệnh nhiều xe', '#FFD966'],
-    doi_cont: ['Dời cont', '#E2EFDA'],
-};
-const q1Esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const q1F = (v, d) => (v == null || v === '' || isNaN(v)) ? '' : Number(v).toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
-const q1Num = v => { if (v === '' || v == null) return null; const x = Number(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(x) ? x : null; };
-const q1Khoa = () => Q1.data && Q1.data.trang_thai === 'da_chot';
-const q1CoSua = () => ['Admin', 'KeToan'].includes(CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role) && !q1Khoa();
-const q1Cho = () => Object.keys(Q1.sua).length + Object.keys(Q1.suaXe).length;
+const Q1 = { ky: '', data: null, tab: 1, loc: 'can', dau: '', tim: '', xeLoc: '', so: 50, mo: {}, vua: {}, cho: {}, loi: {}, undo: [], dsKy: [], tt: '', cuon: {}, hop: null, nhap: {}, tin: '' };
+const Q1_DH = { doi_ghi_chu: 'Đôi theo ghi chú', doi_nghi: 'Nghi đôi', cap_lech: 'Cặp lệch xuất, nhập', doi_leader: 'Đôi, 2 cont', trung: 'Trùng số lệnh', nhieu_xe: 'Lệnh nhiều xe', doi_cont: 'Dời cont' };
+const q1Esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const q1F = (v, d = 0) => v == null || v === '' || isNaN(v) ? '' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: d });
+const q1Dau = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + q1F(Math.abs(v), d);
+// Đọc số kiểu Việt Nam: 1.500 = một nghìn năm trăm; 150,5 và 150.5 = một trăm năm mươi phẩy năm. Sai → NaN (báo ngay tại ô, không lưu).
+function q1So(s) {
+    s = String(s ?? '').trim().replace(/\s/g, '').replace(/−/g, '-');
+    if (!s) return null;
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+    s = s.replace(',', '.');
+    return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+const q1Vai = () => (typeof CURRENT_SESSION_AUTH !== 'undefined' && CURRENT_SESSION_AUTH || {}).role;
+const q1Chot = () => Q1.data?.trang_thai === 'da_chot';
+const q1Sua = () => ['Admin', 'KeToan'].includes(q1Vai()) && !q1Chot();
+let q1Hang = Promise.resolve();
+const q1Key = (...a) => a.join('\u0001');
 
-async function openQuyetToanDoi1() {
-    const root = document.getElementById('qt1Root');
-    if (!root) return;
-    if (!Q1.dsKy.length) {
-        root.innerHTML = '<div class="card"><div class="chart-note">Đang tải danh sách kỳ…</div></div>';
-        const r = await callCsdl('/qt1/ky');
-        if (!r.ok) { root.innerHTML = `<div class="card"><div class="qt-msg err" style="display:block;">${q1Esc(r.message || 'Không tải được.')}</div></div>`; return; }
-        Q1.dsKy = r.ky;
-        Q1.ky = Q1.ky || (r.ky[1] || r.ky[0]).ky;   // mặc định kỳ vừa xong
+// ------------------------------------------------------------------ vẽ: chỉ sửa phần khác, giữ nguyên ô đang gõ và chỗ cuộn
+const q1Ma = n => n.nodeType === 1 ? n.id || n.dataset.id || '' : '';     // dòng có mã thì khớp theo mã, chen thêm dòng không làm mất ô đang gõ
+function q1Khop(cu, moi) {
+    const b = [...moi.childNodes], can = new Set(b.map(q1Ma).filter(Boolean)), co = {};
+    for (const n of cu.childNodes) if (q1Ma(n)) co[q1Ma(n)] = n;
+    let c = cu.firstChild;
+    const bo = () => { const x = c.nextSibling; if (q1Ma(c)) delete co[q1Ma(c)]; c.remove(); c = x; };
+    for (const m of b) {
+        const ma = q1Ma(m);
+        if (ma) { if (co[ma]) while (c && c !== co[ma]) bo(); else { cu.insertBefore(m, c); continue; } }
+        else while (c && q1Ma(c) && !can.has(q1Ma(c))) bo();
+        if (!c || q1Ma(c) !== ma || c.nodeType !== m.nodeType || c.nodeName !== m.nodeName) { cu.insertBefore(m, c); if (c && ma) bo(); continue; }
+        q1KhopNut(c, m); c = c.nextSibling;
     }
+    while (c) bo();
+}
+function q1KhopNut(c, m) {
+    if (c.nodeType === 3) { if (c.data !== m.data) c.data = m.data; return; }
+    if (c.nodeType !== 1) return;
+    const dangGo = c === document.activeElement && c.type === 'text' && c.dataset.k === m.dataset.k;
+    for (const t of [...c.attributes]) if (!m.hasAttribute(t.name)) c.removeAttribute(t.name);
+    for (const t of m.attributes) if (c.getAttribute(t.name) !== t.value) c.setAttribute(t.name, t.value);
+    if (c.nodeName === 'INPUT') { if (c.type === 'checkbox') c.checked = m.hasAttribute('checked'); else if (!dangGo) c.value = m.getAttribute('value') || ''; }
+    q1Khop(c, m);
+    if (c.nodeName === 'SELECT') c.value = m.value;
+}
+function q1Ve() {
+    const goc = document.getElementById('qt1Root'); if (!goc) return;
+    const t = document.createElement('div');
+    t.innerHTML = q1Thanh() + (Q1.data ? `<div id="q1Than${Q1.tab}">${[null, q1B1, q1B2, q1B3][Q1.tab](Q1.data)}</div>` : `<p class="q1-note">${q1Esc(Q1.tin || 'Đang tải…')}</p>`) + q1Hop();
+    q1Khop(goc, t);
+}
+
+// ------------------------------------------------------------------ tải và lưu
+async function q1Goi(p, o) { try { return await callCsdl(p, o); } catch (e) { return { ok: false, message: (e && e.message) || 'Mất kết nối tới máy chủ.' }; } }
+const q1DangDo = () => Object.keys(Q1.cho).length + Object.keys(Q1.loi).length;
+addEventListener('beforeunload', e => { if (q1DangDo()) { e.preventDefault(); e.returnValue = ''; } });
+async function openQuyetToanDoi1() {
+    const goc = document.getElementById('qt1Root');
+    if (!goc.dataset.gan) { goc.dataset.gan = 1; goc.addEventListener('change', q1Doi); goc.addEventListener('click', q1Bam); goc.addEventListener('input', q1Go); goc.addEventListener('keydown', q1Phim); }
+    if (Q1.data) return q1Ve();                       // quay lại từ tab khác: giữ nguyên chỗ đang làm
+    q1Ve();
+    const r = await q1Goi('/qt1/ky');
+    if (!r.ok) { Q1.tin = r.message || 'Không tải được danh sách kỳ.'; return q1Ve(); }
+    Q1.dsKy = r.ky; Q1.ky = (r.ky[1] || r.ky[0]).ky;
     await q1Tai();
 }
-
-async function q1Tai(thongBao) {
-    const root = document.getElementById('qt1Root');
-    Q1.dang = true; q1Ve(thongBao || 'Đang tính lại từ Leader / GPS / Dibee…');
-    const r = await callCsdl('/qt1/ky/' + encodeURIComponent(Q1.ky));
-    Q1.dang = false;
-    if (!r.ok) { Q1.data = null; root.innerHTML = q1Thanh() + `<div class="qt-msg err" style="display:block;">${q1Esc(r.message || 'Không tải được.')}</div>`; return; }
-    Q1.data = r; Q1.sua = {}; Q1.suaXe = {};
-    q1Ve();
+function q1Tai() {       // xếp sau các lần lưu đang chạy, để số cũ không đè số vừa lưu
+    const ky = Q1.ky; Q1.tt = 'tai'; q1Ve();
+    return q1Hang = q1Hang.then(async () => {
+        const r = await q1Goi('/qt1/ky/' + ky);
+        if (ky !== Q1.ky) return;
+        Q1.tt = Object.keys(Q1.loi).length ? 'loi' : '';
+        if (r.ok) Q1.data = r; else { Q1.tin = r.message || 'Không tải được dữ liệu.'; if (Q1.data) Q1.hop = { loai: 'tin', tin: Q1.tin }; }
+        q1Ve();
+    });
+}
+// ds = [{duong, than, khoa:[key], ten}] ; nguoc = cùng dạng để hoàn tác
+function q1Gui(ds, nguoc, ten) {
+    const ky = Q1.ky;
+    ds.forEach(v => (v.o || []).forEach(([k, x]) => { Q1.cho[k] = x; delete Q1.loi[k]; }));
+    Q1.tt = 'luu'; q1Ve();
+    return q1Hang = q1Hang.then(async () => {
+        let ok = true;
+        for (const v of ds) {
+            const r = await q1Goi(v.duong, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ ky }, v.than)) });
+            (v.o || []).forEach(([k, x]) => { if (Q1.cho[k] === x) delete Q1.cho[k]; if (!r.ok) Q1.loi[k] = { x, tin: r.message || 'Chưa lưu được', lai: v }; });
+            if (r.ok) { if (ky === Q1.ky) Q1.data = r; } else { ok = false; Q1.tin = r.message; if (!(v.o || []).length) Q1.hop = { loai: 'tin', tin: r.message }; }
+        }
+        if (ok && nguoc) { Q1.undo.push({ ds: nguoc, ten }); if (Q1.undo.length > 30) Q1.undo.shift(); }
+        Q1.tt = Object.keys(Q1.loi).length ? 'loi' : 'xong'; Q1.luc = new Date();
+        q1Ve(); return ok;
+    });
+}
+const q1Lenh = khoa => Q1.data.lenh.find(l => l.khoa === khoa);
+const q1Xe = (b, t) => Q1.data.xe.find(x => x.bien_so === b && x.tai_xe === t);
+function q1LuuLenh(ds, ten) {   // ds = [[khoa, {truong: gia tri}]]
+    const goi = x => ({ duong: `/qt1/ky/${Q1.ky}/lenh`, than: { sua: x.map(([khoa, s]) => Object.assign({ khoa }, s)) }, o: x.flatMap(([khoa, s]) => Object.entries(s).map(([f, v]) => [q1Key('l', khoa, f), v])) });
+    const cu = ds.map(([khoa, s]) => [khoa, Object.fromEntries(Object.keys(s).map(f => [f, q1Lenh(khoa).sua[f] ?? null]))]);
+    return q1Gui([goi(ds)], [goi(cu)], ten);
+}
+function q1LuuXe(b, t, f, v) {
+    const goi = x => ({ duong: `/qt1/ky/${Q1.ky}/xe`, than: { sua: [{ bien_so: b, tai_xe: t, [f]: x }] }, o: [[q1Key('x', b, t, f), x]] });
+    return q1Gui([goi(v)], [goi((q1Xe(b, t).sua || {})[f] ?? null)], `${b}`);
 }
 
-async function q1Gui(path, body, msg) {
-    Q1.dang = true; q1Ve(msg || 'Đang lưu…');
-    const r = await callCsdl(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ ky: Q1.ky }, body)) });
-    Q1.dang = false;
-    if (!r.ok) { alert(r.message || 'Lưu không được.'); q1Ve(); return false; }
-    if (r.tong) { Q1.data = r; Q1.sua = {}; Q1.suaXe = {}; }
-    q1Ve(r.message);
-    return true;
+// ------------------------------------------------------------------ ô nhập
+function q1O(k, gt, o = {}) {
+    const l = Q1.loi[k], v = l ? (l.tho ?? l.x) : k in Q1.cho ? Q1.cho[k] : gt;
+    const hien = v == null ? '' : typeof v === 'number' ? q1F(v, 2) : v;
+    return `<span class="q1-o"><input type="text" data-k="${q1Esc(k)}" ${o.chu ? 'data-chu="1"' : 'inputmode="decimal"'} class="${o.chu ? 'q1-chu' : 'q1-so'} ${l ? 'sai' : ''} ${o.c || ''}" value="${q1Esc(hien)}" placeholder="${q1Esc(o.ph || '')}" ${q1Sua() ? '' : 'disabled'} autocomplete="off">${l ? `<small class="q1-do">${q1Esc(l.tin)}</small>` : ''}</span>`;
+}
+function q1Tick(k, gt, nhan, tat) {
+    const v = k in Q1.cho ? Q1.cho[k] : gt;
+    return `<label class="q1-tick"><input type="checkbox" data-k="${q1Esc(k)}" ${v ? 'checked' : ''} ${q1Sua() && !tat ? '' : 'disabled'}>${nhan}</label>`;
+}
+function q1Doi(e) {
+    const el = e.target, k = el.dataset.k;
+    if (el.dataset.s) { const ky0 = Q1.ky; Q1[el.dataset.s] = el.value; Q1.so = 50; if (el.dataset.s === 'ky' && q1DangDo()) { Q1.ky = ky0; Q1.hop = { loai: 'tin', tin: 'Còn ô chưa lưu xong. Sửa ô báo đỏ hoặc bấm Thử lại, rồi đổi kỳ.' }; el.value = ky0; q1Ve(); }
+        else if (el.dataset.s === 'ky') { Q1.data = null; Q1.cuon = {}; Q1.undo = []; Q1.mo = {}; Q1.vua = {}; q1Tai(); } else q1Ve(); return; }
+    if (el.dataset.muc) { Q1.nhap['muc|' + el.dataset.muc] = el.value; Object.keys(Q1.nhap).filter(x => x.startsWith('dm|' + el.dataset.muc + '|')).forEach(x => delete Q1.nhap[x]); return q1Ve(); }
+    if (!k) return;
+    const p = k.split('\u0001'), f = p[p.length - 1];
+    let v = el.type === 'checkbox' ? el.checked : el.dataset.chu ? (el.value.trim() || null) : q1So(el.value);
+    const am = f === 'dc_giao';
+    if (typeof v === 'number' && (isNaN(v) || (!am && v < 0))) {
+        Q1.loi[k] = { tho: el.value, tin: isNaN(v) ? 'Không phải số, ví dụ 150,5' : 'Không nhận số âm' }; Q1.tt = 'loi'; return q1Ve();
+    }
+    if (p[0] === 'l') {
+        const l = q1Lenh(p[1]);
+        if (v === l.tu_dong[f]) v = null;             // bằng số tự động → bỏ sửa tay
+        if ((l.sua[f] ?? null) === v) { delete Q1.loi[k]; return q1Ve(); }
+        q1LuuLenh([[p[1], { [f]: v }]], `lệnh ${l.so_lenh}`);
+    } else if (p[0] === 'x') {
+        if (((q1Xe(p[1], p[2]).sua || {})[f] ?? null) === v) { delete Q1.loi[k]; return q1Ve(); }
+        q1LuuXe(p[1], p[2], f, v);
+    }
+}
+function q1Go(e) {
+    const el = e.target;
+    if (el.dataset.n) Q1.nhap[el.dataset.n] = el.value;      // số đang gõ trong hộp thoại, giữ lại khi trang vẽ lại
+    if (el.dataset.t) { clearTimeout(Q1._t); Q1._t = setTimeout(() => { Q1[el.dataset.t] = el.value; Q1.so = 50; q1Ve(); }, 200); }
+}
+function q1Phim(e) {   // Enter / mũi tên xuống = sang ô nhập kế tiếp
+    if (e.key === 'Escape' && Q1.hop) { Q1.hop = null; Q1.nhap = {}; return q1Ve(); }
+    if (e.key !== 'Enter' || !e.target.matches('input[type=text]')) return;
+    const ds = [...document.querySelectorAll('#qt1Root input[type=text]:not([disabled])')], i = ds.indexOf(e.target);
+    e.preventDefault(); if (ds[i + 1]) { ds[i + 1].focus(); ds[i + 1].select(); } else e.target.blur();
 }
 
-function q1DoiKy(ky) {
-    if (q1Cho() && !confirm('Còn ô chưa lưu – bỏ qua và đổi kỳ?')) { q1Ve(); return; }
-    Q1.ky = ky; Q1.sua = {}; Q1.suaXe = {}; q1Tai();
+// ------------------------------------------------------------------ bấm nút
+function q1Bam(e) {
+    const n = e.target.closest('[data-a]'); if (!n) return;
+    const a = n.dataset.a, v = n.dataset.v;
+    if (a === 'tab') { Q1.cuon[Q1.tab] = scrollY; Q1.tab = +v; Q1.vua = {}; q1Ve(); const dau = document.getElementById('qt1Root').getBoundingClientRect().top + scrollY; scrollTo(0, Q1.cuon[Q1.tab] ?? Math.min(scrollY, dau)); }
+    else if (a === 'loc') { Q1.loc = v; Q1.vua = {}; Q1.so = 50; q1Ve(); }
+    else if (a === 'mo') { Q1.mo[v] = !Q1.mo[v]; q1Ve(); }
+    else if (a === 'them') { Q1.so += 50; q1Ve(); }
+    else if (a === 'tai') q1Tai();
+    else if (a === 'undo') { const u = Q1.undo.pop(); if (u) q1Gui(u.ds); }
+    else if (a === 'lai') { const ds = [...new Set(Object.values(Q1.loi).map(l => l.lai).filter(Boolean))]; if (ds.length) q1Gui(ds); }
+    else if (a === 'dung' || a === 'khongdoi') {
+        const c = q1Viec(Q1.data).find(c => c.id === v); if (!c) return;
+        Q1.vua[v] = 1;
+        q1LuuLenh(c.ds.map(l => [l.khoa, a === 'dung' ? { xac_nhan: true } : { doi: false, km: l.qd === l.tu_dong.km ? null : l.qd, xac_nhan: true }]), `việc của ${c.xe}`);
+    }
+    else if (a === 'xemlai') { const c = q1Viec(Q1.data).find(c => c.id === v); q1LuuLenh(c.ds.map(l => [l.khoa, { xac_nhan: null }]), `việc của ${c.xe}`); }
+    else if (a === 'tudong') q1LuuLenh([[v, { km: null, doi: null, rong: null, bo_qua: null }]], 'về số tự động');
+    else if (a === 'dibee') { const [i, cach] = v.split('|'), c = Q1.data.canh_bao_dibee[i], goi = x => [{ duong: `/qt1/ky/${Q1.ky}/dibee`, than: { khoa: c.khoa, cach: x } }]; q1Gui(goi(cach || null), goi(c.cach || null), 'phiếu Dibee'); }
+    else if (a === 'hop') { Q1.hop = { loai: v, xe: n.dataset.xe }; q1Ve(); if (v === 'mokhoa') document.getElementById('q1Ly').focus(); }
+    else if (a === 'dong') { Q1.hop = null; Q1.nhap = {}; q1Ve(); }
+    else if (a === 'chot') { Q1.hop = null; const t = Q1.data.tong; q1Gui([{ duong: `/qt1/ky/${Q1.ky}/chot`, than: { tien_huong: t.tien_huong, tien_tru: t.tien_tru } }]).then(ok => { if (ok) { Q1.undo = []; q1Ve(); } else q1Tai(); }); }
+    else if (a === 'mokhoa') { const ly = document.getElementById('q1Ly').value.trim(); if (!ly) return document.getElementById('q1Ly').focus(); Q1.hop = null; q1Gui([{ duong: `/qt1/ky/${Q1.ky}/mo-khoa`, than: { ly_do: ly } }]); }
+    else if (a === 'dm') {
+        const o = [...n.closest('tr').querySelectorAll('input')], dm = o.map(x => q1So(x.value)), sai = dm.findIndex(x => Number.isNaN(x) || x < 0 || x > 200);
+        o.forEach((x, i) => x.classList.toggle('sai', i === sai)); if (sai >= 0) return o[sai].focus();
+        const cu = Q1.data.dinh_muc.find(x => x.bien_so === v), muc = +(Q1.nhap['muc|' + v] || cu?.muc || 1), goi = (m, x) => [{ duong: '/qt1/dinh-muc', than: { bien_so: v, muc: m, dm: x } }];
+        q1Gui(goi(muc, dm), cu ? goi(cu.muc, cu.dm) : null, `định mức ${v}`).then(ok => { if (ok) Object.keys(Q1.nhap).filter(x => x === 'muc|' + v || x.startsWith('dm|' + v + '|')).forEach(x => delete Q1.nhap[x]); q1Ve(); });
+    }
+    else if (a === 'kc') {
+        const g = i => document.getElementById(i), km = q1So(g('q1Km').value);
+        if (!g('q1K1').value.trim() || !g('q1K2').value.trim() || !(km >= 0)) return [g('q1K1'), g('q1K2'), g('q1Km')].find(x => !x.value.trim() || x.id === 'q1Km').focus();
+        q1Gui([{ duong: '/qt1/khoang-cach', than: { kho1: g('q1K1').value, kho2: g('q1K2').value, km } }]).then(ok => { if (ok) { Q1.nhap = {}; q1Ve(); } });
+    }
+    else if (a === 'kcxoa') { const c = Q1.data.khoang_cach[v], goi = km => [{ duong: '/qt1/khoang-cach', than: { kho1: c.kho1, kho2: c.kho2, km } }]; q1Gui(goi(null), goi(c.km), 'khoảng cách kho'); }
+    else if (a === 'gps') { const [b, t] = v.split('\u0001'), x = q1Xe(b, t); (x.dung_gps || []).forEach(k => q1LuuXe(b, t, 'dau_' + k, x.dau[k])); }
+    else if (a === 'mocoi') { const m = Q1.data.mo_coi[v], sua = Object.fromEntries(Object.keys(m.sua).map(f => [f, null])); q1Gui([m.loai === 'lenh' ? { duong: `/qt1/ky/${Q1.ky}/lenh`, than: { sua: [Object.assign({ khoa: m.khoa, xac_nhan: null }, sua)] } } : { duong: `/qt1/ky/${Q1.ky}/xe`, than: { sua: [Object.assign({ bien_so: m.bien_so, tai_xe: m.tai_xe }, sua)] } }]); }
+    else if (a === 'excel') q1Excel();
+    else if (a === 'nho') { const l = q1Lenh(v), t = Q1.data.lenh.find(x => x.so_lenh === l.cap_voi && x.bien_so === l.bien_so), km = l.km; q1Gui([{ duong: '/qt1/khoang-cach', than: { kho1: t.den, kho2: l.den, km } }]); }
 }
 
+// ------------------------------------------------------------------ thanh trên cùng
 function q1Thanh() {
-    const d = Q1.data, khoa = q1Khoa();
-    const opts = Q1.dsKy.map(k => `<option value="${k.ky}" ${k.ky === Q1.ky ? 'selected' : ''}>Kỳ ${k.ky.slice(5)}/${k.ky.slice(0, 4)}${k.trang_thai === 'da_chot' ? ' (đã chốt)' : ''}</option>`).join('');
-    return `<div class="card q1-thanh">
-        <div class="q1-hang">
-            <b>Kỳ lương</b> <select onchange="q1DoiKy(this.value)" ${Q1.dang ? 'disabled' : ''}>${opts}</select>
-            ${d ? `<span class="chart-note">${d.tu.split('-').reverse().join('/')} → ${d.den.split('-').reverse().join('/')}</span>
-            <span class="q1-tt ${khoa ? 'chot' : ''}">${khoa ? 'ĐÃ CHỐT' + (d.chot_boi ? ' · ' + q1Esc(d.chot_boi) : '') : 'BẢN NHÁP (thử)'}</span>` : ''}
-            <span style="flex:1"></span>
-            ${q1Cho() ? `<button class="alc-btn-primary" onclick="q1Luu()" ${Q1.dang ? 'disabled' : ''}>Lưu (${q1Cho()})</button>` : ''}
-            <button class="tool-btn" onclick="q1Tai()" ${Q1.dang ? 'disabled' : ''}>Tính lại</button>
-            ${d ? `<button class="tool-btn" onclick="q1Excel()">Xuất Excel</button>` : ''}
-        </div>
-        <div class="chart-note">Bản thử: kế toán thao tác, phát hiện chỗ sai thì ghi lại để chỉnh logic. Số liệu tự lấy từ Leader (lệnh HT), GPS (km theo ngày – cả xe chưa có cảm biến dầu), Dibee (trong hệ thống + đổ ngoài). Xe: Đội 1 · Tròn tua (mức khoán 1 / 2).</div>
-    </div>`;
+    const d = Q1.data, t = d?.tong, nl = Object.keys(Q1.loi).length, viec = d ? q1Viec(d).filter(c => !c.xong).length : 0, ck = d ? q1Con(d) : [];
+    const tt = Q1.tt === 'luu' ? 'Đang lưu…' : Q1.tt === 'tai' ? 'Đang lấy dữ liệu mới…' : nl ? `<b class="q1-do">${nl} ô chưa lưu</b>${Object.values(Q1.loi).some(l => l.lai) ? ' <button class="q1-link" data-a="lai">Thử lại</button>' : ''}` : Q1.luc ? `Đã lưu lúc ${Q1.luc.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}` : 'Tự lưu khi sửa';
+    const tab = [[1, 'Kiểm lệnh', viec ? `${viec} việc` : 'xong', !viec], [2, 'Km và dầu khoán', t ? q1F(t.dau_khoan) + ' L' : '', false], [3, 'Kết quả và chốt', q1Chot() ? 'đã chốt' : ck.length ? `còn ${ck.length} mục` : 'sẵn sàng chốt', q1Chot() || !ck.length]];
+    return `<div class="q1-thanh"><div class="q1-hang">
+        <label class="q1-ky">Kỳ <select data-s="ky">${Q1.dsKy.map(k => `<option value="${k.ky}" ${k.ky === Q1.ky ? 'selected' : ''} ${k.khoa ? 'disabled' : ''}>${k.ky.slice(5)}/${k.ky.slice(0, 4)}</option>`).join('')}</select></label>
+        ${d ? `<span class="q1-mo">${q1Ngay(d.tu)} đến ${q1Ngay(d.den)}</span><span class="q1-nhan ${q1Chot() ? 'tot' : ''}">${q1Chot() ? 'Đã chốt' : 'Bản nháp'}</span>` : ''}
+        <span class="q1-gian"></span><span class="q1-mo" id="q1TT">${tt}</span>
+        <button class="q1-nut" data-a="undo" ${Q1.undo.length && !q1Chot() ? '' : 'disabled'} title="${Q1.undo.length ? 'Hoàn tác: ' + q1Esc(Q1.undo.at(-1).ten) : ''}">Hoàn tác</button>
+        <button class="q1-nut" data-a="tai" title="Lấy lại Leader, GPS, Dibee mới nhất. Số đã sửa tay vẫn giữ.">Cập nhật dữ liệu</button>
+        <button class="q1-nut" data-a="hop" data-v="dm">Định mức</button><button class="q1-nut" data-a="hop" data-v="kc">Khoảng cách kho</button>
+        <button class="q1-nut" data-a="excel">Xuất Excel</button></div>
+      <div class="q1-tabs">${!d ? '' : tab.map(([n, ten, phu, ok]) => `<button data-a="tab" data-v="${n}" class="${Q1.tab === n ? 'on' : ''}"><b>${n}. ${ten}</b><small class="${ok ? 'tot' : ''}">${phu}</small></button>`).join('')}</div></div>`;
 }
+const q1Ngay = s => s.split('-').reverse().slice(0, 2).join('/');
 
-function q1Ve(thongBao) {
-    const root = document.getElementById('qt1Root');
-    if (!root) return;
-    const d = Q1.data;
-    let h = q1Thanh();
-    if (thongBao) h += `<div class="qt-msg ${Q1.dang ? 'info' : 'ok'}" style="display:block;">${q1Esc(thongBao)}</div>`;
-    if (!d) { root.innerHTML = h; return; }
-    const t = d.tong, ckDibee = (d.canh_bao_dibee || []).length;
-    const buoc = [
-        [1, 'Lệnh đôi', t.lenh_can_kiem ? `${t.lenh_can_kiem} cần xem` : '✓'],
-        [2, 'Km', t.lenh_chua_km ? `${t.lenh_chua_km} chưa có km` : '✓'],
-        [3, 'Dầu khoán', q1F(t.dau_khoan) + ' L'],
-        [4, 'Kết quả', ckDibee ? `${ckDibee} cảnh báo` : q1F(t.chenh, 1) + ' L'],
-        [5, 'Chốt kỳ', q1Khoa() ? 'đã chốt' : 'chưa chốt'],
-    ];
-    h += `<div class="q1-buoc">${buoc.map(([n, ten, phu]) => `<button class="q1-b ${Q1.buoc === n ? 'on' : ''}" onclick="Q1.buoc=${n};q1Ve()"><span>${n}</span><b>${ten}</b><small>${q1Esc(phu)}</small></button>`).join('<i>›</i>')}</div>`;
-    h += [null, q1Buoc1, q1Buoc2, q1Buoc3, q1Buoc4, q1Buoc5][Q1.buoc](d);
-    root.innerHTML = h;
-}
-
-// ---------------------------------------------------------------- bước 1: lệnh đôi
-function q1GiaTri(l, f) { const s = Q1.sua[l.khoa]; return s && f in s ? s[f] : l[f]; }
-function q1Dat(khoa, f, v) {
-    const l = Q1.data.lenh.find(x => x.khoa === khoa);
-    Q1.sua[khoa] = Q1.sua[khoa] || {};
-    Q1.sua[khoa][f] = v;
-    if (l && (l[f] === v || (f === 'km' && v === l.tu_dong.km && !('km' in l.sua)))) delete Q1.sua[khoa][f];
-    if (!Object.keys(Q1.sua[khoa]).length) delete Q1.sua[khoa];
-    q1VeThanhLuu();
-}
-function q1VeThanhLuu() { const el = document.querySelector('.q1-thanh'); if (el) el.outerHTML = q1Thanh(); }
-
-function q1Buoc1(d) {
-    const loc = Q1.loc, tim = Q1.tim.trim().toUpperCase();
-    const dem = { can_kiem: 0, tat_ca: d.lenh.length };
-    Object.keys(Q1_DAU_HIEU).forEach(k => dem[k] = 0);
-    d.lenh.forEach(l => { if (l.can_kiem.length && !l.xac_nhan) dem.can_kiem++; l.dau_hieu.forEach(x => dem[x] = (dem[x] || 0) + 1); });
-    const ds = d.lenh.filter(l => (loc === 'tat_ca' || (loc === 'can_kiem' ? (l.can_kiem.length && !l.xac_nhan) : l.dau_hieu.includes(loc)))
-        && (!tim || (l.bien_so + ' ' + l.so_lenh + ' ' + (l.tai_xe || '') + ' ' + (l.den || '')).toUpperCase().includes(tim)));
-    const chip = (k, ten) => `<button class="q1-chip ${loc === k ? 'on' : ''}" onclick="Q1.loc='${k}';q1Ve()">${ten} <b>${dem[k] || 0}</b></button>`;
-    const sua = q1CoSua();
-    let h = `<div class="card"><div class="section-heading">1. Kiểm tra lệnh đôi</div>
-      <div class="chart-note">Hệ thống tự ghép: ghi chú "chung mooc / cặp cổ" (1 lệnh tính đôi, lệnh kia: cùng kho 0 km, khác kho = km kho 1 → kho 2); cùng xe + cùng mooc + cùng điểm đi, HT cách ≤ 60 phút (nghi đôi); 1 lệnh tuyến lên + 1 lệnh tuyến về = cặp lệch (không tính đôi); lệnh H–H: chặng trước không cộng rỗng. Sửa ô nếu sai, tích "Đã xem" khi đã kiểm.</div>
-      <div class="q1-hang">${chip('can_kiem', 'Cần xem')}${Object.entries(Q1_DAU_HIEU).map(([k, v]) => chip(k, v[0])).join('')}${chip('tat_ca', 'Tất cả lệnh')}
-      <input class="q1-tim" placeholder="Tìm xe / số lệnh / tài xế / kho" value="${q1Esc(Q1.tim)}" oninput="Q1.tim=this.value;clearTimeout(Q1._t);Q1._t=setTimeout(q1Ve,300)"></div>
-      <div class="table-scroll-box q1-bang"><table><thead><tr><th>Xe</th><th>Tài xế</th><th>Số lệnh</th><th>HT</th><th>Loại</th><th>Đi → Đến</th><th>Mooc</th><th>Ghi chú điều xe</th><th>QĐ</th><th>Dấu hiệu</th><th>Cặp</th><th>Km tính</th><th>Đôi</th><th>Rỗng về</th><th>Bỏ qua</th><th>Đã xem</th><th>Cách tính / cần xem</th></tr></thead><tbody>`;
-    ds.slice(0, 600).forEach(l => {
-        const mau = l.dau_hieu.length ? (Q1_DAU_HIEU[l.dau_hieu[0]] || [])[1] : '';
-        const km = q1GiaTri(l, 'km'), doi = q1GiaTri(l, 'doi'), rong = q1GiaTri(l, 'rong'), bo = q1GiaTri(l, 'bo_qua'), xn = q1GiaTri(l, 'xac_nhan');
-        const da = Q1.sua[l.khoa] ? ' q1-doi' : '';
-        const k = q1Esc(l.khoa).replace(/'/g, '&#39;');
-        h += `<tr style="${mau ? 'background:' + mau : ''}" class="${bo ? 'q1-bo' : ''}${da}">
-          <td>${q1Esc(l.bien_so)}</td><td>${q1Esc(l.tai_xe)}</td><td>${q1Esc(l.so_lenh)}</td><td>${q1Esc(l.ngay_ht)}</td><td>${q1Esc(l.rh)} · ${q1Esc(l.loai)}</td>
-          <td class="q1-w">${q1Esc(l.di)} → <b>${q1Esc(l.den)}</b></td><td>${q1Esc(l.mooc)}</td><td class="q1-w">${q1Esc(l.ghi_chu_dx)}</td><td class="num">${q1F(l.qd)}</td>
-          <td>${l.dau_hieu.map(x => `<span class="q1-tag">${(Q1_DAU_HIEU[x] || [x])[0]}</span>`).join(' ')}</td><td>${q1Esc(l.cap_voi)}</td>
-          <td><input class="q1-so ${l.nhap_km && km == null ? 'q1-thieu' : ''}" value="${km == null ? '' : km}" ${sua && l.rh === 'H' ? '' : 'disabled'} onchange="q1Dat('${k}','km',q1Num(this.value))" title="Tự động: ${l.tu_dong.km == null ? 'chưa có' : l.tu_dong.km}"></td>
-          <td><input type="checkbox" ${doi ? 'checked' : ''} ${sua && l.rh === 'H' ? '' : 'disabled'} onchange="q1Dat('${k}','doi',this.checked)"></td>
-          <td><input type="checkbox" ${rong ? 'checked' : ''} ${sua && l.rh === 'H' ? '' : 'disabled'} onchange="q1Dat('${k}','rong',this.checked)"></td>
-          <td><input type="checkbox" ${bo ? 'checked' : ''} ${sua ? '' : 'disabled'} onchange="q1Dat('${k}','bo_qua',this.checked)"></td>
-          <td><input type="checkbox" ${xn ? 'checked' : ''} ${sua ? '' : 'disabled'} onchange="q1Dat('${k}','xac_nhan',this.checked)"></td>
-          <td class="q1-w">${l.ly_do.map(q1Esc).join('<br>')}${l.can_kiem.length ? `<div class="q1-ck">${l.can_kiem.map(q1Esc).join('<br>')}</div>` : ''}${Object.keys(l.sua).length ? '<div class="q1-sua">Đã sửa tay</div>' : ''}</td></tr>`;
+// ------------------------------------------------------------------ bước 1: kiểm lệnh (gom theo việc, không theo dòng)
+function q1Viec(d) {
+    const m = new Map();
+    d.lenh.forEach(l => {
+        if (!l.can_kiem.length) return;
+        const cap = l.dau_hieu.includes('doi_nghi') || l.nhap_km, ma = cap ? [l.so_lenh, l.cap_voi].sort().join('-') : l.so_lenh, id = l.bien_so + ' ' + ma;
+        if (!m.has(id)) m.set(id, { id, xe: l.bien_so, tx: l.tai_xe, ds: [], phu: [], loai: '' });
+        const c = m.get(id); c.ds.push(l);
+        if (l.nhap_km) { c.loai = 'km'; c.phu = d.lenh.filter(x => x.so_lenh === l.cap_voi && x.bien_so === l.bien_so && !x.can_kiem.length); }
+        else if (!c.loai) c.loai = l.dau_hieu.includes('doi_nghi') ? 'nghi' : l.dau_hieu.includes('nhieu_xe') ? 'xe' : l.dau_hieu.includes('trung') ? 'trung' : 'ghichu';
     });
-    h += `</tbody></table></div>${ds.length > 600 ? `<div class="chart-note">Hiện 600 / ${ds.length} dòng – lọc hoặc tìm để thu hẹp.</div>` : ''}</div>`;
-    return h;
+    return [...m.values()].map(c => Object.assign(c, { xong: c.ds.every(l => l.xac_nhan) && !c.ds.some(l => l.km == null && l.rh === 'H' && !l.bo_qua) })).sort((a, b) => (b.loai === 'km') - (a.loai === 'km'));
 }
-
-// ---------------------------------------------------------------- bước 2: km
-function q1DatXe(b, tx, f, v) {
-    const k = b + '|' + tx;
-    Q1.suaXe[k] = Q1.suaXe[k] || { bien_so: b, tai_xe: tx };
-    Q1.suaXe[k][f] = v;
-    q1VeThanhLuu();
+const Q1_VIEC = {
+    km: ['Thiếu km từ kho 1 sang kho 2', 'Nhập km giữa hai kho. Chưa có km thì chưa chốt được kỳ.'],
+    nghi: ['Nghi chạy đôi nhưng không có ghi chú', 'Cùng xe, cùng mooc, cùng điểm đi, giao cách nhau không quá 60 phút. Đang tính là lệnh đôi.'],
+    trung: ['Cùng một số lệnh nhưng có nhiều chặng hàng', 'Chặng trước chỉ tính chiều hàng, không cộng chiều rỗng về.'],
+    xe: ['Số lệnh này có ở cả xe khác', 'Xem xe nào thật sự chạy, bỏ qua lệnh ở xe kia.'],
+    ghichu: ['Ghi chú nhắc tới lệnh không tìm thấy', 'Xem lại ghi chú điều xe để biết có chạy đôi hay không.'],
+};
+const q1OL = (l, f, nhan, tat) => q1Tick(q1Key('l', l.khoa, f), l[f], nhan, tat || l.rh !== 'H' && f !== 'bo_qua');
+const q1Tay = l => ['km', 'doi', 'rong', 'bo_qua'].some(f => f in l.sua) ? `<span class="q1-tay">Đã sửa tay</span>${q1Sua() ? ` <button class="q1-link" data-a="tudong" data-v="${q1Esc(l.khoa)}">Về số tự động</button>` : ''}` : '';
+function q1Dong(l, dayDu) {
+    return `<tr data-id="${q1Esc(l.khoa)}" class="${l.bo_qua ? 'bo' : ''}">${dayDu ? `<td><b>${q1Esc(l.bien_so)}</b><small>${q1Ten(l.tai_xe)}</small></td>` : ''}<td><b>${q1Esc(l.so_lenh)}</b><small>${q1Esc(l.ngay_ht)}</small></td>
+      <td class="q1-rong"><span>${q1Esc(l.di)} → <b>${q1Esc(l.den)}</b></span>${l.ghi_chu_dx ? `<small>Ghi chú: ${q1Esc(l.ghi_chu_dx)}</small>` : ''}${dayDu && l.dau_hieu.length ? `<small class="q1-xanh">${l.dau_hieu.map(x => Q1_DH[x]).join(', ')}${l.cap_voi ? ' với ' + q1Esc(l.cap_voi) : ''}</small>` : ''}${q1Tay(l)}</td>
+      <td class="num p2">${q1F(l.qd)}</td><td class="num">${q1O(q1Key('l', l.khoa, 'km'), l.km, { c: l.km == null && l.rh === 'H' ? 'thieu' : '', ph: l.km == null ? 'nhập' : '' })}</td>
+      <td>${q1OL(l, 'doi', 'Đôi')}</td><td>${q1OL(l, 'rong', 'Rỗng về')}</td><td>${q1OL(l, 'bo_qua', 'Bỏ qua')}</td></tr>`;
 }
-function q1XeGT(x, f) { const s = Q1.suaXe[x.bien_so + '|' + x.tai_xe]; return s && f in s ? s[f] : (x.sua || {})[f]; }
-function q1O(x, f, rong, w) {
-    const v = q1XeGT(x, f);
-    return `<input class="q1-so" style="${w ? 'width:' + w : ''}" value="${v == null ? '' : q1Esc(v)}" ${q1CoSua() ? '' : 'disabled'}
-        onchange="q1DatXe('${q1Esc(x.bien_so)}','${q1Esc(x.tai_xe).replace(/'/g, '&#39;')}','${f}',${rong ? 'this.value' : 'q1Num(this.value)'})">`;
-}
-// ô tồn trả / giao xe: chưa nhập tay mà có gợi ý GPS (xe đổi tài xế) -> hiện số GPS mờ trong ô, KT gõ số thật để xác nhận
-function q1OGps(x, f, k) {
-    const g = x.goi_y_gps, dung = (x.dung_gps || []).includes(k);
-    let o = q1O(x, f);
-    if (dung && q1XeGT(x, f) == null) {
-        const v = x.dau[k];
-        o = o.replace('value=""', `value="" placeholder="${q1F(v, 1)} GPS" title="Theo mức dầu GPS cuối ngày bàn giao (${q1Esc((g.ngay || []).join('; '))}). Gõ số thật để xác nhận / sửa."`)
-             .replace('class="q1-so"', 'class="q1-so q1-gps"');
+const q1Ten = s => q1Esc(String(s || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()));
+const Q1_DAU_L = x => `<thead><tr>${x ? '<th>Xe</th>' : ''}<th>Lệnh</th><th>Tuyến</th><th class="num p2">QĐ</th><th class="num">Km tính</th><th colspan="3">Cách tính</th></tr></thead>`;
+function q1B1(d) {
+    const viec = q1Viec(d), con = viec.filter(c => !c.xong), xong = viec.filter(c => c.xong), nut = (k, t) => `<button data-a="loc" data-v="${k}" class="${Q1.loc === k ? 'on' : ''}">${t}</button>`;
+    let h = `<div class="q1-hang q1-dau"><div class="q1-chon">${nut('can', `Cần xem ${con.length}`)}${nut('xong', `Đã xem ${xong.length}`)}${nut('het', `Tất cả ${q1F(d.lenh.length)} lệnh`)}</div>`;
+    if (Q1.loc === 'het') {
+        const s = Q1.tim.trim().toUpperCase(), ds = d.lenh.filter(l => (!Q1.dau || l.dau_hieu.includes(Q1.dau)) && (!s || [l.bien_so, l.so_lenh, l.tai_xe, l.di, l.den].join(' ').toUpperCase().includes(s)));
+        return h + `<input type="text" id="q1Tim" class="q1-chu" data-t="tim" placeholder="Tìm xe, số lệnh, tài xế, kho" value="${q1Esc(Q1.tim)}"><select data-s="dau"><option value="">Mọi dấu hiệu</option>${Object.entries(Q1_DH).map(([k, t]) => `<option value="${k}" ${Q1.dau === k ? 'selected' : ''}>${t} (${d.lenh.filter(l => l.dau_hieu.includes(k)).length})</option>`).join('')}</select><span class="q1-mo">${q1F(ds.length)} lệnh</span></div>
+          ${ds.length ? `<div class="q1-bang"><table class="q1-lenh">${Q1_DAU_L(1)}<tbody>${ds.slice(0, Q1.so).map(l => q1Dong(l, 1)).join('')}</tbody></table></div>${ds.length > Q1.so ? `<button class="q1-nut q1-giua" data-a="them">Xem thêm 50 lệnh, còn ${q1F(ds.length - Q1.so)}</button>` : ''}` : '<p class="q1-note">Không có lệnh nào khớp. Thử bỏ bớt chữ tìm hoặc chọn lại dấu hiệu.</p>'}`;
     }
-    return o;
-}
-function q1Buoc2(d) {
-    let h = `<div class="card"><div class="section-heading">2. Chỉnh số km</div>
-      <div class="chart-note">Km hàng / rỗng theo loại lấy từ lệnh (bước 1). <b>Km định vị</b> = km GPS trong kỳ (chia theo ngày tài xế chạy) + km cộng (mất định vị) − km trừ (không phát sinh). Loại rỗng cuối (VT7 mức 1, VT9 mức 2) = km định vị − các loại còn lại.</div>`;
-    ['1', '2'].forEach(m => {
-        const ds = d.xe.filter(x => String(x.muc) === m);
-        if (!ds.length) return;
-        const nhan = d.nhan[m];
-        h += `<div class="q1-nhom">Mức khoán ${m}</div><div class="table-scroll-box q1-bang"><table><thead><tr><th>Xe</th><th>Tài xế</th><th>Lệnh</th>${nhan.map(n => `<th>${n}</th>`).join('')}<th>Km GPS</th><th>+ Cộng</th><th>− Trừ</th><th>Lý do</th><th>Km định vị</th>${m === '1' ? '<th>VT5 đặc thù (nhập)</th>' : ''}<th>Cảnh báo</th></tr></thead><tbody>`;
-        ds.forEach(x => {
-            h += `<tr><td>${q1Esc(x.bien_so)}</td><td>${q1Esc(x.tai_xe)}</td><td class="num">${x.so_lenh}</td>${x.vt.map((v, i) => `<td class="num ${i === x.vt.length - 1 ? 'q1-con' : ''} ${v < 0 ? 'q1-am' : ''}">${q1F(v)}</td>`).join('')}
-              <td class="num">${q1F(x.km_gps, 2)}</td><td>${q1O(x, 'km_cong')}</td><td>${q1O(x, 'km_tru')}</td><td>${q1O(x, 'ly_do_km', true, '160px')}</td>
-              <td class="num"><b>${q1F(x.km_dinh_vi, 2)}</b></td>${m === '1' ? `<td>${q1O(x, 'km_dac_thu')}</td>` : ''}<td class="q1-w q1-ck">${x.canh_bao.map(q1Esc).join('<br>')}</td></tr>`;
-        });
-        h += '</tbody></table></div>';
-    });
-    const sua = q1CoSua();
-    h += `<div class="q1-nhom">Bảng khoảng cách kho 1 → kho 2 (cặp chung mooc khác kho)</div>
-      <div class="chart-note">Dùng chung mọi kỳ, 2 chiều như nhau. Thêm cặp mới để lần sau tự điền.</div>
-      <div class="table-scroll-box q1-bang" style="max-height:260px"><table><thead><tr><th>Kho 1</th><th>Kho 2</th><th>Km</th><th>Nguồn</th><th></th></tr></thead><tbody>
-      ${d.khoang_cach.map(c => `<tr><td>${q1Esc(c.kho1)}</td><td>${q1Esc(c.kho2)}</td><td class="num">${q1F(c.km, 1)}</td><td>${q1Esc(c.boi || c.nguon)}</td><td>${sua ? `<button class="tool-btn" onclick="q1KC('${q1Esc(c.kho1)}','${q1Esc(c.kho2)}',null)">Xoá</button>` : ''}</td></tr>`).join('')}
-      </tbody></table></div>
-      ${sua ? `<div class="q1-hang"><input id="q1Kho1" placeholder="Kho 1 (đến trước)" style="width:260px"><input id="q1Kho2" placeholder="Kho 2" style="width:260px"><input id="q1KcKm" class="q1-so" placeholder="km"><button class="tool-btn" onclick="q1KC(document.getElementById('q1Kho1').value,document.getElementById('q1Kho2').value,q1Num(document.getElementById('q1KcKm').value))">Thêm / sửa</button></div>` : ''}</div>`;
-    return h;
-}
-function q1KC(k1, k2, km) {
-    if (km == null && !confirm(`Xoá khoảng cách ${k1} ↔ ${k2}?`)) return;
-    q1Gui('/qt1/khoang-cach', { kho1: k1, kho2: k2, km });
+    const ds = Q1.loc === 'xong' ? xong : viec.filter(c => !c.xong || Q1.vua[c.id]);
+    h += `<span class="q1-mo">Các lệnh còn lại trang đã tự ghép đôi và tính km.</span></div>`;
+    if (!ds.length) return h + `<p class="q1-note">${Q1.loc === 'xong' ? 'Chưa kiểm lệnh nào.' : 'Đã kiểm hết. <button class="q1-link" data-a="tab" data-v="2">Sang bước 2</button>'}</p>`;
+    return h + ds.map(c => {
+        const [ten, giai] = Q1_VIEC[c.loai];
+        if (c.xong && Q1.loc === 'can') return `<section class="q1-viec gon" id="v${q1Esc(c.id)}"><b>${q1Esc(c.xe)}</b> <span>${ten}</span> <span class="tot">Đã xem</span>${q1Sua() ? `<button class="q1-link" data-a="xemlai" data-v="${q1Esc(c.id)}">Xem lại</button>` : ''}</section>`;
+        const nho = c.ds.find(l => l.nhap_km && l.km != null && l.sua.km != null);
+        return `<section class="q1-viec ${c.loai === 'km' && !c.xong ? 'gap' : ''}" id="v${q1Esc(c.id)}"><header><div><b>${q1Esc(c.xe)}</b> ${q1Ten(c.tx)}<h4>${ten}</h4><p>${giai}</p></div>
+          <div class="q1-hang">${!q1Sua() ? '' : c.xong ? `<button class="q1-nut" data-a="xemlai" data-v="${q1Esc(c.id)}">Xem lại</button>` : `${c.loai === 'nghi' ? `<button class="q1-nut" data-a="khongdoi" data-v="${q1Esc(c.id)}">Không phải đôi</button>` : ''}<button class="q1-nut chinh" data-a="dung" data-v="${q1Esc(c.id)}" ${c.ds.some(l => l.km == null && l.rh === 'H') ? 'disabled' : ''}>Đúng rồi</button>`}</div></header>
+          <div class="q1-bang"><table class="q1-lenh">${Q1_DAU_L(0)}<tbody>${c.phu.concat(c.ds).map(l => q1Dong(l)).join('')}</tbody></table></div>${nho && q1Sua() ? `<button class="q1-link" data-a="nho" data-v="${q1Esc(nho.khoa)}">Nhớ ${q1F(nho.km, 1)} km giữa hai kho này cho lần sau</button>` : ''}</section>`;
+    }).join('');
 }
 
-// ---------------------------------------------------------------- bước 3: dầu khoán
-function q1Buoc3(d) {
-    let h = `<div class="card"><div class="section-heading">3. Tính dầu khoán</div>
-      <div class="chart-note">Dầu khoán = làm tròn(Σ km từng loại × định mức / 100 + dầu dời cont (2 cont 5 L, 1 cont 2,5 L) + dầu phát sinh khác). Định mức theo xe – sửa ở bảng dưới.</div>`;
-    ['1', '2'].forEach(m => {
-        const ds = d.xe.filter(x => String(x.muc) === m);
-        if (!ds.length) return;
-        const nhan = d.nhan[m];
-        h += `<div class="q1-nhom">Mức khoán ${m} – số lít được hưởng theo loại</div><div class="table-scroll-box q1-bang"><table><thead><tr><th>Xe</th><th>Tài xế</th>${nhan.map(n => `<th>${n}</th>`).join('')}<th>Dời cont</th><th>Phát sinh khác (nhập)</th><th>Dầu khoán</th></tr></thead><tbody>`;
-        let tong = 0;
-        ds.forEach(x => {
-            tong += x.dau_khoan;
-            h += `<tr><td>${q1Esc(x.bien_so)}</td><td>${q1Esc(x.tai_xe)}</td>${x.lit_vt.map((v, i) => `<td class="num" title="${q1F(x.vt[i])} km × ${x.dm[i] == null ? '–' : x.dm[i]}">${q1F(v, 1)}</td>`).join('')}
-              <td class="num">${q1F(x.lit_doi_cont, 1)}</td><td>${q1O(x, 'dau_phat_sinh')}</td><td class="num"><b>${q1F(x.dau_khoan)}</b></td></tr>`;
-        });
-        h += `<tr class="q1-tong"><td colspan="${nhan.length + 4}">Tổng mức ${m}</td><td class="num">${q1F(tong)}</td></tr></tbody></table></div>`;
-    });
-    const sua = q1CoSua();
-    h += `<div class="q1-nhom">Định mức L/100km theo xe</div><div class="table-scroll-box q1-bang"><table><thead><tr><th>Xe</th><th>Mức</th><th>Định mức theo loại (theo thứ tự cột ở trên)</th><th></th></tr></thead><tbody>
-      ${d.dinh_muc.map(x => `<tr><td>${q1Esc(x.bien_so)}</td><td><select id="q1m_${x.bien_so}" ${sua ? '' : 'disabled'}><option ${x.muc === 1 ? 'selected' : ''}>1</option><option ${x.muc === 2 ? 'selected' : ''}>2</option></select></td>
-        <td><input id="q1dm_${x.bien_so}" style="width:330px" value="${(x.dm || []).map(v => v == null ? '' : v).join('; ')}" ${sua ? '' : 'disabled'}></td>
-        <td>${sua ? `<button class="tool-btn" onclick="q1LuuDM('${x.bien_so}')">Lưu</button>` : ''}</td></tr>`).join('')}
-      </tbody></table></div></div>`;
-    return h;
-}
-function q1LuuDM(b) {
-    const muc = +document.getElementById('q1m_' + b).value;
-    const dm = document.getElementById('q1dm_' + b).value.split(';').map(s => q1Num(s.trim()));
-    const ly = prompt(`Lý do đổi định mức xe ${b}:`, '');
-    if (ly === null) return;
-    q1Gui('/qt1/dinh-muc', { bien_so: b, muc, dm, ly_do: ly });
+// ------------------------------------------------------------------ bước 2: km và dầu khoán chung một bảng
+const q1Loai = n => n.replace(/^VT\d+ /, '').replace(/^./, c => c.toUpperCase());
+const q1Cong = (a, i, j) => a.slice(i, j).reduce((x, y) => x + y, 0);
+function q1B2(d) {
+    const t = { h: 0, r: 0, g: 0, v: 0, k: 0 };
+    const than = d.xe.map(x => {
+        const nh = x.muc === 1 ? 5 : 6, kh = q1Cong(x.vt, 0, nh), kr = q1Cong(x.vt, nh), id = q1Key(x.bien_so, x.tai_xe), s = x.sua || {}, mo = Q1.mo['2' + id], dc = (s.km_cong || 0) - (s.km_tru || 0), ox = (f, o) => q1O(q1Key('x', x.bien_so, x.tai_xe, f), s[f], o), n = d.nhan[x.muc];
+        t.h += kh; t.r += kr; t.g += x.km_gps; t.v += x.km_dinh_vi; t.k += x.dau_khoan;
+        return `<tr data-id="${q1Esc(id)}" class="q1-xe ${mo ? 'mo' : ''}" data-a="mo" data-v="${q1Esc('2' + id)}"><td><i class="q1-mui">${mo ? '▾' : '▸'}</i><b>${q1Esc(x.bien_so)}</b><small>${q1Ten(x.tai_xe)}</small></td><td class="p2">Mức ${x.muc}</td><td class="num p2">${x.so_lenh}</td><td class="num">${q1F(kh)}</td><td class="num ${kr < 0 ? 'q1-do' : ''}">${q1F(kr)}</td><td class="num p2">${q1F(x.km_gps)}</td><td class="num p2">${dc ? q1Dau(dc, 1) : ''}</td><td class="num p2">${q1F(x.km_dinh_vi)}</td><td class="num"><b>${q1F(x.dau_khoan)}</b></td></tr>
+          ${x.canh_bao.length ? `<tr data-id="${q1Esc(id)}|cb" class="q1-cb"><td colspan="9">${x.canh_bao.map(q1Esc).join('<br>')}</td></tr>` : ''}
+          ${mo ? `<tr data-id="${q1Esc(id)}|ct" class="q1-ct"><td colspan="9"><div class="q1-bang"><table class="q1-loai"><thead><tr><th></th>${n.map(m => `<th class="num">${q1Esc(q1Loai(m))}</th>`).join('')}<th class="num">Dời cont</th></tr></thead><tbody>
+            <tr><th>Km</th>${x.vt.map(v => `<td class="num ${v < 0 ? 'q1-do' : ''}">${q1F(v)}</td>`).join('')}<td></td></tr><tr><th>Lít/100 km</th>${x.dm.map(v => `<td class="num">${v == null ? '–' : q1F(v, 1)}</td>`).join('')}<td></td></tr><tr class="q1-tong"><th>Lít</th>${x.lit_vt.map(v => `<td class="num">${q1F(v, 1)}</td>`).join('')}<td class="num">${q1F(x.lit_doi_cont, 1)}</td></tr></tbody></table></div>
+            <div class="q1-form"><label>Cộng km mất định vị${ox('km_cong')}</label><label>Trừ km không phát sinh${ox('km_tru')}</label>${x.muc === 1 ? `<label>Km hàng đặc thù${ox('km_dac_thu')}</label>` : ''}<label>Dầu phát sinh khác (L)${ox('dau_phat_sinh')}</label><label class="dai">Lý do${ox('ly_do_km', { chu: 1 })}</label></div></td></tr>` : ''}`;
+    }).join('');
+    return `<p class="q1-note">Km rỗng là phần còn lại: km định vị trừ km hàng. Bấm vào một xe để xem từng loại km, định mức và sửa km.</p>
+      <div class="q1-bang dinh"><table><thead><tr><th>Xe</th><th class="p2">Khoán</th><th class="num p2">Số lệnh</th><th class="num">Km hàng</th><th class="num">Km rỗng</th><th class="num p2">Km GPS</th><th class="num p2">Cộng, trừ</th><th class="num p2">Km định vị</th><th class="num">Dầu khoán (L)</th></tr></thead><tbody>${than}</tbody>
+      <tfoot><tr><td>Tổng ${d.xe.length} xe</td><td class="p2"></td><td class="p2"></td><td class="num">${q1F(t.h)}</td><td class="num">${q1F(t.r)}</td><td class="num p2">${q1F(t.g)}</td><td class="p2"></td><td class="num p2">${q1F(t.v)}</td><td class="num">${q1F(t.k)}</td></tr></tfoot></table></div>`;
 }
 
-// ---------------------------------------------------------------- bước 4: kết quả
-function q1Buoc4(d) {
-    const dg = d.don_gia;
-    let h = `<div class="card"><div class="section-heading">4. Kết quả quyết toán</div>
-      <div class="chart-note">Dầu đã giao = giao xe + đổ ngoài (Dibee) + Hoàng Nguyên + Vân Trúc + khác + HN 276 + chuyển TX ± điều chỉnh. Được thanh toán = tồn bình trả xe + dầu khoán. Chênh > 0 được hưởng, < 0 bị trừ. Đơn giá = bình quân giao dịch Dibee Vân Trúc trong kỳ: <b>${dg ? q1F(dg, 2) + ' đ/L' : 'chưa có'}</b>.</div>`;
-    if ((d.canh_bao_dibee || []).length) h += `<div class="qt-msg warn" style="display:block;">${d.canh_bao_dibee.map(c => `${q1Esc(c.thoi_gian)} · ${q1F(c.so_lit, 1)} L: ${q1Esc(c.noi_dung)} – nếu đúng, ghi −${q1F(c.so_lit, 1)} ở cột Điều chỉnh của ${q1Esc(c.bien_so)} và +${q1F(c.so_lit, 1)} ở ${q1Esc(c.goi_y_xe)}.`).join('<br>')}</div>`;
-    h += `<div class="table-scroll-box q1-bang"><table><thead><tr><th>Xe</th><th>Tài xế</th><th>Giao xe</th><th>Đổ ngoài</th><th>HN cấp</th><th>VT cấp</th><th>Khác</th><th>HN 276</th><th>Chuyển TX</th><th>Điều chỉnh ±</th><th>Đã giao</th><th>Tồn trả xe</th><th>Dầu khoán</th><th>Được TT</th><th>Lít hưởng</th><th>Lít trừ</th><th>Tiền hưởng</th><th>Tiền trừ</th><th>Ghi chú</th></tr></thead><tbody>`;
-    d.xe.forEach(x => {
-        const u = x.dau;
-        h += `<tr><td>${q1Esc(x.bien_so)}</td><td>${q1Esc(x.tai_xe)}</td><td>${q1OGps(x, 'dau_giao_xe', 'giao_xe')}</td><td class="num">${q1F(u.ngoai, 1)}</td><td class="num">${q1F(u.hn, 1)}</td><td class="num">${q1F(u.vt, 1)}</td><td class="num">${q1F(u.khac, 1)}</td>
-          <td>${q1O(x, 'hn276')}</td><td>${q1O(x, 'chuyen_tx')}</td><td>${q1O(x, 'dc_giao')}</td><td class="num">${q1F(x.da_giao, 1)}</td><td>${q1OGps(x, 'dau_ton_tra', 'ton_tra')}</td><td class="num">${q1F(x.dau_khoan)}</td><td class="num">${q1F(x.thanh_toan, 1)}</td>
-          <td class="num q1-duong">${x.chenh > 0 ? q1F(x.chenh, 1) : ''}</td><td class="num q1-am">${x.chenh < 0 ? q1F(x.chenh, 1) : ''}</td>
-          <td class="num q1-duong">${x.tien > 0 ? q1F(x.tien) : ''}</td><td class="num q1-am">${x.tien < 0 ? q1F(x.tien) : ''}</td><td>${q1O(x, 'ghi_chu', true, '160px')}</td></tr>`;
-    });
-    const t = d.tong;
-    h += `<tr class="q1-tong"><td colspan="10">Tổng</td><td class="num">${q1F(t.da_giao, 1)}</td><td></td><td class="num">${q1F(t.dau_khoan)}</td><td></td><td colspan="2" class="num">${q1F(t.chenh, 1)}</td><td class="num q1-duong">${q1F(t.tien_huong)}</td><td class="num q1-am">${q1F(t.tien_tru)}</td><td></td></tr></tbody></table></div>
-      <div class="chart-note">Ô <span class="q1-gps" style="padding:0 4px">xanh</span> = xe đổi tài xế trong kỳ, đang tạm dùng mức dầu trong bình theo GPS cuối ngày bàn giao (tồn trả của tài xế cũ = giao xe của tài xế mới). Gõ số thật vào 1 bên, bên kia tự lấy theo. Xe không có cảm biến: nhập tay.</div>`;
-    const tk = d.xe.filter(x => x.tham_khao);
-    if (tk.length) {
-        h += `<div class="q1-nhom">Tham khảo GPS – không tính vào tiền</div>
-          <div class="chart-note">Chỉ xe có cảm biến dầu. <b>Không vào bình</b> = lít đổ trên Dibee (đổ ngoài + HN + VT + khác) − lít GPS ghi nhận đổ vào bình: phần dầu khoán tài xế giữ lại (Đội 2 dầu công ty: GPS ≈ 97–103% Dibee). <b>Khoán − tiêu hao GPS</b> = dư định mức so với xe chạy thật, dùng khi xem lại định mức.</div>
-          <div class="table-scroll-box q1-bang"><table><thead><tr><th>Xe</th><th>Tài xế</th><th>Đổ Dibee</th><th>GPS ghi đổ</th><th>% vào bình</th><th>Không vào bình</th><th>Tiêu hao GPS</th><th>Dầu khoán</th><th>Khoán − tiêu hao GPS</th></tr></thead><tbody>`;
-        let a = 0, b = 0, c = 0, e = 0;
-        tk.forEach(x => {
-            const k = x.tham_khao, u = x.dau, bom = u.ngoai + u.hn + u.vt + u.khac;
-            a += bom; b += k.gps_do; c += k.tieu_thu_gps; e += x.dau_khoan;
-            h += `<tr><td>${q1Esc(x.bien_so)}</td><td>${q1Esc(x.tai_xe)}</td><td class="num">${q1F(bom, 1)}</td><td class="num">${q1F(k.gps_do, 1)}</td>
-              <td class="num ${k.ty_le != null && k.ty_le < 85 ? 'q1-am' : ''}">${k.ty_le == null ? '' : k.ty_le + '%'}</td><td class="num">${q1F(k.khong_vao_binh, 1)}</td>
-              <td class="num">${q1F(k.tieu_thu_gps, 1)}</td><td class="num">${q1F(x.dau_khoan)}</td><td class="num">${q1F(x.dau_khoan - k.tieu_thu_gps, 1)}</td></tr>`;
-        });
-        h += `<tr class="q1-tong"><td colspan="2">Tổng ${tk.length} dòng</td><td class="num">${q1F(a, 1)}</td><td class="num">${q1F(b, 1)}</td><td class="num">${a ? Math.round(100 * b / a) + '%' : ''}</td><td class="num">${q1F(a - b, 1)}</td><td class="num">${q1F(c, 1)}</td><td class="num">${q1F(e)}</td><td class="num">${q1F(e - c, 1)}</td></tr></tbody></table></div>`;
+// ------------------------------------------------------------------ bước 3: kết quả và chốt
+function q1Con(d) {   // những mục còn phải làm trước khi chốt
+    const v = q1Viec(d).filter(c => !c.xong), kq = [], db = (d.canh_bao_dibee || []).filter(c => !c.cach), cb = d.xe.filter(x => x.canh_bao.length), cg = d.xe.filter(x => (x.canh_bao_giao || []).length);
+    if (d.tong.lenh_chua_km) kq.push({ chan: 1, t: `${d.tong.lenh_chua_km} lệnh chưa có km`, tab: 1 });
+    if (v.length) kq.push({ t: `${v.length} việc ở bước Kiểm lệnh chưa xem`, tab: 1 });
+    if (db.length) kq.push({ t: `${db.length} phiếu Dibee nghi ghi nhầm xe`, tab: 3 });
+    if (cb.length) kq.push({ t: `${cb.length} xe còn cảnh báo: ${cb.map(x => x.bien_so).join(', ')}`, tab: 2 });
+    if (cg.length) kq.push({ t: `Xe đổi tài xế chưa xác nhận số dầu bàn giao: ${[...new Set(cg.map(x => x.bien_so))].join(', ')}`, tab: 3 });
+    if ((d.mo_coi || []).length) kq.push({ t: `${d.mo_coi.length} phần sửa tay không còn khớp lệnh`, tab: 3 });
+    if (!d.don_gia) kq.push({ chan: 1, t: 'Chưa có đơn giá Vân Trúc trong kỳ' });
+    if (new Date(d.den + 'T23:59') > new Date()) kq.push({ t: `Kỳ chưa hết, còn dữ liệu đến ${q1Ngay(d.den)}` });
+    return kq;
+}
+function q1B3(d) {
+    const t = d.tong, con = q1Con(d), sua = q1Sua(), so = (a, b, c = '') => `<div><span>${a}</span><b class="${c}">${b}</b></div>`;
+    const db = (d.canh_bao_dibee || []).map((c, i) => `<section class="q1-viec ${c.cach ? 'gon' : ''}">${c.cach
+        ? `<b>Phiếu Dibee ${q1F(c.so_lit, 1)} L</b> <span>${c.cach === 'chuyen' ? `đã chuyển từ ${q1Esc(c.bien_so)} sang ${q1Esc(c.goi_y_xe)}` : `giữ ở ${q1Esc(c.bien_so)}`}</span>${sua ? `<button class="q1-link" data-a="dibee" data-v="${i}|">Chọn lại</button>` : ''}`
+        : `<header><div><h4>Phiếu Dibee ${q1F(c.so_lit, 1)} L nghi ghi nhầm xe</h4><p>${q1Esc(c.thoi_gian)}: ghi xe ${q1Esc(c.bien_so)}, nhưng tài xế ${q1Ten(c.tai_xe)} chạy xe ${q1Esc(c.goi_y_xe)}.</p></div>${sua ? `<div class="q1-hang"><button class="q1-nut" data-a="dibee" data-v="${i}|giu">Giữ ở ${q1Esc(c.bien_so)}</button><button class="q1-nut chinh" data-a="dibee" data-v="${i}|chuyen">Chuyển sang ${q1Esc(c.goi_y_xe)}</button></div>` : ''}</header>`}</section>`).join('') + (d.mo_coi || []).map((m, i) => `<section class="q1-viec gap"><header><div><h4>Phần sửa tay không còn khớp</h4><p>${q1Esc(m.ten)}: ${Object.entries(m.sua).map(([f, v]) => `${Q1_TEN[f] || f} ${q1Esc(typeof v === 'number' ? q1F(v, 2) : v === true ? 'có' : v === false ? 'không' : v)}`).join(', ')}. Leader đã đổi giờ hoàn thành hoặc tài xế. Nhập lại ở dòng mới, rồi bỏ phần cũ này.</p></div>${sua ? `<button class="q1-nut" data-a="mocoi" data-v="${i}">Bỏ phần cũ</button>` : ''}</header></section>`).join('');
+    const than = d.xe.map(x => {
+        const u = x.dau, id = q1Key(x.bien_so, x.tai_xe), mo = Q1.mo['3' + id], s = x.sua || {}, g = x.tham_khao, gy = x.goi_y_gps, ox = (f, o) => q1O(q1Key('x', x.bien_so, x.tai_xe, f), s[f], o), gps = k => (x.dung_gps || []).includes(k) ? { ph: q1F(u[k], 1) + ' (GPS)', c: 'gps' } : {};
+        return `<tr data-id="${q1Esc(id)}" class="q1-xe ${mo ? 'mo' : ''}" data-a="mo" data-v="${q1Esc('3' + id)}"><td><i class="q1-mui">${mo ? '▾' : '▸'}</i><b>${q1Esc(x.bien_so)}</b><small>${q1Ten(x.tai_xe)}</small></td><td class="num p2">${q1F(x.dau_khoan)}</td><td class="num p2">${q1F(u.ton_tra, 1) === '0' ? '' : q1F(u.ton_tra, 1)}</td><td class="num p2">${q1F(x.da_giao, 1)}</td><td class="num ${x.chenh < 0 ? 'q1-do' : 'tot'}">${q1Dau(x.chenh, 1)}</td><td class="num ${x.chenh < 0 ? 'q1-do' : 'tot'}"><b>${q1Dau(x.tien)}</b></td><td class="p2 q1-gc">${q1Esc(s.ghi_chu)}</td></tr>
+        ${(x.canh_bao_giao || []).length ? `<tr data-id="${q1Esc(id)}|cb" class="q1-cb"><td colspan="7">${x.canh_bao_giao.map(q1Esc).join('<br>')}</td></tr>` : ''}
+        ${mo ? `<tr data-id="${q1Esc(id)}|ct" class="q1-ct"><td colspan="7"><div class="q1-form tinh"><div>Đổ ngoài<b>${q1F(u.ngoai, 1)}</b></div><div>Hoàng Nguyên<b>${q1F(u.hn, 1)}</b></div><div>Vân Trúc<b>${q1F(u.vt, 1)}</b></div>${u.khac ? `<div>Trạm khác<b>${q1F(u.khac, 1)}</b></div>` : ''}${g ? `<div class="q1-tk">GPS ghi đổ vào bình<b>${q1F(g.gps_do)} (${g.ty_le}%)</b></div><div class="q1-tk">Xe tiêu hao theo GPS<b>${q1F(g.tieu_thu_gps)}</b></div>` : '<div class="q1-tk">GPS<b>Xe chưa có cảm biến dầu</b></div>'}</div>
+          ${gy ? `<p class="q1-note">Đổi tài xế ${gy.ngay.map(q1Esc).join('; ')}. ${gy.co_cam_bien ? 'Ô xanh đang tạm lấy mức dầu GPS cuối ngày bàn giao, gõ số thật để thay.' + (sua && (x.dung_gps || []).length ? ` <button class="q1-link" data-a="gps" data-v="${q1Esc(id)}">Dùng luôn số GPS</button>` : '') : 'Xe không có cảm biến dầu, nhập số theo phiếu bàn giao.'}</p>` : ''}
+          <div class="q1-form"><label>Dầu giao xe${ox('dau_giao_xe', gps('giao_xe'))}</label><label>Tồn bình trả xe${ox('dau_ton_tra', gps('ton_tra'))}</label><label>HN 276${ox('hn276')}</label><label>Đã chuyển tài xế${ox('chuyen_tx')}</label><label>Điều chỉnh, cộng hoặc trừ${ox('dc_giao')}</label><label class="dai">Ghi chú, có in ra Excel${ox('ghi_chu', { chu: 1 })}</label></div></td></tr>` : ''}`;
+    }).join('');
+    return `<div class="q1-kpi">${so('Dầu khoán', q1F(t.dau_khoan) + ' L')}${so('Đã giao', q1F(t.da_giao, 1) + ' L')}${so('Tài xế được hưởng', q1F(t.tien_huong) + ' đ', 'tot')}${so('Âm tiền', q1F(Math.abs(t.tien_tru)) + ' đ', 'q1-do')}${so('Đơn giá Vân Trúc', d.don_gia ? q1F(d.don_gia, 2) + ' đ/L' : 'chưa có')}</div>${db}
+      <p class="q1-note">Chênh = tồn bình trả xe + dầu khoán − đã giao. Bấm vào một xe để xem dầu đã giao gồm những gì và nhập số tay.</p>
+      <div class="q1-bang dinh"><table><thead><tr><th>Xe</th><th class="num p2">Dầu khoán</th><th class="num p2">Tồn trả</th><th class="num p2">Đã giao</th><th class="num">Chênh (L)</th><th class="num">Số tiền (đ)</th><th class="p2">Ghi chú</th></tr></thead><tbody>${than}</tbody>
+      <tfoot><tr><td>Tổng ${d.xe.length} xe</td><td class="num p2">${q1F(t.dau_khoan)}</td><td class="p2"></td><td class="num p2">${q1F(t.da_giao, 1)}</td><td class="num">${q1Dau(t.chenh, 1)}</td><td class="num">${q1Dau(t.tien_huong + t.tien_tru)}</td><td class="p2"></td></tr></tfoot></table></div>
+      <section class="q1-chot"><div><h4>${q1Chot() ? 'Kỳ đã chốt' : con.length ? 'Còn lại trước khi chốt' : 'Đã đủ để chốt'}</h4>${q1Chot() ? '<p>Số liệu giữ nguyên, không tính lại nữa.</p>' : con.length ? `<ul>${con.map(c => `<li>${q1Esc(c.t)}${c.chan ? ' <b class="q1-do">(bắt buộc)</b>' : ''}${c.tab && c.tab !== 3 ? ` <button class="q1-link" data-a="tab" data-v="${c.tab}">Tới xem</button>` : ''}</li>`).join('')}</ul>` : '<p>Không còn mục nào cần xem.</p>'}</div>
+      <div class="q1-hang"><button class="q1-nut" data-a="hop" data-v="nk">Nhật ký sửa</button>${q1Chot() ? (q1Vai() === 'Admin' ? '<button class="q1-nut" data-a="hop" data-v="mokhoa">Mở khoá kỳ</button>' : '') : sua ? `<button class="q1-nut chinh" data-a="hop" data-v="chot" ${con.some(c => c.chan) ? 'disabled' : ''}>Chốt kỳ ${Q1.ky.slice(5)}/${Q1.ky.slice(0, 4)}</button>` : ''}</div></section>`;
+}
+
+// ------------------------------------------------------------------ hộp thoại
+const Q1_TEN = { km: 'km', doi: 'đôi', rong: 'rỗng về', bo_qua: 'bỏ qua', xac_nhan: 'đã xem', km_cong: 'cộng km', km_tru: 'trừ km', ly_do_km: 'lý do', km_dac_thu: 'km hàng đặc thù', dau_phat_sinh: 'dầu phát sinh', dau_giao_xe: 'dầu giao xe', dau_ton_tra: 'tồn bình trả xe', hn276: 'HN 276', chuyen_tx: 'đã chuyển tài xế', dc_giao: 'điều chỉnh', ghi_chu: 'ghi chú' };
+const Q1_GT = { True: 'có', False: 'không', nhap: 'bản nháp', da_chot: 'đã chốt', chuyen: 'chuyển xe', giu: 'giữ như Dibee' };
+const q1Luc = s => { const d = new Date(s), h = x => String(x).padStart(2, '0'); return `${h(d.getDate())}/${h(d.getMonth() + 1)} ${h(d.getHours())}:${h(d.getMinutes())}`; };
+const q1Nk = v => v == null ? 'tự động' : Q1_GT[v] || (/^-?\d+\.\d+$/.test(v) ? q1F(+v, 2) : /^\{"muc"/.test(v) ? (x => `mức ${x.muc}: ${(x.dm || []).map(y => y ?? '–').join('; ')}`)(JSON.parse(v)) : v);
+function q1Hop() {
+    const h = Q1.hop, d = Q1.data; if (!h || !d) return '';
+    const khung = (t, th, ch = '', rong) => `<div class="q1-nen" id="q1Hop${h.loai}"><div class="q1-hop ${rong ? 'rong' : ''}"><header><h3>${t}</h3><button class="q1-nut" data-a="dong">Đóng</button></header><div class="q1-cuon">${th}</div>${ch ? `<footer>${ch}</footer>` : ''}</div></div>`, sua = q1Sua();
+    if (h.loai === 'tin') return khung('Chưa làm được', `<p>${q1Esc(h.tin)}</p>`);
+    if (h.loai === 'nk') return khung('Nhật ký sửa', (d.nhat_ky || []).length ? `<div class="q1-bang"><table><thead><tr><th>Lúc</th><th>Người</th><th>Sửa gì</th><th>Cũ</th><th>Mới</th></tr></thead><tbody>${d.nhat_ky.map(n => `<tr><td>${q1Luc(n.luc)}</td><td>${q1Esc(n.nguoi)}</td><td>${q1Esc(String(n.doi_tuong || '').replace(/^lenh /, 'lệnh ').replace(/^./, c => c.toUpperCase()))}, ${q1Esc(Q1_TEN[n.truong] || n.truong)}${n.ly_do ? `<small>${q1Esc(n.ly_do)}</small>` : ''}</td><td>${q1Esc(q1Nk(n.cu))}</td><td>${q1Esc(n.moi == null && n.doi_tuong === 'khoảng cách' ? 'đã xoá' : q1Nk(n.moi))}</td></tr>`).join('')}</tbody></table></div>` : '<p>Kỳ này chưa ai sửa gì.</p>', '', 1);
+    if (h.loai === 'chot') { const con = q1Con(d); return khung(`Chốt kỳ ${Q1.ky.slice(5)}/${Q1.ky.slice(0, 4)}?`, `<p>${d.xe.length} xe, tài xế được hưởng <b>${q1F(d.tong.tien_huong)} đ</b>, âm tiền <b>${q1F(Math.abs(d.tong.tien_tru))} đ</b>.</p>${con.length ? `<p>Vẫn còn mục chưa xem:</p><ul>${con.map(c => `<li>${q1Esc(c.t)}</li>`).join('')}</ul>` : ''}<p>Sau khi chốt, số liệu không tính lại nữa. Chỉ Quản trị viên mở khoá được.</p>`, `<button class="q1-nut chinh" data-a="chot">${con.length ? 'Vẫn chốt' : 'Chốt kỳ'}</button>`); }
+    if (h.loai === 'mokhoa') return khung('Mở khoá kỳ', `<p>Số đã sửa tay vẫn giữ. Trang sẽ tính lại theo dữ liệu mới nhất, xong phải chốt lại.</p><label>Lý do mở khoá<input type="text" id="q1Ly" class="q1-chu" data-n="ly" value="${q1Esc(Q1.nhap.ly)}"></label>`, '<button class="q1-nut chinh" data-a="mokhoa">Mở khoá</button>');
+    const chung = '<p class="q1-luuy">Dùng chung cho mọi kỳ chưa chốt. Sửa ở đây thì các kỳ đó đều tính lại.</p>';
+    if (h.loai === 'dm') {
+        const ds = d.dinh_muc.concat([...new Set(d.xe.map(x => x.bien_so))].filter(b => !d.dinh_muc.some(x => x.bien_so === b)).map(b => ({ bien_so: b, muc: 0, dm: [] })));
+        const hang = x => { const m = +(Q1.nhap['muc|' + x.bien_so] || x.muc || 1), doi = m !== x.muc, b = q1Esc(x.bien_so); return { m, h: `<tr data-id="dm${b}"><td><b>${b}</b>${x.muc ? '' : '<small class="q1-do">chưa có định mức</small>'}</td><td><select data-muc="${b}" ${sua ? '' : 'disabled'}><option value="1" ${m === 1 ? 'selected' : ''}>1</option><option value="2" ${m === 2 ? 'selected' : ''}>2</option></select></td>${d.nhan[m].map((_, i) => { const k = `dm|${x.bien_so}|${i}`, v = doi ? null : x.dm[i]; return `<td><input type="text" inputmode="decimal" class="q1-so" data-n="${q1Esc(k)}" value="${q1Esc(Q1.nhap[k] ?? (v == null ? '' : q1F(v, 1)))}" ${sua ? '' : 'disabled'}></td>`; }).join('')}<td>${sua ? `<button class="q1-nut" data-a="dm" data-v="${b}">Lưu</button>` : ''}</td></tr>` }; };
+        const hs = ds.map(hang);
+        return khung('Định mức lít/100 km theo xe', chung + [1, 2].map(m => `<h4>Mức khoán ${m}</h4><div class="q1-bang"><table class="q1-dm"><thead><tr><th>Xe</th><th>Mức</th>${d.nhan[m].map(n => `<th>${q1Esc(q1Loai(n))}</th>`).join('')}<th></th></tr></thead><tbody>${hs.filter(x => x.m === m).map(x => x.h).join('')}</tbody></table></div>`).join(''), '', 1);
     }
-    h += '</div>';
-    return h;
-}
-
-// ---------------------------------------------------------------- bước 5: chốt
-function q1Buoc5(d) {
-    const t = d.tong, khoa = q1Khoa(), canhBaoXe = d.xe.filter(x => x.canh_bao.length);
-    const muc = (ok, s) => `<li class="${ok ? 'q1-okl' : 'q1-chua'}">${ok ? '✓' : '•'} ${s}</li>`;
-    let h = `<div class="card"><div class="section-heading">5. Chốt kỳ</div><ul class="q1-ds">
-      ${muc(!t.lenh_can_kiem, `Lệnh cần xem chưa tích "Đã xem": <b>${t.lenh_can_kiem}</b>`)}
-      ${muc(!t.lenh_chua_km, `Lệnh chưa có km: <b>${t.lenh_chua_km}</b> (bắt buộc = 0)`)}
-      ${muc(!canhBaoXe.length, `Xe còn cảnh báo: <b>${canhBaoXe.length}</b>${canhBaoXe.length ? ' – ' + canhBaoXe.map(x => q1Esc(x.bien_so)).join(', ') : ''}`)}
-      ${muc(!(d.canh_bao_dibee || []).length, `Cảnh báo Dibee (biển số / tài xế lệch): <b>${(d.canh_bao_dibee || []).length}</b>`)}
-      ${muc(!t.xe_dung_gps, `Dòng đổi tài xế đang dùng mức dầu GPS (chưa gõ số thật): <b>${t.xe_dung_gps || 0}</b> – không bắt buộc`)}
-      ${muc(!t.doi_tx_thieu_gps, `Dòng đổi tài xế xe không cảm biến chưa nhập tồn trả / giao xe: <b>${t.doi_tx_thieu_gps || 0}</b>`)}
-      ${muc(!!d.don_gia, `Đơn giá Vân Trúc: <b>${d.don_gia ? q1F(d.don_gia, 2) : 'chưa có'}</b>`)}
-      </ul>
-      <div class="chart-note">Chốt: lưu nguyên kết quả hiện tại, không tính lại nữa (Leader / GPS / Dibee về sau có đổi cũng không ảnh hưởng). Mở khoá: chỉ Quản trị viên, bắt buộc ghi lý do.</div>
-      <div class="q1-hang">${khoa
-        ? (CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.role === 'Admin' ? `<button class="tool-btn" onclick="q1MoKhoa()">Mở khoá kỳ</button>` : '<span class="chart-note">Kỳ đã chốt.</span>')
-        : (q1CoSua() ? `<button class="alc-btn-primary" onclick="q1Chot()" ${t.lenh_chua_km ? 'disabled' : ''}>Chốt kỳ ${q1Esc(Q1.ky)}</button>` : '')}</div>
-      <div class="q1-nhom">Nhật ký sửa (100 dòng gần nhất)</div><div class="table-scroll-box q1-bang" style="max-height:320px"><table><thead><tr><th>Lúc</th><th>Người</th><th>Đối tượng</th><th>Trường</th><th>Cũ</th><th>Mới</th><th>Lý do</th></tr></thead><tbody>
-      ${(d.nhat_ky || []).map(n => `<tr><td>${new Date(n.luc).toLocaleString('vi-VN')}</td><td>${q1Esc(n.nguoi)}</td><td>${q1Esc(n.doi_tuong)}</td><td>${q1Esc(n.truong)}</td><td>${q1Esc(n.cu)}</td><td>${q1Esc(n.moi)}</td><td>${q1Esc(n.ly_do)}</td></tr>`).join('')}
-      </tbody></table></div></div>`;
-    return h;
-}
-function q1Chot() {
-    if (q1Cho()) { alert('Còn ô chưa lưu – bấm Lưu trước.'); return; }
-    if (!confirm(`Chốt kỳ ${Q1.ky}? Sau khi chốt, số liệu không tính lại nữa.`)) return;
-    q1Gui('/qt1/ky/' + Q1.ky + '/chot', {}, 'Đang chốt…');
-}
-function q1MoKhoa() {
-    const ly = prompt('Lý do mở khoá kỳ ' + Q1.ky + ':', '');
-    if (!ly) return;
-    q1Gui('/qt1/ky/' + Q1.ky + '/mo-khoa', { ly_do: ly }, 'Đang mở khoá…');
-}
-
-async function q1Luu() {
-    const lenh = Object.entries(Q1.sua).map(([khoa, s]) => Object.assign({ khoa }, s));
-    const xe = Object.values(Q1.suaXe);
-    let ly = '';
-    if (lenh.some(s => 'km' in s || 'doi' in s || 'rong' in s || 'bo_qua' in s) || xe.length) {
-        ly = prompt('Ghi chú / lý do sửa (ghi nhật ký, có thể để trống):', '');
-        if (ly === null) return;
-    }
-    if (lenh.length && !(await q1Gui('/qt1/ky/' + Q1.ky + '/lenh', { sua: lenh, ly_do: ly }, `Đang lưu ${lenh.length} lệnh…`))) return;
-    if (xe.length) await q1Gui('/qt1/ky/' + Q1.ky + '/xe', { sua: xe, ly_do: ly }, `Đang lưu ${xe.length} dòng xe…`);
+    if (h.loai === 'kc') return khung('Khoảng cách giữa hai kho', chung + `<p>Dùng khi hai lệnh đi chung mooc nhưng giao khác kho. Hai chiều như nhau.</p><div class="q1-bang"><table><thead><tr><th>Kho 1</th><th>Kho 2</th><th class="num">Km</th><th></th></tr></thead><tbody>${d.khoang_cach.map((c, i) => `<tr><td>${q1Esc(c.kho1)}</td><td>${q1Esc(c.kho2)}</td><td class="num">${q1F(c.km, 1)}</td><td>${sua ? `<button class="q1-link" data-a="kcxoa" data-v="${i}">Xoá</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`,
+        sua ? `<input type="text" id="q1K1" data-n="q1K1" value="${q1Esc(Q1.nhap.q1K1)}" class="q1-chu" placeholder="Kho 1, đúng tên trong Leader"><input type="text" id="q1K2" data-n="q1K2" value="${q1Esc(Q1.nhap.q1K2)}" class="q1-chu" placeholder="Kho 2"><input type="text" id="q1Km" data-n="q1Km" value="${q1Esc(Q1.nhap.q1Km)}" class="q1-so" inputmode="decimal" placeholder="Km"><button class="q1-nut chinh" data-a="kc">Thêm</button>` : '', 1);
+    return '';
 }
 
 // ---------------------------------------------------------------- Excel
 async function q1Excel() {
+    if (q1DangDo()) { Q1.hop = { loai: 'tin', tin: 'Còn ô chưa lưu xong. Đợi lưu hoặc sửa ô báo đỏ rồi xuất Excel.' }; return q1Ve(); }
     const d = Q1.data, X = new QtXlsx(), B = 'thin';
     const st = { t: X.style({ b: true, sz: 14 }), h: X.style({ b: true, border: B, h: 'center', v: 'center', wrap: true, fill: 'DDEBF7' }),
         s: X.style({ border: B }), n: X.style({ border: B, fmt: '#,##0' }), n1: X.style({ border: B, fmt: '#,##0.0' }), n2: X.style({ border: B, fmt: '#,##0.00' }),
@@ -8280,9 +8310,9 @@ async function q1Excel() {
         dong.forEach((r, j) => r.forEach((v, i) => X.set(S, 4 + j, i + 1, v, typeof v === 'number' ? (st[cot[i][1]] || st.n) : st.s)));
         return S;
     };
-    const tieu = `Quyết toán dầu Đội 1 – kỳ ${d.ky} (${d.tu} → ${d.den})${q1Khoa() ? '' : ' – BẢN NHÁP'}`;
+    const tieu = `Quyết toán dầu Đội 1 – kỳ ${d.ky} (${d.tu} → ${d.den})${q1Chot() ? '' : ' – BẢN NHÁP'}`;
     const kq = bang('QT DAU', tieu, [['Biển số', 's', 12], ['Tài xế', 's', 24], ['Mức', 'n', 6], ['Giao xe', 'n1'], ['Đổ ngoài', 'n1'], ['HN cấp', 'n1'], ['VT cấp', 'n1'], ['Khác', 'n1'], ['HN 276', 'n1'], ['Chuyển TX', 'n1'], ['Điều chỉnh', 'n1'], ['Đã giao', 'n1'], ['Tồn trả xe', 'n1'], ['Dầu khoán', 'n'], ['Được TT', 'n1'], ['Lít chênh', 'n1'], ['Số tiền', 'n', 14], ['Ghi chú', 's', 30]],
-        d.xe.map(x => [x.bien_so, x.tai_xe, x.muc, x.dau.giao_xe, x.dau.ngoai, x.dau.hn, x.dau.vt, x.dau.khac, x.dau.hn276, x.dau.chuyen_tx, x.dau.dc_giao, x.da_giao, x.dau.ton_tra, x.dau_khoan, x.thanh_toan, x.chenh, x.tien, (x.sua || {}).ghi_chu || '']));
+        d.xe.map(x => [x.bien_so, x.tai_xe, x.muc, x.dau.giao_xe, x.dau.ngoai, x.dau.hn, x.dau.vt, x.dau.khac, x.dau.hn276, x.dau.chuyen_tx, x.dau.dc_giao, x.da_giao, x.dau.ton_tra, x.dau_khoan, x.thanh_toan, x.chenh, x.tien, [(x.sua || {}).ghi_chu, ...(d.canh_bao_dibee || []).filter(c => c.cach === 'chuyen' && [c.bien_so, c.goi_y_xe].includes(x.bien_so)).map(c => `Phiếu Dibee ${c.thoi_gian} ${q1F(c.so_lit, 1)} L chuyển từ ${c.bien_so} sang ${c.goi_y_xe}`)].filter(Boolean).join('; ')]));
     const tkx = d.xe.filter(x => x.tham_khao);
     if (tkx.length) bang('THAM KHAO GPS', `Tham khảo GPS (không tính tiền) – kỳ ${d.ky}`, [['Biển số', 's', 12], ['Tài xế', 's', 24], ['Đổ Dibee', 'n1'], ['GPS ghi đổ', 'n1'], ['% vào bình', 'n'], ['Không vào bình', 'n1'], ['Tiêu hao GPS', 'n1'], ['Dầu khoán', 'n'], ['Khoán − tiêu hao GPS', 'n1', 16]],
         tkx.map(x => { const u = x.dau, k = x.tham_khao; return [x.bien_so, x.tai_xe, u.ngoai + u.hn + u.vt + u.khac, k.gps_do, k.ty_le, k.khong_vao_binh, k.tieu_thu_gps, x.dau_khoan, x.dau_khoan - k.tieu_thu_gps]; }));
@@ -8297,11 +8327,11 @@ async function q1Excel() {
     });
     bang('LENH', 'Chi tiết lệnh tính khoán', [['Xe', 's'], ['Tài xế', 's', 22], ['Số lệnh', 's'], ['HT', 's'], ['R/H', 's', 5], ['Loại', 's', 14], ['Điểm đi', 's', 30], ['Điểm đến', 's', 30], ['Mooc', 's', 8], ['QĐ', 'n'], ['Km tính', 'n'], ['Đôi', 's', 5], ['Rỗng về', 's', 6], ['Bỏ qua', 's', 6], ['Dấu hiệu', 's', 24], ['Cặp', 's'], ['Cách tính', 's', 60], ['Ghi chú điều xe', 's', 40]],
         d.lenh.map(l => [l.bien_so, l.tai_xe || '', l.so_lenh, l.ngay_ht, l.rh, l.loai || '', l.di || '', l.den || '', l.mooc || '', l.qd, l.km == null ? '' : l.km, l.doi ? 'x' : '', l.rong ? 'x' : '', l.bo_qua ? 'x' : '',
-            l.dau_hieu.map(x => (Q1_DAU_HIEU[x] || [x])[0]).join(', '), l.cap_voi || '', l.ly_do.concat(l.can_kiem).join(' | '), l.ghi_chu_dx || '']));
+            l.dau_hieu.map(x => Q1_DH[x] || x).join(', '), l.cap_voi || '', l.ly_do.concat(l.can_kiem).join(' | '), l.ghi_chu_dx || '']));
     const bytes = await X.buildAsync();
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     const a = document.createElement('a');
-    a.href = url; a.download = `Quyet toan dau doi 1 T${d.ky.slice(5)}-${d.ky.slice(2, 4)}${q1Khoa() ? '' : ' (NHAP)'}.xlsx`;
+    a.href = url; a.download = `Quyet toan dau doi 1 T${d.ky.slice(5)}-${d.ky.slice(2, 4)}${q1Chot() ? '' : ' (NHAP)'}.xlsx`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
