@@ -721,6 +721,13 @@ span.tx-sum-i { cursor: default; }
 .vt-table tr[onclick]:hover td { background: #F1F5F9; }
 .kpi-grid.vth-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .kpi-grid.vth-kpi { grid-template-columns: 1fr; } }
+/* Hạn vé tháng nhiều loại vé: 1 xe 1 khối, mỗi loại vé 1 dòng */
+.vth-table td { text-align: left; }
+.vth-table td.gop { vertical-align: middle; height: auto; padding-top: 6px; padding-bottom: 6px; }
+.vth-table tr.vth-dau > td { border-top: 1px solid #CBD5E1; }
+.vth-them { font-size: 11px; color: #0B6FA4; text-decoration: none; }
+.vth-them:hover { text-decoration: underline; }
+.vth-table tr.vth-con > td:first-child { width: auto; text-align: left; }
 
     </style>
 </head>
@@ -819,7 +826,7 @@ span.tx-sum-i { cursor: default; }
                 <div class="acc-body">
                     <div class="sub-nav-item" onclick="switchTab('ketoan_qt', this)">Quyết toán dầu</div>
                     <div class="sub-nav-item" onclick="switchTab('cost_salary', this)">Lương tài xế</div>
-                    <div class="sub-nav-item" onclick="switchTab('ketoan_vethang', this)">Cảnh báo vé XLHN</div>
+                    <div class="sub-nav-item" onclick="switchTab('ketoan_vethang', this)">Cảnh báo hạn vé tháng VETC</div>
                 </div>
             </div>
             <div class="acc-group nav-top" id="acc-info" style="display:none;">
@@ -1726,7 +1733,7 @@ const TAB_META = {
     fuel_price: ["Báo cáo ATT · Nhiên liệu", "Giá dầu", "Giá DO 0,05S theo giá chuẩn Petrolimex vùng 1, đối chiếu giá trần Bộ Công Thương, các nhà bán lẻ và giá ALC thực trả tại trạm (Dibee)."],
     cost_calc: ["Chi phí vận hành", "Tính cost vận chuyển", "Ước tính chi phí một chuyến: dầu, lương, BOT, hao mòn và chi phí khác (đang chuẩn bị)."],
     bc_vetc: ["Báo cáo ATT · Kế toán", "VETC", "Chi phí thu phí đường bộ VETC theo tháng (vé lượt + vé tháng/quý), theo xe, theo trạm; khớp hoá đơn VETC. Dữ liệu từ lịch sử tài khoản VETC trong CSDL."],
-    ketoan_vethang: ["Kế toán", "Cảnh báo vé XLHN", "Vé tháng trạm Xa Lộ – Hà Nội: Kế toán nhập ngày hết hạn vé, đổi trạng thái xe; robot gửi mail 8:00 cho xe hết vé hôm đó (ats-ketoan@alcvietnam.com)."],
+    ketoan_vethang: ["Kế toán", "Cảnh báo HẠN VÉ THÁNG VETC", "Vé tháng các trạm VETC (XLHN, cầu Phú Mỹ…): Kế toán nhập vé, đổi trạng thái; robot gửi mail 8:00 các vé hết hạn và các xe nên cân nhắc mua vé tháng."],
     nhat_ky: ["Hệ thống", "Lịch sử thao tác", "Ai đã làm gì, lúc nào: đăng nhập, tài khoản, nhập dữ liệu, giá dầu, kế toán, điều độ, hồ sơ tài xế / phương tiện. Chỉ Quản trị viên."],
     info_drivers: ["Thông tin", "Danh sách tài xế", "Hồ sơ, giấy tờ và hạn GPLX / khám sức khoẻ của tài xế."],
     info_vehicles: ["Thông tin", "Danh sách phương tiện", "Đầu kéo, xe tải, rơ mooc: phân công tài xế, đội và định mức, giấy tờ và hạn."],
@@ -8304,12 +8311,12 @@ async function q1Excel() {
 //  1) Báo cáo › Kế toán › VETC (tab bc_vetc): chi phí VETC theo tháng – biểu đồ, theo xe, theo trạm, chi tiết 1 xe.
 //     Chi phí tháng = vé lượt (LS xe qua trạm, đã trừ hoàn) + hoàn sau tháng của lượt trong tháng
 //                     + điều chỉnh tài khoản + vé tháng/quý mua trong tháng. Khớp hoá đơn Kế toán T10, T11/2026.
-//  2) Kế toán › Cảnh báo vé XLHN (tab ketoan_vethang): Kế toán nhập ngày mua / hết hạn vé tháng Xa Lộ – Hà Nội,
-//     đổi trạng thái xe; robot gửi mail 8:00 cho xe hết vé đúng ngày hôm đó (ats-ketoan@alcvietnam.com).
+//  2) Kế toán › Cảnh báo hạn vé tháng VETC (tab ketoan_vethang): Kế toán nhập vé tháng từng trạm (XLHN, cầu Phú Mỹ…),
+//     đổi trạng thái xe; robot gửi mail 8:00 các vé hết hạn hôm đó.
 //  Dùng hàm chung của taixe.js (txEsc, txDmy, txIso, txBoDau).
 // =====================================================================
 const VT_QUYEN = ['Admin', 'KeToan'];
-const VT_TS = { mua_thang: 'Cần mua vé tháng', ve_luot: 'Đi vé lượt', khong_mua: 'Không mua', tam_dung: 'Tạm dừng', cho_thanh_ly: 'Chờ thanh lý' };
+const VT_TS = { mua_thang: 'Cần mua vé tháng', ve_luot: 'Đi vé lẻ', khong_mua: 'Không mua', tam_dung: 'Tạm dừng', cho_thanh_ly: 'Chờ thanh lý' };
 const vtTien = v => (v == null || v === '' ? '' : Math.round(Number(v)).toLocaleString('vi-VN'));
 const vtTr = v => (v == null ? '' : (Number(v) / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }));
 const vtThangTen = m => { const [y, t] = String(m || '').split('-'); return t ? `T${+t}/${y}` : m; };
@@ -8480,8 +8487,11 @@ function vtXuat() {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-// ------------------------------------------------------------------ 2. CẢNH BÁO VÉ THÁNG XLHN
-let VTH = { d: null, loc: 'all', q: '', mo: null, busy: false, msg: null };
+// ------------------------------------------------------------------ 2. CẢNH BÁO HẠN VÉ THÁNG VETC (nhiều loại vé)
+//  Mỗi dòng dữ liệu = 1 xe × 1 loại vé (trạm). Xe nào cũng có dòng XLHN; trạm khác do Kế toán "+ Thêm loại vé".
+let VTH = { d: null, loc: 'all', tram: 'all', q: '', mo: null, busy: false, msg: null };
+const VTH_MAU = ['#FEF3C7;color:#92400E', '#DCFCE7;color:#166534', '#FCE7F3;color:#9D174D', '#EDE9FE;color:#5B21B6', '#FFEDD5;color:#9A3412', '#CFFAFE;color:#155E75'];
+const vthTram = t => (VTH.d && t === VTH.d.xlhn ? 'XLHN' : t);
 
 async function openVeThang(force) {
     const root = document.getElementById('vthRoot');
@@ -8495,50 +8505,69 @@ async function openVeThang(force) {
     } catch (e) { vtLoi(root, e.message, 'openVeThang(true)'); return; }
     vthVe();
 }
+/** Các loại vé đang có: XLHN đứng đầu, rồi theo tên. */
+function vthDsTram() {
+    const x = VTH.d.xlhn;
+    return [...new Set(VTH.d.rows.map(r => r.tram))].sort((a, b) => (b === x) - (a === x) || a.localeCompare(b));
+}
+function vthTag(t) {
+    const i = vthDsTram().indexOf(t), mau = i <= 0 ? '#DBEAFE;color:#1E40AF' : VTH_MAU[(i - 1) % VTH_MAU.length];
+    return `<span style="background:${mau};padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap;">${txEsc(vthTram(t))}</span>`;
+}
+const vthCan = r => r.trang_thai === 'mua_thang';
+const VTH_LOC = [
+    ['all', 'Tất cả', () => true], ['can', 'Cần mua', vthCan], ['het', 'Sắp / đã hết', r => vthCan(r) && r.con_ngay != null && r.con_ngay <= 7],
+    ['chua', 'Chưa nhập hạn', r => vthCan(r) && r.con_ngay == null], ['khong_mua', 'Không mua', r => r.trang_thai === 'khong_mua'],
+    ['ve_luot', 'Đi vé lẻ', r => r.trang_thai === 've_luot'], ['tam_dung', 'Tạm dừng', r => r.trang_thai === 'tam_dung'],
+    ['cho_thanh_ly', 'Chờ thanh lý', r => r.trang_thai === 'cho_thanh_ly']];
 function vthConNgay(r) {
     if (r.con_ngay == null) return '<span class="chart-note" style="margin:0;">chưa nhập</span>';
-    const c = r.con_ngay, mau = c < 0 ? '#C00000' : c === 0 ? '#C00000' : c <= 3 ? '#B45309' : '#15803D';
+    const c = r.con_ngay, mau = c <= 0 ? '#C00000' : c <= 3 ? '#B45309' : '#15803D';
     return `<b style="color:${mau}">${c < 0 ? `quá ${-c} ngày` : c === 0 ? 'hết hôm nay' : c + ' ngày'}</b>`;
 }
-/** Lọc + xếp: xe cần mua có hạn (gần hết trước) -> cần mua chưa nhập hạn -> xe không cần mua. */
+/** Lọc theo vé rồi gộp theo xe. Xếp: vé cần mua gần hết hạn trước -> cần mua chưa nhập hạn -> không cần mua. */
 function vthLoc() {
-    const q = txBoDau(VTH.q), can = r => r.trang_thai === 'mua_thang';
-    const hop = { all: () => true, can: r => can(r), het: r => can(r) && r.con_ngay != null && r.con_ngay <= 7, chua: r => can(r) && r.con_ngay == null };
-    const f = hop[VTH.loc] || (r => r.trang_thai === VTH.loc);
-    const nhom = r => (!can(r) ? 2 : r.con_ngay == null ? 1 : 0);
-    return VTH.d.rows.filter(f).filter(r => !q || txBoDau(`${r.bien_so} ${r.ho_ten || ''} ${r.doi || ''} ${r.ghi_chu_xe || ''}`).includes(q))
-        .sort((a, b) => nhom(a) - nhom(b) || (nhom(a) === 0 ? a.con_ngay - b.con_ngay : 0) || a.bien_so.localeCompare(b.bien_so));
+    const q = txBoDau(VTH.q), f = VTH_LOC.find(x => x[0] === VTH.loc)[2];
+    const nhom = r => (!vthCan(r) ? 2 : r.con_ngay == null ? 1 : 0);
+    const ss = (a, b) => nhom(a) - nhom(b) || (nhom(a) === 0 ? a.con_ngay - b.con_ngay : 0);
+    const xe = new Map();
+    VTH.d.rows.filter(r => (VTH.tram === 'all' || r.tram === VTH.tram) && f(r))
+        .filter(r => !q || txBoDau(`${r.bien_so} ${r.ho_ten || ''} ${r.doi || ''} ${r.ghi_chu_xe || ''}`).includes(q))
+        .forEach(r => { if (!xe.has(r.bien_so)) xe.set(r.bien_so, []); xe.get(r.bien_so).push(r); });
+    return [...xe.values()].map(v => v.sort(ss)).sort((a, b) => ss(a[0], b[0]) || a[0].bien_so.localeCompare(b[0].bien_so));
 }
 function vthVe() {
-    const root = document.getElementById('vthRoot'), d = VTH.d, rows = d.rows;
+    const root = document.getElementById('vthRoot'), d = VTH.d, rows = d.rows, ds = vthDsTram();
     const cu = document.getElementById('vthCuon'), tren = cu ? cu.scrollTop : 0;
-    const mua = rows.filter(r => r.trang_thai === 'mua_thang'), co = mua.filter(r => r.con_ngay != null);
+    if (VTH.tram !== 'all' && !ds.includes(VTH.tram)) VTH.tram = 'all';
+    const co = rows.filter(r => vthCan(r) && r.con_ngay != null);
     const homNay = co.filter(r => r.con_ngay === 0), qua = co.filter(r => r.con_ngay < 0), tuan = co.filter(r => r.con_ngay > 0 && r.con_ngay <= 7);
-    const dem = k => rows.filter(r => r.trang_thai === k).length;
-    const bien = ds => ds.map(r => `<span style="white-space:nowrap;">${txEsc(r.bien_so)}</span>`).join(', ') || '–';
-    const nut = (k, t, n) => `<button class="tool-btn" style="${VTH.loc === k ? 'background:#1F3864;color:#fff;border-color:#1F3864;' : ''}" onclick="VTH.loc='${k}';VTH.mo=null;vthVe()">${t} (${n})</button>`;
+    const bien = v => ds.map(t => [t, v.filter(r => r.tram === t)]).filter(x => x[1].length).map(([t, x]) =>
+        `<div><b>${txEsc(vthTram(t))}:</b> ${x.map(r => `<span style="white-space:nowrap;">${txEsc(r.bien_so)}</span>`).join(', ')}</div>`).join('') || '–';
+    const nut = (bien_, k, t, n) => `<button class="tool-btn" style="${VTH[bien_] === k ? 'background:#1F3864;color:#fff;border-color:#1F3864;' : ''}" onclick="VTH.${bien_}=this.dataset.k;VTH.mo=null;vthVe()" data-k="${txEsc(k)}">${txEsc(t)} (${n})</button>`;
+    const trong = rows.filter(r => VTH.tram === 'all' || r.tram === VTH.tram);
+    const o = (ten, v, st) => `<div class="kpi-card ${st}"><div class="kpi-title">${ten}</div><div class="kpi-val">${v.length}<small>vé</small></div><div class="kpi-sub">${bien(v)}</div></div>`;
+    const nhan = t => `<span style="width:72px;font-size:13px;color:#64748B;">${t}</span>`;
     root.innerHTML = `
       ${VTH.msg ? `<div class="qt-msg ${VTH.msg.ok ? 'ok' : 'err'}">${txEsc(VTH.msg.text)}</div>` : ''}
       <div class="kpi-grid vth-kpi">
-        <div class="kpi-card ${homNay.length ? 'st-bad' : 'st-good'}"><div class="kpi-title">Hết vé hôm nay ${txDmy(d.ngay)}</div><div class="kpi-val">${homNay.length}<small>xe</small></div>
-          <div class="kpi-sub">${homNay.length ? bien(homNay) : 'Không có xe'}</div></div>
-        <div class="kpi-card ${qua.length ? 'st-bad' : ''}"><div class="kpi-title">Đã quá hạn (chưa nhập vé mới)</div><div class="kpi-val">${qua.length}<small>xe</small></div>
-          <div class="kpi-sub">${bien(qua)}</div></div>
-        <div class="kpi-card ${tuan.length ? 'st-warn' : ''}"><div class="kpi-title">Hết vé trong 7 ngày tới</div><div class="kpi-val">${tuan.length}<small>xe</small></div>
-          <div class="kpi-sub">${bien(tuan)}</div></div>
+        ${o('Hết hạn hôm nay ' + txDmy(d.ngay), homNay, homNay.length ? 'st-bad' : 'st-good')}
+        ${o('Đã quá hạn (chưa nhập vé mới)', qua, qua.length ? 'st-bad' : '')}
+        ${o('Hết hạn trong 7 ngày tới', tuan, tuan.length ? 'st-warn' : '')}
       </div>
       <div class="card">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-          ${nut('all', 'Tất cả xe', rows.length)}${nut('can', 'Cần mua', mua.length)}${nut('het', 'Sắp / đã hết', co.filter(r => r.con_ngay <= 7).length)}${nut('chua', 'Chưa nhập hạn', mua.length - co.length)}
-          ${nut('khong_mua', 'Không mua', dem('khong_mua'))}${nut('ve_luot', 'Đi vé lượt', dem('ve_luot'))}${nut('tam_dung', 'Tạm dừng', dem('tam_dung'))}${nut('cho_thanh_ly', 'Chờ thanh lý', dem('cho_thanh_ly'))}
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">${nhan('Loại vé')}
+          ${nut('tram', 'all', 'Tất cả', rows.length)}${ds.map(t => nut('tram', t, vthTram(t), rows.filter(r => r.tram === t).length)).join('')}</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">${nhan('Trạng thái')}
+          ${VTH_LOC.map(([k, t, f]) => nut('loc', k, t, trong.filter(f).length)).join('')}
           <input class="qt-in" placeholder="Tìm biển số / tài xế" value="${txEsc(VTH.q)}" oninput="VTH.q=this.value;vthVeBang()" style="width:190px;margin-left:auto;">
           <button class="tool-btn" onclick="VTH.msg=null;VTH.mo=null;openVeThang(true)">Tải lại</button>
         </div>
-        <div id="vthCuon" class="table-scroll-box tx-table vt-table" style="max-height:640px;"><table><thead><tr><th>#</th><th>Biển số</th><th>Đội</th><th>Tài xế</th><th>Trạng thái</th>
-          <th>Bắt đầu</th><th>Hết hạn</th><th>Còn</th><th>Mua vé gần nhất</th><th class="num">Lượt qua XLHN</th><th class="num">Lượt vé lẻ</th><th>Ghi chú</th><th></th></tr></thead><tbody id="vthBody"></tbody></table></div>
+        <div id="vthCuon" class="table-scroll-box tx-table vt-table vth-table" style="max-height:640px;"><table><thead><tr><th>#</th><th>Biển số</th><th>Đội</th><th>Tài xế</th><th>Loại vé</th><th>Trạng thái</th>
+          <th>Bắt đầu</th><th>Hết hạn</th><th>Còn</th><th>Mua vé gần nhất</th><th class="num">Lượt vé tháng</th><th class="num">Lượt vé lẻ</th><th>Ghi chú</th><th></th></tr></thead><tbody id="vthBody"></tbody></table></div>
         <div class="chart-note">Danh sách lấy từ Thông tin › Danh sách phương tiện: thêm xe ở đó thì xe tự có ở đây, xe đã bán tự bỏ ra. Xe không cần mua vé tháng: bấm Trạng thái › Không mua.
-          Lượt qua XLHN và Lượt vé lẻ tính từ lần mua vé gần nhất${d.vetc_den ? `, theo dữ liệu VETC đến hết ${txDmy(d.vetc_den)}` : ''}.
-          Robot gửi mail lúc 8:00 cho ats-ketoan@alcvietnam.com các xe cần mua có vé hết hạn trong ngày.</div>
+          Lượt vé tháng và Lượt vé lẻ tính tại đúng trạm của vé, từ lần mua vé gần nhất${d.vetc_den ? `, theo dữ liệu VETC đến hết ${txDmy(d.vetc_den)}` : ''}.
+          Robot gửi mail lúc 8:00 các vé hết hạn trong ngày (Thứ 7 gồm cả Chủ nhật) và các xe đi vé lẻ từ 30 lượt trong kỳ lương.</div>
       </div>`;
     vthVeBang(tren);
 }
@@ -8546,7 +8575,7 @@ function vthVe() {
 function vthVeBang(tren) {
     const el = document.getElementById('vthBody'), hop = document.getElementById('vthCuon'); if (!el) return;
     const y = tren == null ? hop.scrollTop : tren;
-    el.innerHTML = vthLoc().map((r, i) => vthDong(r, i)).join('') || '<tr><td colspan="13" class="chart-note">Không có xe.</td></tr>';
+    el.innerHTML = vthLoc().map((v, i) => vthXe(v, i)).join('') || '<tr><td colspan="14" class="chart-note">Không có xe.</td></tr>';
     hop.scrollTop = y;
 }
 /** Vé tháng luôn 30 ngày, tính cả ngày bắt đầu (hoá đơn VETC: 104/104 vé, VD 25/11 -> hết ngày 24/12) => hết hạn = bắt đầu + 29. */
@@ -8565,44 +8594,66 @@ function vthLoi(t) {
     const el = document.getElementById('vthLoiO');
     if (el) el.innerHTML = t ? `<div class="qt-msg err" style="margin:8px 0 0;">${txEsc(t)}</div>` : '';
 }
-function vthDong(r, i) {
-    const mo = VTH.mo && VTH.mo.bien_so === r.bien_so, can = r.trang_thai === 'mua_thang';
-    const ghi = [...new Set([r.ghi_chu_xe, r.ghi_chu_ve, r.de_xuat].filter(Boolean))].join(' · ');
-    const tt = r.tinh_trang && r.tinh_trang !== 'dang_chay' ? `<br><span class="chart-note" style="margin:0;">${txEsc(PT_TT[r.tinh_trang] || r.tinh_trang)}</span>` : '';
-    let s = `<tr style="${mo ? 'background:#EFF6FF;' : ''}${can ? '' : 'color:#94A3B8;'}"><td>${i + 1}</td><td><b>${txEsc(r.bien_so)}</b>${tt}</td><td>${txEsc(r.doi || '')}</td><td>${txEsc(r.ho_ten || '')}</td>
-      <td>${can ? (r.chua_chon ? 'Xe mới – cần mua' : 'Cần mua') : txEsc(VT_TS[r.trang_thai] || r.trang_thai)}${r.ngay_chay_lai ? `<br><span class="chart-note" style="margin:0;">chạy lại ${txDmy(r.ngay_chay_lai)}</span>` : ''}</td>
-      <td>${txDmy(vthBatDau(r))}</td><td>${txDmy(r.ngay_het_han)}</td><td>${can ? vthConNgay(r) : ''}</td>
-      <td>${txDmy(r.mua_cuoi)}</td><td class="num">${r.mua_cuoi ? r.tong || 0 : '–'}</td><td class="num">${r.mua_cuoi ? r.tra_tien || 0 : '–'}</td>
-      <td style="max-width:220px;" title="${txEsc(ghi)}">${txEsc(ghi)}</td>
-      <td style="white-space:nowrap;"><button class="tool-btn" onclick="vthMo('${r.bien_so}','ve')">Nhập vé mới</button> <button class="tool-btn" onclick="vthMo('${r.bien_so}','ts')">Trạng thái</button></td></tr>`;
-    if (mo) s += `<tr><td colspan="13" style="background:#F8FAFC;white-space:normal;height:auto;padding:10px 12px;max-width:none;">${vthForm(r)}</td></tr>`;
+/** 1 xe = 1 khối: biển số, đội, tài xế gộp ô; mỗi loại vé 1 dòng; ô nhập mở ngay dưới khối. */
+function vthXe(v, i) {
+    const x = v[0], m = VTH.mo && VTH.mo.bien_so === x.bien_so ? VTH.mo : null;
+    const tt = x.tinh_trang && x.tinh_trang !== 'dang_chay' ? `<br><span class="chart-note" style="margin:0;">${txEsc(PT_TT[x.tinh_trang] || x.tinh_trang)}</span>` : '';
+    const gop = c => `<td class="gop" rowspan="${v.length}">${c}</td>`;
+    let s = v.map((r, k) => {
+        const mo = m && m.tram === r.tram, can = vthCan(r), goi = `data-bs="${txEsc(r.bien_so)}" data-tram="${txEsc(r.tram)}"`;
+        const ghi = [...new Set([r.ghi_chu_xe, r.ghi_chu_ve, r.de_xuat].filter(Boolean))].join(' · ');
+        return `<tr class="${k ? 'vth-con' : 'vth-dau'}" style="${mo ? 'background:#EFF6FF;' : ''}${can ? '' : 'color:#94A3B8;'}">
+          ${k ? '' : gop(i + 1) + gop(`<b>${txEsc(x.bien_so)}</b>${tt}<br><a href="#" class="vth-them" ${goi} onclick="vthMo(this,'them');return false;">+ Thêm loại vé</a>`) + gop(txEsc(x.doi || '')) + gop(txEsc(x.ho_ten || ''))}
+          <td>${vthTag(r.tram)}</td>
+          <td>${can ? (r.chua_chon ? 'Xe mới – cần mua' : 'Cần mua') : txEsc(VT_TS[r.trang_thai] || r.trang_thai)}${r.ngay_chay_lai ? `<br><span class="chart-note" style="margin:0;">chạy lại ${txDmy(r.ngay_chay_lai)}</span>` : ''}</td>
+          <td>${txDmy(vthBatDau(r))}</td><td>${txDmy(r.ngay_het_han)}</td><td>${can ? vthConNgay(r) : ''}</td>
+          <td>${txDmy(r.mua_cuoi)}</td><td class="num">${r.mua_cuoi ? r.luot_thang || 0 : '–'}</td><td class="num">${r.mua_cuoi ? r.luot_le || 0 : '–'}</td>
+          <td style="max-width:220px;" title="${txEsc(ghi)}">${txEsc(ghi)}</td>
+          <td style="white-space:nowrap;"><button class="tool-btn" ${goi} onclick="vthMo(this,'ve')">Nhập vé mới</button> <button class="tool-btn" ${goi} onclick="vthMo(this,'ts')">Trạng thái</button></td></tr>`;
+    }).join('');
+    const r = m && (m.loai === 'them' ? x : v.find(y => y.tram === m.tram));
+    if (r) s += `<tr><td colspan="14" style="background:#F8FAFC;white-space:normal;height:auto;padding:10px 12px;max-width:none;">${vthForm(r)}</td></tr>`;
     return s;
 }
+const VTH_O = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;';
 function vthForm(r) {
-    const m = VTH.mo;
+    const m = VTH.mo, huy = `<button class="tool-btn" onclick="VTH.mo=null;vthVeBang()">Huỷ</button>`, loi = `<div id="vthLoiO"></div>`;
+    const chuThich = t => `<div class="chart-note" style="margin:6px 0 0;text-align:left;">${t}</div>`;
+    const ngay = (bd, hh, gc) => `<span>Ngày bắt đầu</span><input id="vthBd" class="qt-in" placeholder="dd/mm/yyyy" style="width:110px;" oninput="vthTuHan()" value="${bd}">
+          <span>Ngày hết hạn *</span><input id="vthHh" class="qt-in" placeholder="dd/mm/yyyy" style="width:110px;" value="${hh}">
+          <span>Ghi chú</span><input id="vthGc" class="qt-in" style="width:200px;" value="${gc}">`;
+    if (m.loai === 'them') {
+        const da = VTH.d.rows.filter(y => y.bien_so === r.bien_so).map(y => y.tram), con = VTH.d.tram.filter(t => !da.includes(t));
+        const ts = m.ts || 'mua_thang';
+        return `<div style="${VTH_O}"><b>Thêm loại vé cho ${txEsc(r.bien_so)}</b>
+          <span>Trạm</span><select id="vthTramMoi" class="qt-in" onchange="VTH.mo.chon=this.value"><option value="">– chọn trạm –</option>${con.map(t => `<option${m.chon === t ? ' selected' : ''}>${txEsc(t)}</option>`).join('')}</select>
+          <span>Trạng thái</span><select id="vthTsMoi" class="qt-in" onchange="VTH.mo.ts=this.value;vthVeBang()">${['mua_thang', 'khong_mua', 've_luot'].map(k => `<option value="${k}"${ts === k ? ' selected' : ''}>${VT_TS[k]}</option>`).join('')}</select>
+          ${ts === 'mua_thang' ? ngay('', '', '') : ''}
+          <button class="alc-btn-primary" onclick="vthLuuThem()">Lưu</button>${huy}</div>
+          ${chuThich(ts === 'mua_thang' ? 'Nhập ngày bắt đầu, ngày hết hạn tự điền đủ 30 ngày (tính cả ngày bắt đầu).' : 'Mail 8:00 thôi nhắc "cân nhắc mua vé tháng" cho xe này tại trạm đã chọn, đến hết kỳ lương.')}${loi}`;
+    }
     if (m.loai === 've') {
         const sua = r.ve_id && m.sua;
-        return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;">
-          <b>${sua ? 'Sửa vé hiện tại' : 'Nhập vé tháng mới'} ${txEsc(r.bien_so)}</b>
-          <span>Ngày bắt đầu</span><input id="vthBd" class="qt-in" placeholder="dd/mm/yyyy" style="width:110px;" oninput="vthTuHan()" value="${sua ? txDmy(vthBatDau(r)) : ''}">
-          <span>Ngày hết hạn *</span><input id="vthHh" class="qt-in" placeholder="dd/mm/yyyy" style="width:110px;" value="${sua ? txDmy(r.ngay_het_han) : ''}">
-          <span>Ghi chú</span><input id="vthGc" class="qt-in" style="width:200px;" value="${sua ? txEsc(r.ghi_chu_ve || '') : ''}">
-          <button class="alc-btn-primary" ${VTH.busy ? 'disabled' : ''} onclick="vthLuuVe(${sua ? r.ve_id : 0})">Lưu</button>
-          <button class="tool-btn" onclick="VTH.mo=null;vthVeBang()">Huỷ</button>
+        return `<div style="${VTH_O}"><b>${sua ? 'Sửa vé hiện tại' : 'Nhập vé mới'} ${txEsc(r.bien_so)}</b>${vthTag(r.tram)}
+          ${sua ? ngay(txDmy(vthBatDau(r)), txDmy(r.ngay_het_han), txEsc(r.ghi_chu_ve || '')) : ngay('', '', '')}
+          <button class="alc-btn-primary" onclick="vthLuuVe(${sua ? r.ve_id : 0})">Lưu</button>${huy}
           ${r.ve_id && !sua ? `<button class="tool-btn" onclick="VTH.mo.sua=true;vthVeBang()">Sửa vé hiện tại (${txDmy(r.ngay_het_han)})</button>` : ''}
           ${sua ? `<button class="tool-btn" style="color:#C00000;" onclick="vthXoaVe(${r.ve_id})">Xoá vé này</button>` : ''}
-        </div><div class="chart-note" style="margin:6px 0 0;">Nhập ngày bắt đầu, ngày hết hạn tự điền đủ 30 ngày (tính cả ngày bắt đầu). ${r.mua_cuoi ? `Lần mua gần nhất: ${txDmy(r.mua_cuoi)}.` : ''}</div><div id="vthLoiO"></div>`;
+        </div>${chuThich(`Nhập ngày bắt đầu, ngày hết hạn tự điền đủ 30 ngày (tính cả ngày bắt đầu). ${r.mua_cuoi ? `Lần mua gần nhất: ${txDmy(r.mua_cuoi)}.` : ''}`)}${loi}`;
     }
     const opt = Object.entries(VT_TS).map(([k, t]) => `<option value="${k}"${r.trang_thai === k ? ' selected' : ''}>${t}</option>`).join('');
-    return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;">
-      <b>Trạng thái ${txEsc(r.bien_so)}</b><select id="vthTs" class="qt-in">${opt}</select>
+    return `<div style="${VTH_O}"><b>Trạng thái ${txEsc(r.bien_so)}</b>${vthTag(r.tram)}<select id="vthTs" class="qt-in">${opt}</select>
       <span>Ngày chạy lại</span><input id="vthNcl" class="qt-in" placeholder="dd/mm/yyyy" style="width:110px;" value="${txDmy(r.ngay_chay_lai)}">
       <span>Đề xuất</span><input id="vthDx" class="qt-in" style="width:180px;" value="${txEsc(r.de_xuat || '')}">
       <span>Ghi chú</span><input id="vthGcx" class="qt-in" style="width:220px;" value="${txEsc(r.ghi_chu_xe || '')}">
-      <button class="alc-btn-primary" ${VTH.busy ? 'disabled' : ''} onclick="vthLuuTs()">Lưu</button><button class="tool-btn" onclick="VTH.mo=null;vthVeBang()">Huỷ</button>
-    </div><div class="chart-note" style="margin:6px 0 0;">Chỉ xe "Cần mua vé tháng" được robot nhắc khi hết vé. Xe tạm dừng / đi vé lượt / không mua / chờ thanh lý: không nhắc.</div><div id="vthLoiO"></div>`;
+      <button class="alc-btn-primary" onclick="vthLuuTs()">Lưu</button>${huy}
+    </div>${chuThich('Chỉ vé "Cần mua vé tháng" được robot nhắc khi hết hạn. Tạm dừng / đi vé lẻ / không mua / chờ thanh lý: không nhắc.')}${loi}`;
 }
-function vthMo(bs, loai) { VTH.mo = VTH.mo && VTH.mo.bien_so === bs && VTH.mo.loai === loai ? null : { bien_so: bs, loai }; vthVeBang(); }
+function vthMo(el, loai) {
+    const bs = el.dataset.bs, tram = loai === 'them' ? null : el.dataset.tram, m = VTH.mo;
+    VTH.mo = m && m.bien_so === bs && m.tram === tram && m.loai === loai ? null : { bien_so: bs, tram, loai };
+    vthVeBang();
+}
 async function vthGui(path, method, body) {
     if (VTH.busy) return;
     VTH.busy = true; vthLoi('');
@@ -8618,13 +8669,22 @@ function vthNgay(id, ten, bat) {
     if (iso === null || (bat && !iso)) { vthLoi(`${ten}: nhập dạng dd/mm/yyyy.`); throw new Error('ngay'); }
     return iso;
 }
+function vthDocVe() {
+    return { ngay_bat_dau: vthNgay('vthBd', 'Ngày bắt đầu'), ngay_het_han: vthNgay('vthHh', 'Ngày hết hạn', true), ghi_chu: document.getElementById('vthGc').value.trim() };
+}
 function vthLuuVe(vid) {
-    let bd, hh;
-    try { bd = vthNgay('vthBd', 'Ngày bắt đầu'); hh = vthNgay('vthHh', 'Ngày hết hạn', true); } catch (e) { return; }
-    const gc = document.getElementById('vthGc').value.trim();
-    const bs = VTH.mo.bien_so;
-    if (vid) vthGui('/ve-thang/' + vid, 'PUT', { ngay_bat_dau: bd, ngay_het_han: hh, ghi_chu: gc });
-    else vthGui('/ve-thang', 'POST', { bien_so: bs, ngay_bat_dau: bd, ngay_het_han: hh, ghi_chu: gc });
+    let b;
+    try { b = vthDocVe(); } catch (e) { return; }
+    if (vid) vthGui('/ve-thang/' + vid, 'PUT', b);
+    else vthGui('/ve-thang', 'POST', Object.assign({ bien_so: VTH.mo.bien_so, tram: VTH.mo.tram }, b));
+}
+function vthLuuThem() {
+    const tram = document.getElementById('vthTramMoi').value, ts = document.getElementById('vthTsMoi').value, bs = VTH.mo.bien_so;
+    if (!tram) { vthLoi('Chọn trạm của loại vé cần thêm.'); return; }
+    if (ts !== 'mua_thang') { vthGui('/ve-thang-xe', 'PUT', { bien_so: bs, tram, trang_thai: ts }); return; }
+    let b;
+    try { b = vthDocVe(); } catch (e) { return; }
+    vthGui('/ve-thang', 'POST', Object.assign({ bien_so: bs, tram }, b));
 }
 function vthXoaVe(vid) {
     if (!confirm('Xoá vé này? (vé được ẩn, vẫn xem lại được trong lịch sử)')) return;
@@ -8633,7 +8693,7 @@ function vthXoaVe(vid) {
 function vthLuuTs() {
     let ncl;
     try { ncl = vthNgay('vthNcl', 'Ngày chạy lại'); } catch (e) { return; }
-    vthGui('/ve-thang-xe', 'PUT', { bien_so: VTH.mo.bien_so, trang_thai: document.getElementById('vthTs').value, ngay_chay_lai: ncl,
+    vthGui('/ve-thang-xe', 'PUT', { bien_so: VTH.mo.bien_so, tram: VTH.mo.tram, trang_thai: document.getElementById('vthTs').value, ngay_chay_lai: ncl,
         de_xuat: document.getElementById('vthDx').value.trim(), ghi_chu: document.getElementById('vthGcx').value.trim() });
 }
 
