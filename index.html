@@ -347,7 +347,7 @@ tr.total-row td { background: #F1F5F9; font-weight: 700; color: var(--ink); bord
 .exec-pending .exec-kpi { border-style: dashed; background: #FAFBFC; }
 .exec-pending .k-v { color: #CBD5E1; }
 .exec-pending .k-d { color: #94A3B8; font-weight: 500; }
-.exec-foot-note { font-size: calc(11px * var(--xf, 1)); color: var(--muted); margin-top: 6px; }
+.exec-foot-note { font-size: calc(11.5px * var(--xf, 1)); color: var(--muted); margin-top: 6px; }
 .exec-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .exec-chart { height: calc(230px * (0.3 + 0.7 * var(--xf, 1))); }
 .exec-table { width: 100%; border-collapse: collapse; font-size: calc(12px * var(--xf, 1)); }
@@ -1746,6 +1746,7 @@ const KPI_LABELS = {
 };
 
 let YEAR_DATA = [], WEEK_DATA = [], LEADER_ORDERS = [], FUEL_TX = [], PRICE_BY_KY = {}, STATION_PRICE_EVENTS = [], MAINT_ROWS = [];
+let LEADER_HIST = null;   // Leader 2025 cộng sẵn theo ngày (so cùng kỳ năm trước)
 let CURRENT_FILTERED_LEADER_ORDERS = [], CURRENT_STD_TABLE_DATA = [], CURRENT_STD_IS_WEEK = false, CURRENT_STD_MODE = 'fuel';
 let TEAM1_VEHICLES = [], ALL_VEHICLES = [], VEH_TEAM_MAP = {}, TEAM_LIST = [], MAX_DATE_GPS = "N/A";
 // Tên hiển thị của đội xe (cột ĐỘI XE trong Data box): "ĐỘI 1" -> "Đội 1", "TRỰC NM" -> "Trực NM"
@@ -1954,6 +1955,7 @@ function hydrateDashboardPayload(payload) {
     YEAR_DATA = payload.YEAR_DATA || [];
     WEEK_DATA = payload.WEEK_DATA || [];
     LEADER_ORDERS = payload.LEADER_ORDERS || [];
+    LEADER_HIST = payload.LEADER_HIST && payload.LEADER_HIST.ngay ? payload.LEADER_HIST : null;
     FUEL_TX = payload.FUEL_TX || [];
     PRICE_BY_KY = payload.PRICE_BY_KY || {};
     STATION_PRICE_EVENTS = payload.STATION_PRICE_EVENTS || [];
@@ -4714,6 +4716,34 @@ window.addEventListener('resize', () => {
     EXEC_RESIZE_T = setTimeout(() => { if (!EXEC_ONEPAGE && CURRENT_TAB === 'exec_report' && Math.abs(execScale() - EXEC_FS) > 0.01) { renderExecReport(); resizeExecCharts(); } }, 150);
 });
 
+// ---- Cùng kỳ năm trước: ngày có trong LEADER_HIST lấy số cộng sẵn, ngày khác cộng từ lệnh. Chỉ dùng khi xem tất cả đội
+// (xe 2025 không còn đúng nhóm đội). Trả null nếu khoảng ngày không có lệnh nào.
+function buildLyLookup(rows) {
+    if (!LEADER_HIST) return null;
+    const H = LEADER_HIST, by = {};
+    rows.forEach(({ r, d }) => { const k = isoDay(d); (by[k] = by[k] || []).push(r); });
+    const truck = bs => /XE TẢI/.test(String(VEH_TEAM_MAP[bs] || '').toUpperCase());
+    return (from, to) => {
+        const o = { total: 0, h: 0, r: 0, cont: 0, vehDays: 0, kh: {} }, xe = new Set();
+        for (let d = new Date(from); d <= to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+            const k = isoDay(d), g = H.ngay[k];
+            if (g) {
+                o.total += g.n; o.h += g.h; o.r += g.r; o.cont += g.c; o.vehDays += g.v.length;
+                g.v.forEach(i => { if (!truck(H.xe[i])) xe.add(H.xe[i]); });
+                Object.entries(g.k).forEach(([i, v]) => { o.kh[H.kh[i]] = (o.kh[H.kh[i]] || 0) + v; });
+            } else if (by[k]) {
+                const s = leaderStats(by[k]);
+                o.total += s.total; o.h += s.h; o.r += s.r; o.cont += s.cont; o.vehDays += s.vehDays;
+                by[k].forEach(r => { if (r.bs && !truck(r.bs)) xe.add(r.bs); const c = (r.kh || 'Khác').trim().toUpperCase() || 'KHÁC'; o.kh[c] = (o.kh[c] || 0) + Number(r.sc || 0); });
+            }
+        }
+        if (!o.total) return null;
+        o.xe = xe.size;
+        o.contPerVehDay = o.vehDays ? o.cont / o.vehDays : 0;
+        o.emptyPct = (o.h + o.r) ? o.r / (o.h + o.r) * 100 : 0;   // cùng cách tính leaderStats
+        return o;
+    };
+}
 function renderExecReport() {
     applyExecScale();
     if (!LEADER_ORDERS.length) return;
@@ -4758,7 +4788,11 @@ function renderExecReport() {
 
     const prevK = execPrevKey(mode, key), lyK = execLastYearKey(mode, key);
     const cur = slice(key, cutoff), prev = slice(prevK, cutoff), ly = slice(lyK, cutoff);
-    const S = leaderStats(cur), P = prev.length ? leaderStats(prev) : null, Y = ly.length ? leaderStats(ly) : null;
+    const S = leaderStats(cur), P = prev.length ? leaderStats(prev) : null, LY = team === 'ALL' ? buildLyLookup(rows) : null;
+    // Năm trước không có tuần 53 thì không so
+    const lyOk = k => mode !== 'week' || isoWeekOf(execStart('week', k)) === k;
+    const lyRange = (k, n) => LY && lyOk(k) ? LY(execStart(mode, k), new Date(execStart(mode, k).getTime() + n * EXEC_DAY)) : null;
+    const Y = LY ? lyRange(lyK, Math.min(cutoff, execLen(mode, lyK) - 1)) : (ly.length ? leaderStats(ly) : null);
     const RC = buildContRounder(rows.map(x => x.r));
     const atOff = (k, n) => new Date(execStart(mode, k).getTime() + n * EXEC_DAY);
     const contShown = RC.range(start, atOff(key, cutoff));                    // tổng cont hiển thị = cộng các ngày
@@ -4772,7 +4806,7 @@ function renderExecReport() {
         + (open ? ` · <b>${unitP === 'tuần' ? 'Tuần' : 'Kỳ'} đang chạy: ${cutoff + 1}/${len} ngày</b>, các số so sánh lấy cùng mốc ngày thứ ${cutoff + 1}` : '');
 
     // KPI
-    const actN = activeVeh(cur), actP = activeVeh(prev), actY = activeVeh(ly), fleetN = fleetOf(team);
+    const actN = activeVeh(cur), actP = activeVeh(prev), actY = Y && Y.xe != null ? Y.xe : activeVeh(ly), fleetN = fleetOf(team);
     const kpi = (label, val, unit, sub, d1, d2) => `<div class="exec-kpi"><div class="k-l">${label}</div><div class="k-v">${val}<small>${unit}</small></div>${sub ? `<div class="k-s">${sub}</div>` : ''}${d1}${d2}</div>`;
     document.getElementById('execKpis').innerHTML = [
         kpi('Sản lượng cont', formatNum(contShown), 'cont', `${formatNum(Math.round(S.contPerDay))} cont/ngày`,
@@ -4796,10 +4830,11 @@ function renderExecReport() {
     const chg = (a, b) => { const p = execPct(a, b); return p == null ? '<span class="muted">mới</span>' : `<span class="${p >= 0 ? 'good' : 'bad'}">${p >= 0 ? '▲' : '▼'} ${Math.round(Math.abs(p))}%</span>`; };
     const share = v => S.cont ? `${Math.round(v / S.cont * 100)}%` : '–';
     const custShown = apportion([...top.map(x => x[1]), restVal], contShown);   // các dòng cộng lại = tổng
-    document.getElementById('execCustTable').innerHTML = `<thead><tr><th>Khách hàng</th><th class="num">Cont</th><th class="num">Tỷ trọng</th><th class="num">± ${escapeHtml(execShort(mode, prevK))}</th></tr></thead><tbody>`
-        + top.map(([k, v], i) => `<tr><td>${escapeHtml(k)}</td><td class="num">${formatNum(custShown[i])}</td><td class="num">${share(v)}</td><td class="num">${P ? chg(v, cp[k] || 0) : '–'}</td></tr>`).join('')
-        + (restVal ? `<tr class="sub"><td>${custSorted.length - 5} khách hàng khác</td><td class="num">${formatNum(custShown[top.length])}</td><td class="num">${share(restVal)}</td><td class="num">${P ? chg(restVal, restPrev) : '–'}</td></tr>` : '')
-        + `<tr class="tot"><td>Tổng (${custSorted.length} khách hàng)</td><td class="num">${formatNum(contShown)}</td><td class="num">100%</td><td class="num">${P ? chg(S.cont, P.cont) : '–'}</td></tr></tbody>`;
+    const lyTd = (html, tag) => Y && Y.kh ? `<${tag || 'td'} class="num">${html}</${tag || 'td'}>` : '';
+    document.getElementById('execCustTable').innerHTML = `<thead><tr><th>Khách hàng</th><th class="num">Cont</th><th class="num">Tỷ trọng</th><th class="num">± ${escapeHtml(execShort(mode, prevK))}</th>${lyTd('± ' + escapeHtml(execShort(mode, lyK)), 'th')}</tr></thead><tbody>`
+        + top.map(([k, v], i) => `<tr><td>${escapeHtml(k)}</td><td class="num">${formatNum(custShown[i])}</td><td class="num">${share(v)}</td><td class="num">${P ? chg(v, cp[k] || 0) : '–'}</td>${lyTd(Y && Y.kh ? chg(v, Y.kh[k] || 0) : '')}</tr>`).join('')
+        + (restVal ? `<tr class="sub"><td>${custSorted.length - 5} khách hàng khác</td><td class="num">${formatNum(custShown[top.length])}</td><td class="num">${share(restVal)}</td><td class="num">${P ? chg(restVal, restPrev) : '–'}</td>${lyTd(Y && Y.kh ? chg(restVal, Y.cont - top.reduce((a, x) => a + (Y.kh[x[0]] || 0), 0)) : '')}</tr>` : '')
+        + `<tr class="tot"><td>Tổng (${custSorted.length} khách hàng)</td><td class="num">${formatNum(contShown)}</td><td class="num">100%</td><td class="num">${P ? chg(S.cont, P.cont) : '–'}</td>${lyTd(Y && Y.kh ? chg(S.cont, Y.cont) : '')}</tr></tbody>`;
 
     // Loại lệnh
     const cmd = {};
@@ -4857,7 +4892,7 @@ function renderExecReport() {
     const trendKeys = keys.slice(Math.max(0, idx - nT + 1), idx + 1);
     const periodCont = k => RC.range(execStart(mode, k), atOff(k, execLen(mode, k) - 1));   // = cộng các ngày trong kỳ
     const tv = trendKeys.map(periodCont);
-    const lyv = trendKeys.map(k => periodCont(execLastYearKey(mode, k)));
+    const lyv = trendKeys.map(k => { const q = execLastYearKey(mode, k); if (!LY) return periodCont(q); const v = lyRange(q, execLen(mode, q) - 1); return v ? v.cont : 0; });
     const traces = [{
         x: trendKeys.map(k => execShort(mode, k)), y: tv, type: 'bar', name: execShort(mode, key).slice(0, 4) === 'Tuần' ? 'Sản lượng' : 'Sản lượng',
         marker: { color: trendKeys.map(k => k === key ? C.s1 : '#B9D7EA') },
@@ -4865,6 +4900,10 @@ function renderExecReport() {
         textposition: 'outside', textangle: 0, constraintext: 'none', textfont: { size: xpx(11), color: C.ink }, cliponaxis: false,
         hovertemplate: '%{x}: <b>%{y:,.0f}</b> cont<extra></extra>'
     }];
+    if (lyv.some(v => v > 0)) Object.assign(traces[0], {   // có đường năm trước: đưa số vào giữa cột để không bị đường đè
+        textposition: trendKeys.map(k => k === key && open ? 'outside' : 'inside'), insidetextanchor: 'middle',
+        textfont: { size: xpx(11), color: trendKeys.map(k => k === key && !open ? '#fff' : C.ink) }
+    });
     if (lyv.some(v => v > 0)) traces.push({ x: traces[0].x, y: lyv, type: 'scatter', mode: 'lines+markers', name: 'Cùng kỳ năm trước', line: { color: '#64748B', width: 1.5, dash: 'dot' }, marker: { size: 6 }, hovertemplate: 'Năm trước · %{x}: <b>%{y:,.0f}</b> cont<extra></extra>' });
     document.getElementById('execTrendTitle').innerText = `Sản lượng cont ${nT} ${unitP} gần nhất`;
     Plotly.react('chartExecTrend', traces, execLayout({ margin: { t: 24, l: 44, r: 10, b: 30 }, showlegend: traces.length > 1, legend: { orientation: 'h', y: 1.15, x: 0, font: { size: xpx(11) } }, yaxis: { range: [0, Math.max(...tv, ...lyv, 1) * 1.28] } }), PLOTLY_CFG);
@@ -4887,7 +4926,7 @@ function renderExecReport() {
     // So sánh theo tháng: kỳ lương đang chọn (chế độ Tháng) hoặc kỳ chứa ngày cuối của tuần (chế độ Tuần)
     const cutDate = open ? latest : endDate;
     const curKy = mode === 'ky' ? key : kyOfDate(cutDate);
-    renderExecMonthCompare(RC, curKy, cutDate, { exec: true });
+    renderExecMonthCompare(RC, curKy, cutDate, { exec: true, ly: LY });
     document.getElementById('execMonthTotalTitle').innerText = mode === 'ky' ? `3. Sản lượng cont 12 tháng gần nhất` : `3. Sản lượng cont theo tháng (kỳ lương)`;
     if (mode === 'ky') document.getElementById('execDailyTitle').innerText = `Cont từng ngày trong kỳ · so với ${execShort(mode, prevK)} theo ngày thứ N`;
 
@@ -5139,7 +5178,28 @@ function renderExecMonthCompare(RC, curKy, cutDate, opt) {
         text: formatNum(tv[i]) + (k === curKy && !full ? `<br><span style="font-size:${px(10)}px">đến ${dShort(cutDate)}</span>` : '') }));
     Plotly.react(ids.total, traces, layoutFn({ barmode: 'stack', bargap: 0.3, margin: { t: 24, l: 44, r: 10, b: 30 }, showlegend: !full && !ex,
         legend: { orientation: 'h', y: 1.0, yanchor: 'bottom', x: 1, xanchor: 'right', font: { size: px(11) } }, annotations: ann, yaxis: { range: [0, Math.max(...tv, 1) * 1.25] } }), PLOTLY_CFG);
-    if (ex) {
+    // Có số năm trước: mỗi tháng 2 cột (năm trước xám | năm nay), nhãn % = so cùng tháng năm trước
+    const lyv = ex && opt.ly ? list.map(k => { const q = execLastYearKey('ky', k), v = opt.ly(kyStartDate(q), kyEndDate(q)); return v ? v.cont : null; }) : [];
+    if (lyv.some(v => v)) {
+        const yy = (v, dp) => `<span style="color:${v >= 0 ? '#15803D' : '#B91C1C'}">${v >= 0 ? '▲' : '▼'}${dp ? fmt1(Math.abs(v)) : Math.round(Math.abs(v))}%</span>`;
+        const lyLbl = k => lbl(execLastYearKey('ky', k));
+        const part = k => k === curKy && !full;
+        const top2 = list.map((k, i) => part(k) ? `<br><span style="font-size:${px(10)}px">đến ${dShort(cutDate)}</span>` : (lyv[i] ? '<br>' + yy(execPct(tv[i], lyv[i])) : ''));
+        const bar = { type: 'bar', x, textposition: 'outside', textangle: 0, constraintext: 'none', cliponaxis: false };
+        Plotly.react(ids.total, [
+            { ...bar, textposition: 'inside', insidetextanchor: 'end', y: lyv, name: 'Năm trước', marker: { color: '#CBD5E1' }, text: lyv.map(v => v ? formatNum(v) : ''), textfont: { size: px(10), color: '#334155' },
+              customdata: list.map(lyLbl), hovertemplate: `<b>%{customdata}</b>: <b>%{y:,.0f}</b> ${unit}<extra></extra>` },
+            { ...bar, y: tv, name: 'Năm nay', marker: { color: list.map(k => k === curKy ? C.s1 : C.s2) }, text: tv.map((v, i) => `${formatNum(v)}${top2[i]}`), textfont: { size: px(10), color: C.ink },
+              hovertemplate: `<b>%{x}</b>: <b>%{y:,.0f}</b> ${unit}<extra></extra>` }
+        ], execLayout({ barmode: 'group', bargap: 0.14, bargroupgap: 0.04, margin: { t: 24, l: 44, r: 10, b: 30 }, showlegend: true,
+            legend: { orientation: 'h', y: 1.02, yanchor: 'bottom', x: 1, xanchor: 'right', font: { size: px(11) } }, annotations: [], yaxis: { range: [0, Math.max(...tv, ...lyv, 1) * 1.25] } }), PLOTLY_CFG);
+        // Cộng từ đầu năm tới mốc đang xem
+        const mm = +curKy.slice(0, 2), y0 = '01' + curKy.slice(2), yl = execLastYearKey('ky', y0), kl = execLastYearKey('ky', curKy);
+        const cutLy = new Date(Math.min(kyStartDate(kl).getTime() + n * EXEC_DAY, kyEndDate(kl).getTime()));
+        const a = RC.range(kyStartDate(y0), cutDate), b = opt.ly(kyStartDate(yl), cutLy);
+        document.getElementById(ids.title).innerText = `Mỗi cột: sản lượng cả kỳ (26 tháng trước – 25). Dấu %: so cùng tháng năm trước`;
+        document.getElementById(ids.note).innerHTML = b ? `<b>Cộng ${mm > 1 ? `T01–T${curKy.slice(0, 2)}` : 'T01'}/${curKy.slice(3)}${full ? '' : ` (đến ${dShort(cutDate)})`}: ${formatNum(a)} ${unit}</b> · cùng mốc ${kl.slice(3)}: ${formatNum(b.cont)} · ${yy(execPct(a, b.cont), 1)}` : '';
+    } else if (ex) {
         document.getElementById(ids.title).innerText = full ? `Mỗi cột: sản lượng cả kỳ (26 tháng trước – 25)` : `Mỗi cột: sản lượng cả kỳ (26 tháng trước – 25) · ${lbl(curKy)} mới tới ${dShort(cutDate)}`;
         document.getElementById(ids.note).innerText = full ? `Dấu % trong cột các tháng trước: ${lbl(curKy)} cao (▲) / thấp (▼) hơn tháng đó bao nhiêu %.` : '';
     } else {
