@@ -125,6 +125,7 @@ body.sidebar-collapsed .main { margin-left: 0; padding-left: 44px; }
 .kpi-delta.up-good, .kpi-delta.down-good { color: var(--good); }
 .kpi-delta.up-bad, .kpi-delta.down-bad { color: var(--bad); }
 .kpi-delta.flat { color: var(--muted); }
+.kpi-delta .yoy { margin-top: 2px; }
 .kpi-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
 /* INSIGHT STRIP */
@@ -3204,8 +3205,9 @@ function renderLeaderCustomerCompareTable(timeKeys, rowsInScope, isWeekMode) {
     const tbody = document.getElementById('tblLeaderCustBody');
     if (!thead || !tbody) return;
 
+    const LY = LEADER_LY, lyKh = LY ? LY.tot[LEADER_METRIC === 'cont' ? 'kh' : 'khN'] : {};
     const colHeaders = timeKeys.map((tCode, i) => `<th style="min-width:76px; ${i === timeKeys.length - 1 ? 'color:#0F172A;' : ''}">${escapeHtml(isWeekMode ? formatWeekHeaderLabel(tCode) : ('T' + String(tCode).slice(0, 2)))}</th>`).join('');
-    thead.innerHTML = `<tr><th style="width:44px;">#</th><th style="text-align:left; min-width:170px;">Khách hàng</th>${colHeaders}<th style="min-width:70px;">Tổng</th></tr>`;
+    thead.innerHTML = `<tr><th style="width:44px;">#</th><th style="text-align:left; min-width:170px;">Khách hàng</th>${colHeaders}<th style="min-width:70px;">Tổng</th>${LY ? `<th style="min-width:90px;">Cùng kỳ ${LY.year}</th>` : ''}</tr>`;
 
     const custMap = {};
     rowsInScope.forEach(r => {
@@ -3237,10 +3239,18 @@ function renderLeaderCustomerCompareTable(timeKeys, rowsInScope, isWeekMode) {
     });
 
     if (!sortedCusts.length) {
-        tbody.innerHTML = `<tr><td colspan="${timeKeys.length + 3}" style="text-align:center; padding:20px; color:#64748B;">Chưa có dữ liệu khách hàng khớp bộ lọc.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${timeKeys.length + (LY ? 4 : 3)}" style="text-align:center; padding:20px; color:#64748B;">Chưa có dữ liệu khách hàng khớp bộ lọc.</td></tr>`;
         return;
     }
 
+    // Cột cùng kỳ năm trước: tổng cùng phạm vi; kỳ không có số năm trước thì không tính vào %
+    const lyCell = (n, info) => {
+        const b = lyKh[n] || 0, a = LY.keys.reduce((x, k) => x + (info.byT[k] || 0), 0), p = execPct(a, b);
+        const chg = p == null ? '<span class="chg txt-good">mới</span>' : (Math.abs(p) < 0.5 ? '<span class="chg txt-muted">0%</span>' : `<span class="chg ${p > 0 ? 'txt-good' : 'txt-bad'}">${p > 0 ? '▲' : '▼'} ${Math.round(Math.abs(p))}%</span>`);
+        return `<td style="text-align:center;">${b ? formatNum(b) : '<span class="txt-muted">–</span>'}${chg}</td>`;
+    };
+    const gone = LY ? Object.entries(lyKh).filter(([n, v]) => v > 0 && !(custMap[n] && custMap[n].total > 0)).sort((a, b) => b[1] - a[1]) : [];
+    const lyGone = gone.length ? `<tr><td></td><td class="txt-muted" colspan="${timeKeys.length + 3}" style="text-align:left; white-space:normal;">Có trong cùng kỳ ${LY.year} nhưng nay không có: ${gone.slice(0, 12).map(([n, v]) => `${escapeHtml(n)} (${formatNum(v)})`).join(', ')}${gone.length > 12 ? ` và ${gone.length - 12} khách khác` : ''}</td></tr>` : '';
     tbody.innerHTML = sortedCusts.map(([cName, info], idx) => {
         const cells = timeKeys.map((tCode, tIdx) => {
             const val = info.shown[tCode] || 0;
@@ -3254,8 +3264,8 @@ function renderLeaderCustomerCompareTable(timeKeys, rowsInScope, isWeekMode) {
             }
             return `<td style="text-align:center; ${tIdx === timeKeys.length - 1 ? 'font-weight:700; color:#0F172A;' : ''}">${val ? formatNum(val) : '<span class="txt-muted">–</span>'}${chg}</td>`;
         }).join('');
-        return `<tr><td style="text-align:center;" class="txt-muted">${idx + 1}</td><td class="strong">${escapeHtml(cName)}</td>${cells}<td class="cmd-tot-cell">${formatNum(info.shownTotal)}</td></tr>`;
-    }).join('');
+        return `<tr><td style="text-align:center;" class="txt-muted">${idx + 1}</td><td class="strong">${escapeHtml(cName)}</td>${cells}<td class="cmd-tot-cell">${formatNum(info.shownTotal)}</td>${LY ? lyCell(cName, info) : ''}</tr>`;
+    }).join('') + lyGone;
 }
 
 // ================= HỆ THỐNG LỌC THEO CỘT & SẮP XẾP (A-Z / Z-A / CLEAR) CHO BẢNG CHI TIẾT =================
@@ -3719,6 +3729,38 @@ function leaderStats(orders) {
     };
 }
 
+// Năm trước cho Báo cáo tháng / tuần (không dùng khi lọc đội hoặc xe). Kỳ cuối đang chạy: năm trước cũng chỉ lấy tới cùng ngày thứ N.
+let LEADER_LY = null;
+function buildLeaderLy(isWeekMode, ySel, timeKeys, custSel, teamSel, vSel) {
+    if (!LEADER_HIST || !timeKeys.length || teamSel !== 'ALL' || vSel !== 'ALL') return null;
+    let latest = null;
+    const rows = [];
+    LEADER_ORDERS.forEach(r => {
+        const d = parseDmy(r.ht);
+        if (!d) return;
+        if (!latest || d > latest) latest = d;
+        if ((+r.ny < +ySel || +r.nw < +ySel) && LEADER_ROW_OK(r)) rows.push({ r, d });
+    });
+    const look = buildLyLookup(rows, custSel === 'ALL' ? null : custSel), mode = isWeekMode ? 'week' : 'ky';
+    const cutOf = k => { const n = execOff(mode, k, latest), len = execLen(mode, k); return n >= 0 && n < len - 1 ? n : null; };   // null = đã trọn kỳ
+    const rng = (k, n) => {
+        const q = execLastYearKey(mode, k), s = execStart(mode, q);
+        if (isWeekMode && isoWeekOf(s) !== q) return null;                 // năm trước không có tuần 53
+        const len = execLen(mode, q);
+        return [s, new Date(s.getFullYear(), s.getMonth(), s.getDate() + (n == null ? len - 1 : Math.min(n, len - 1)))];
+    };
+    const same = {}, full = {};
+    timeKeys.forEach(k => { const a = rng(k, cutOf(k)), b = rng(k, null); same[k] = a ? look(...a) : null; full[k] = b ? look(...b) : null; });
+    if (!timeKeys.some(k => same[k])) return null;
+    const keys = timeKeys.filter(k => same[k]);
+    // Cả phạm vi: số xe / ngày phải cộng theo ngày nên gộp lại từ từng kỳ
+    const sum = f => keys.reduce((a, k) => a + (same[k][f] || 0), 0);
+    const tot = { total: sum('total'), cont: sum('cont'), vehDays: sum('vehDays'), nDays: sum('nDays'), kh: {}, khN: {} };
+    keys.forEach(k => ['kh', 'khN'].forEach(f => Object.entries(same[k][f]).forEach(([c, v]) => { tot[f][c] = (tot[f][c] || 0) + v; })));
+    return { same, full, tot, keys, cutOf, year: String(+ySel - 1), cust: custSel !== 'ALL', lastOpen: cutOf(timeKeys[timeKeys.length - 1]) != null };
+}
+const yoyTxt = (a, b) => { const p = execPct(a, b); return p == null ? '' : `<span class="${p >= 0 ? 'txt-good' : 'txt-bad'}">${p >= 0 ? '▲' : '▼'} ${fmt1(Math.abs(p))}%</span>`; };
+
 function renderLeaderTab(isWeekMode, ySel, pStart, pEnd, wStart, wEnd, custSel, teamSel, vSel) {
     let weekLimitNote = 0;
     let timeKeys = [], ordersInScope = [], prevKeys = [], prevLabel = '';
@@ -3753,6 +3795,7 @@ function renderLeaderTab(isWeekMode, ySel, pStart, pEnd, wStart, wEnd, custSel, 
             selDetailW.value = timeKeys.includes(prevW) ? prevW : (timeKeys[timeKeys.length - 1] || '');
             renderLeaderDailyCmdTableFromUI();
         }
+        LEADER_LY = buildLeaderLy(isWeekMode, ySel, timeKeys, custSel, teamSel, vSel);
         renderLeaderCustomerCompareTable(timeKeys, ordersInScope, true);
     } else {
         document.getElementById('leaderDailyCmdTitle').innerText = 'Sản lượng theo loại lệnh · từng kỳ';
@@ -3768,6 +3811,7 @@ function renderLeaderTab(isWeekMode, ySel, pStart, pEnd, wStart, wEnd, custSel, 
         prevLabel = prevKeys.length === 1 ? `kỳ ${prevKeys[0]}` : `${prevKeys[0]}–${prevKeys[prevKeys.length - 1]}`;
 
         renderLeaderCmdMatrix(timeKeys, timeKeys.map(p => 'T' + p.slice(0, 2)), 'kl', ordersInScope);
+        LEADER_LY = buildLeaderLy(isWeekMode, ySel, timeKeys, custSel, teamSel, vSel);
         renderLeaderCustomerCompareTable(timeKeys, ordersInScope, false);
     }
 
@@ -3791,6 +3835,14 @@ function renderLeaderTab(isWeekMode, ySel, pStart, pEnd, wStart, wEnd, custSel, 
     document.getElementById('kpiRutSub').innerText = `Trên ${formatNum(cur.vehDays)} lượt xe-ngày có lệnh`;
     setKpiDelta(4, cur.contPerVehDay, prev?.contPerVehDay, true, prevLabel);
     [1, 2, 3, 4, 5].forEach(i => setKpiStatus(i, ''));
+    // Dòng thứ 2: so cùng kỳ năm trước (các kỳ có số năm trước, kỳ đang chạy lấy cùng mốc)
+    const LY = LEADER_LY;
+    if (LY) {
+        const cs = LY.keys.length === timeKeys.length ? cur : leaderStats(ordersInScope.filter(r => LY.keys.includes(isWeekMode ? r.tc : r.kl)));
+        const t = LY.tot, add = (i, a, b) => { const h = yoyTxt(a, b); if (h) document.getElementById(`kpiDelta${i}`).insertAdjacentHTML('beforeend', `<div class="yoy">${h} <span class="vs">so với cùng kỳ ${LY.year}</span></div>`); };
+        add(1, cs.cont, t.cont); add(2, cs.total, t.total);
+        if (!LY.cust) { add(3, cs.vehPerDay, t.nDays ? t.vehDays / t.nDays : 0); add(4, cs.contPerVehDay, t.vehDays ? t.cont / t.vehDays : 0); }
+    }
 
     // ---- Gom nhóm theo đơn vị đang chọn (cont hoặc lệnh) ----
     const unit = metricUnit();
@@ -3860,6 +3912,10 @@ function renderLeaderTab(isWeekMode, ySel, pStart, pEnd, wStart, wEnd, custSel, 
         const sameChip = renderLeaderSamePeriod(timeKeys[timeKeys.length - 1]);
         if (sameChip) chips.unshift(sameChip);
     }
+    if (LY && LY.same[lastT]) {
+        const f = LEADER_METRIC === 'cont' ? 'cont' : 'total', b = LY.same[lastT][f], a = byPeriod[lastT].total, pc = execPct(a, b);
+        if (pc != null) chips.unshift({ level: pc >= 0 ? 'good' : 'bad', tag: 'Năm trước', html: `${escapeHtml(lastName)}: <b>${formatNum(a)} ${unit}</b> ${pc >= 0 ? '▲' : '▼'}${fmt1(Math.abs(pc))}% so với cùng kỳ ${LY.year}${LY.lastOpen ? ' cùng mốc' : ''} (${formatNum(b)})` });
+    }
     renderInsights(chips);
     if (isWeekMode) noteWeekLimit(weekLimitNote);
 
@@ -3887,8 +3943,24 @@ function renderLeaderTab(isWeekMode, ySel, pStart, pEnd, wStart, wEnd, custSel, 
             hovertemplate: '%{x} · Số lệnh: <b>%{y:,.0f}</b><extra></extra>'
         }];
     }
+    let maxLy = 0;
+    if (LY) {
+        const f = LEADER_METRIC === 'cont' ? 'cont' : 'total';
+        const yl = timeKeys.map(k => LY.full[k] ? LY.full[k][f] : null);
+        maxLy = Math.max(...yl.map(v => v || 0));
+        const pc = timeKeys.map((k, i) => LY.same[k] ? execPct(yT[i], LY.same[k][f]) : null), open = timeKeys.map(k => LY.cutOf(k) != null);
+        Object.assign(periodTraces[0], {
+            name: ySel, text: yT.map((v, i) => v ? formatNum(v) + (pc[i] == null || open[i] ? '' : `${xP.length > 8 ? '  ' : '<br>'}${pc[i] >= 0 ? '▲' : '▼'}${Math.round(Math.abs(pc[i]))}%`) : ''),
+            textposition: 'inside', insidetextanchor: 'middle', textangle: xP.length > 8 ? -90 : 0, constraintext: 'none', textfont: { size: 11, color: '#fff' },   // nhiều cột: xoay dọc cho đủ chỗ
+            customdata: pc.map((v, i) => v == null ? '' : `<br>${v >= 0 ? 'Cao' : 'Thấp'} hơn ${LY.year} ${fmt1(Math.abs(v))}%${open[i] ? ' (cùng mốc)' : ''}`),
+            hovertemplate: `%{x}/${ySel}: <b>%{y:,.0f}</b> ${unit}%{customdata}<extra></extra>`
+        });
+        periodTraces.push({ x: xP, y: yl, type: 'scatter', mode: 'lines+markers', name: `Cùng kỳ ${LY.year}`, line: { color: '#F59E0B', width: 2, dash: 'dot' }, marker: { size: 6, color: '#F59E0B' }, hovertemplate: `%{x}/${LY.year}: <b>%{y:,.0f}</b> ${unit}<extra></extra>` });
+        document.getElementById('leaderPeriodNote').innerText += ` Đường chấm: cùng kỳ ${LY.year} (cả kỳ). Dấu %: so với cùng kỳ ${LY.year}.`;
+        legendEl.innerHTML = `<span><i style="background:${C.s1}"></i>${ySel}</span><span><i style="background:#F59E0B"></i>${LY.year}</span>`;
+    } else
     periodTraces.push({ x: xP, y: yT, type: 'scatter', mode: 'text', text: yT.map(v => formatNum(v)), textposition: 'top center', textfont: { color: C.ink, size: 12 }, hoverinfo: 'skip', cliponaxis: false });
-    Plotly.react('chartLeaderPeriod', periodTraces, baseLayout({ barmode: 'stack', bargap: xP.length <= 6 ? 0.45 : 0.3, yaxis: { range: [0, maxP * 1.15], title: { text: LEADER_METRIC === 'cont' ? 'Cont' : 'Số lệnh', font: { size: 11, color: '#64748B' } } } }), PLOTLY_CFG);
+    Plotly.react('chartLeaderPeriod', periodTraces, baseLayout({ barmode: 'stack', bargap: xP.length <= 6 ? 0.45 : 0.3, yaxis: { range: [0, Math.max(maxP, maxLy) * 1.15], title: { text: LEADER_METRIC === 'cont' ? 'Cont' : 'Số lệnh', font: { size: 11, color: '#64748B' } } } }), PLOTLY_CFG);
 
     // ---- Top 20 (cột ngang chồng Hàng / Rỗng) ----
     document.getElementById('leaderTopCustTitle').innerText = `Top 20 khách hàng theo ${LEADER_METRIC === 'cont' ? 'sản lượng cont' : 'số lệnh'}`;
@@ -4718,27 +4790,36 @@ window.addEventListener('resize', () => {
 
 // ---- Cùng kỳ năm trước: ngày có trong LEADER_HIST lấy số cộng sẵn, ngày khác cộng từ lệnh. Chỉ dùng khi xem tất cả đội
 // (xe 2025 không còn đúng nhóm đội). Trả null nếu khoảng ngày không có lệnh nào.
-function buildLyLookup(rows) {
+// cust: chỉ 1 khách (rows đã lọc theo khách) – khi đó chỉ có cont + số lệnh, không có số xe / rỗng.
+function buildLyLookup(rows, cust) {
     if (!LEADER_HIST) return null;
-    const H = LEADER_HIST, by = {};
+    const H = LEADER_HIST, by = {}, ci = cust ? H.kh.indexOf(cust) : -1;
     rows.forEach(({ r, d }) => { const k = isoDay(d); (by[k] = by[k] || []).push(r); });
     const truck = bs => /XE TẢI/.test(String(VEH_TEAM_MAP[bs] || '').toUpperCase());
     return (from, to) => {
-        const o = { total: 0, h: 0, r: 0, cont: 0, vehDays: 0, kh: {} }, xe = new Set();
+        const o = { total: 0, h: 0, r: 0, cont: 0, vehDays: 0, nDays: 0, kh: {}, khN: {} }, xe = new Set();
         for (let d = new Date(from); d <= to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
             const k = isoDay(d), g = H.ngay[k];
-            if (g) {
+            if (g && cust) {
+                o.total += (g.m && g.m[ci]) || 0; o.cont += g.k[ci] || 0;
+                o.kh[cust] = o.cont; o.khN[cust] = o.total;
+            } else if (g) {
+                o.nDays++;
+                Object.entries(g.m || {}).forEach(([i, v]) => { o.khN[H.kh[i]] = (o.khN[H.kh[i]] || 0) + v; });
                 o.total += g.n; o.h += g.h; o.r += g.r; o.cont += g.c; o.vehDays += g.v.length;
                 g.v.forEach(i => { if (!truck(H.xe[i])) xe.add(H.xe[i]); });
                 Object.entries(g.k).forEach(([i, v]) => { o.kh[H.kh[i]] = (o.kh[H.kh[i]] || 0) + v; });
             } else if (by[k]) {
                 const s = leaderStats(by[k]);
+                o.nDays++;
                 o.total += s.total; o.h += s.h; o.r += s.r; o.cont += s.cont; o.vehDays += s.vehDays;
-                by[k].forEach(r => { if (r.bs && !truck(r.bs)) xe.add(r.bs); const c = (r.kh || 'Khác').trim().toUpperCase() || 'KHÁC'; o.kh[c] = (o.kh[c] || 0) + Number(r.sc || 0); });
+                by[k].forEach(r => { if (r.bs && !truck(r.bs)) xe.add(r.bs); const c = (r.kh || 'Khác').trim().toUpperCase() || 'KHÁC'; o.kh[c] = (o.kh[c] || 0) + Number(r.sc || 0); o.khN[c] = (o.khN[c] || 0) + 1; });
             }
         }
         if (!o.total) return null;
+        o.cust = !!cust;
         o.xe = xe.size;
+        o.vehPerDay = o.nDays ? o.vehDays / o.nDays : 0;
         o.contPerVehDay = o.vehDays ? o.cont / o.vehDays : 0;
         o.emptyPct = (o.h + o.r) ? o.r / (o.h + o.r) * 100 : 0;   // cùng cách tính leaderStats
         return o;
