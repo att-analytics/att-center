@@ -6302,7 +6302,12 @@ async function daDocQR(c) {
     const thu = (x, y, w, h) => { const d = g.getImageData(x, y, w, h); const r = jsQR(d.data, w, h, { inversionAttempts: 'attemptBoth' }); return r && r.data; };
     // cả ảnh, rồi từng góc (QR CCCD nằm góc trên phải mặt trước)
     const W = c.width, H = c.height;
-    return thu(0, 0, W, H) || thu(Math.round(W / 2), 0, Math.round(W / 2), Math.round(H / 2)) || thu(0, 0, Math.round(W / 2), Math.round(H / 2))
+    const phong = (x, y, w, h, k) => {   // phóng to vùng nhỏ (ảnh chụp xa)
+        const c2 = document.createElement('canvas'); c2.width = w * k; c2.height = h * k;
+        const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.imageSmoothingEnabled = false; g2.drawImage(c, x, y, w, h, 0, 0, w * k, h * k);
+        const d = g2.getImageData(0, 0, c2.width, c2.height); const r = jsQR(d.data, c2.width, c2.height, { inversionAttempts: 'attemptBoth' }); return r && r.data;
+    };
+    return thu(0, 0, W, H) || phong(Math.round(W * 0.55), 0, Math.round(W * 0.45), Math.round(H * 0.5), 3) || thu(Math.round(W / 2), 0, Math.round(W / 2), Math.round(H / 2)) || thu(0, 0, Math.round(W / 2), Math.round(H / 2))
         || thu(Math.round(W / 2), Math.round(H / 2), Math.round(W / 2), Math.round(H / 2)) || null;
 }
 /** QR CCCD: "số CCCD|số CMND cũ|Họ tên|ddmmyyyy sinh|Giới tính|Địa chỉ|ddmmyyyy cấp" */
@@ -6364,18 +6369,50 @@ function daSoSauNhan(text, nhan, re) {
     return '';
 }
 function daBienSo(text) {
-    const m = daBoDau(text).replace(/\s+/g, '').match(/(\d{2}[A-Z]{1,2})-?(\d{3})\.?(\d{2})/);
+    const m = daBoDau(text).replace(/\s+/g, '').match(/(?<!\d)(\d{2}[A-Z]{1,2})-(\d{3})\.?(\d{2})(?!\d)/);
     return m ? `${m[1]}-${m[2]}.${m[3]}` : '';
+}
+
+/** Chữ số kiểm tra ICAO 9303 (7-3-1). */
+function daMrzCheck(s) {
+    let t = 0;
+    for (let i = 0; i < s.length; i++) {
+        const ch = s[i], v = ch === '<' ? 0 : /\d/.test(ch) ? +ch : ch.charCodeAt(0) - 55;
+        t += v * [7, 3, 1][i % 3];
+    }
+    return String(t % 10);
+}
+/** Vùng mã máy đọc (MRZ) mặt sau CCCD: số CCCD, ngày sinh, ngày hết hạn – có chữ số kiểm tra nên chỉ nhận khi khớp. */
+function daTachMrz(text) {
+    const T = daBoDau(text).replace(/[«‹]/g, '<').replace(/\s+/g, '');
+    const g = {};
+    const m1 = T.match(/ID[A-Z0-9]{3}(\d{9})(\d)(\d{3})/);
+    if (m1 && daMrzCheck(m1[1]) === m1[2]) g.cccd_so = m1[3] + m1[1];
+    const m2 = T.match(/(\d{6})(\d)[MF<](\d{6})(\d)VN/);
+    if (m2) {
+        const ngay = (x, tl) => { let y = +x.slice(0, 2); y += (tl && y > +daHom().slice(2, 4)) ? 1900 : 2000; return `${x.slice(4, 6)}/${x.slice(2, 4)}/${y}`; };
+        if (daMrzCheck(m2[1]) === m2[2]) g.ngay_sinh = ngay(m2[1], true);
+        if (daMrzCheck(m2[3]) === m2[4]) g._het_han_cccd = ngay(m2[3], false);
+    }
+    return g;
 }
 
 /** Chữ đọc được -> gợi ý theo nhóm ảnh. */
 function daTachChu(nhom, text) {
     const T = daBoDau(text), ds = daNgayTrong(text), hom = daHom(), g = {};
     const sau = ds.filter(x => x.iso > hom).map(x => x.iso).sort(), truoc = ds.filter(x => x.iso <= hom).map(x => x.iso).sort();
-    const so12 = (T.replace(/(\d)\s+(?=\d)/g, '$1').match(/\b\d{12}\b/) || [])[0] || '';
+    const so12 = (T.match(/(?<!\d)\d{12}(?!\d)/) || T.replace(/(\d)[ .](?=\d)/g, '$1').match(/(?<!\d)\d{12}(?!\d)/) || [])[0] || '';
     if (nhom === 'cccd_truoc') {
         if (so12) g.cccd_so = so12;
+        const ns = daNgaySauNhan(text, ['NGAY SINH', 'DATE OF BIRTH']);
+        if (ns) g.ngay_sinh = daDmy(ns);
+        const dong = String(text).split(/\n/), i = dong.findIndex(x => /HO VA TEN|FULL NAME/.test(daBoDau(x)));
+        if (i >= 0) {   // họ tên: dòng ngay sau nhãn, chỉ chữ in hoa
+            const ten = (dong[i + 1] || '').replace(/[^A-Za-zÀ-ỹ\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            if (ten.split(' ').length >= 2 && ten === ten.toUpperCase()) g.ho_ten = ten;
+        }
     } else if (nhom === 'cccd_sau') {
+        Object.assign(g, daTachMrz(text));
         const nc = daNgaySauNhan(text, ['NGAY, THANG, NAM', 'NGAY CAP', 'DATE OF ISSUE', 'NGAY']) || truoc[truoc.length - 1];
         if (nc) g.cccd_ngay_cap = daDmy(nc);
         if (T.includes('CANH SAT QUAN LY HANH CHINH')) g.cccd_noi_cap = 'Cục Cảnh sát QLHC về TTXH';
@@ -6408,7 +6445,7 @@ function daTachChu(nhom, text) {
         if (hh) g[tr + '_het_han'] = daDmy(hh);
         if (so) g[tr + '_so'] = so.toUpperCase();
     }
-    const bs = daBienSo(text);
+    const bs = /^(dang_kiem|cavet|bh_tnds|bh_vc|phu_hieu)$/.test(nhom) ? daBienSo(text) : '';
     if (bs) g._bien_so = bs;
     return g;
 }
@@ -6429,7 +6466,7 @@ async function daDocAnh(file, nhom, bao) {
  * Trả {dien:[nhãn], khac:[nhãn], lech_xe}.
  */
 function daApDung(goiY, sel, bienSoDangMo) {
-    const out = { dien: [], khac: [], lech_xe: '' };
+    const out = { dien: [], khac: [], khop: [], lech_xe: '' };
     Object.entries(goiY || {}).forEach(([f, v]) => {
         if (f === '_bien_so') { if (bienSoDangMo && v !== bienSoDangMo) out.lech_xe = v; return; }
         const el = document.querySelector(`#txModal [${sel}="${f}"]`);
@@ -6441,7 +6478,8 @@ function daApDung(goiY, sel, bienSoDangMo) {
             el.value = v; el.classList.add('da-goi-y'); el.title = 'Đọc tự động từ ảnh – kiểm tra lại';
             el.addEventListener('input', () => el.classList.remove('da-goi-y'), { once: true });
             out.dien.push(nhan);
-        } else if (cu.toUpperCase() !== String(v).toUpperCase()) out.khac.push(`${nhan}: ảnh ghi "${v}"`);
+        } else if (daBoDau(cu).replace(/\s+/g, ' ') !== daBoDau(v).replace(/\s+/g, ' ')) out.khac.push(`${nhan}: ảnh ghi "${v}"`);
+        else out.khop.push(nhan);
     });
     return out;
 }
@@ -6452,8 +6490,9 @@ function daBaoKetQua(kq, nguon, ham) {
     if (kq.lech_xe) msg.push(`⚠ Ảnh có biển số ${kq.lech_xe}, khác xe đang mở – kiểm tra lại ảnh.`);
     if (kq.dien.length) msg.push(`Đã đọc ${nguon === 'QR' ? 'mã QR' : 'chữ'} trên ảnh và điền sẵn ${kq.dien.length} ô (tô vàng): ${kq.dien.join(', ')}. Kiểm tra rồi bấm Lưu hồ sơ.`);
     if (kq.khac.length) msg.push('Khác dữ liệu đang có (chưa đổi): ' + kq.khac.join('; ') + '.');
-    if (!msg.length) msg.push('Không đọc được thông tin nào từ ảnh – nhập tay.');
-    ham(msg.join(' '), kq.lech_xe || kq.khac.length ? 'warn' : kq.dien.length ? 'ok' : 'warn');
+    if (kq.khop.length) msg.push(`Đọc được ${kq.khop.length} ô, khớp dữ liệu đang có: ${kq.khop.join(', ')}.`);
+    if (!msg.length) msg.push('Không đọc được thông tin nào từ ảnh (ảnh nhỏ / mờ / nghiêng). Nên chụp gần, đủ sáng, ảnh rộng ≥ 1000 điểm ảnh – hoặc nhập tay.');
+    ham(msg.join(' '), kq.lech_xe || kq.khac.length ? 'warn' : kq.dien.length || kq.khop.length ? 'ok' : 'warn');
 }
 
 // =====================================================================
