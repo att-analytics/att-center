@@ -6536,6 +6536,28 @@ async function txAnhUrl(id) {
     if (!TX_ANH[id]) TX_ANH[id] = csdlFetch('/tep/' + id).then(r => r.ok ? r.blob() : null).then(b => b ? URL.createObjectURL(b) : null).catch(() => null);
     return TX_ANH[id];
 }
+/** 23/12: vẽ ảnh trong hồ sơ từ bộ nhớ đệm (tải song song, mở lại không tải lại). */
+async function anhVeThumb() {
+    await Promise.all([...document.querySelectorAll('#txModal .tx-thumb')].map(async el => {
+        const u = await txAnhUrl(el.dataset.id);
+        if (!el.isConnected) return;
+        if (!u) { const w = el.querySelector('.tx-wait'); if (w) w.textContent = 'lỗi'; return; }
+        if (el.closest('.tx-chan-dung')) { el.innerHTML = `<img src="${u}" alt="">`; return; }
+        const cho = el.querySelector(el.dataset.loai === 'pdf' ? '.tx-pdf' : '.tx-wait');
+        if (!cho) return;
+        const mo = `<a href="${u}" target="_blank" rel="noopener" title="Mở cỡ thật">`;
+        cho.outerHTML = el.dataset.loai === 'pdf' ? `${mo}<div class="tx-pdf">PDF ↗</div></a>` : `${mo}<img src="${u}" alt=""></a>`;
+    }));
+}
+/** Ô đang sửa dở (khác giá trị gốc) -> giữ lại khi vẽ lại hồ sơ. */
+function hsGiuSua(attr, goc) {
+    const m = {};
+    document.querySelectorAll(`#txModal [${attr}]`).forEach(el => { const f = el.getAttribute(attr); if (el.value.trim() !== goc(f, el)) m[f] = { v: el.value, vang: el.classList.contains('da-goi-y') }; });
+    return m;
+}
+function hsTraSua(attr, m) {
+    Object.entries(m || {}).forEach(([f, x]) => { const el = document.querySelector(`#txModal [${attr}="${f}"]`); if (el) { el.value = x.v; if (x.vang) el.classList.add('da-goi-y'); } });
+}
 function txVeAnhNho(root) {
     root.querySelectorAll('[data-chan-dung]').forEach(async el => { const u = await txAnhUrl(el.dataset.chanDung); if (u) el.innerHTML = `<img src="${u}" alt="">`; });
 }
@@ -6666,7 +6688,7 @@ function txRender() {
         return `<tr class="tx-row${r.trang_thai !== 'dang_lam' ? ' tx-nghi' : ''}" onclick="txMo('${txEsc(r.ma_tx)}')">
             <td onclick="event.stopPropagation()"><input type="checkbox" ${TX.chon[r.ma_tx] ? 'checked' : ''} onchange="txChon('${txEsc(r.ma_tx)}', this.checked)"></td>
             <td>${txEsc(r.ma_nv || '')}</td>
-            <td title="${txEsc(r.ho_ten)}${r.trang_thai !== 'dang_lam' && r.ngay_nghi ? ' – nghỉ ' + txDmy(r.ngay_nghi) : ''}">${r.anh_chan_dung ? `<span class="tx-av" data-chan-dung="${r.anh_chan_dung}"></span>` : ''}<b>${txEsc(r.ho_ten)}</b>${nhan}</td>
+            <td title="${txEsc(r.ho_ten)}${r.trang_thai !== 'dang_lam' && r.ngay_nghi ? ' – nghỉ ' + txDmy(r.ngay_nghi) : ''}"><b>${txEsc(r.ho_ten)}</b>${nhan}</td>
             <td class="c">${txDmy(r.ngay_sinh)}</td>
             <td>${txEsc(r.sdt || '')}</td>
             <td>${txEsc(r.cccd_so || '')}</td>
@@ -6714,7 +6736,6 @@ function txRender() {
             <tbody>${body || `<tr><td colspan="${TX_COT.length + 1}" class="txt-muted" style="text-align:center;">Không có tài xế nào khớp bộ lọc.</td></tr>`}</tbody>
         </table></div>
     </div>`;
-    txVeAnhNho(root);
     const q = root.querySelector('.tx-loc input');
     if (TX._focus && q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); TX._focus = false; }
 }
@@ -6724,8 +6745,7 @@ function txChon(ma, on) { if (on) TX.chon[ma] = 1; else delete TX.chon[ma]; txRe
 function txChonHet(on) { txLoc().forEach(r => { if (on) TX.chon[r.ma_tx] = 1; else delete TX.chon[r.ma_tx]; }); txRender(); }
 
 // ---------- hồ sơ 1 tài xế (khung nổi) ----------
-function txDong() {
-    TX.blob.forEach(u => URL.revokeObjectURL(u)); TX.blob = [];
+function txDong() {   // 23/12: ảnh giữ trong bộ nhớ đệm TX_ANH (mở lại không tải lại)
     const m = document.getElementById('txModal'); if (m) m.remove();
     document.removeEventListener('keydown', txEscKey);
     TX.mo = null;
@@ -6750,8 +6770,25 @@ async function txMo(ma) {
     try {
         const r = await callCsdl('/tai-xe/' + encodeURIComponent(ma));
         if (!r || !r.ok) throw new Error((r && r.message) || 'Không mở được hồ sơ.');
-        TX.mo = r; txVeHoSo(); txTaiAnh();
+        TX.mo = r; txVeHoSo(); anhVeThumb();
     } catch (e) { m.querySelector('.tx-modal-box').innerHTML = `<div class="qt-msg err">${txEsc(e.message)}</div><button class="tool-btn" onclick="txDong()">Đóng</button>`; }
+}
+/** 23/12: tải lại hồ sơ NGAY TRONG khung đang mở (không đóng / mở lại, giữ ô đang sửa, giữ vị trí cuộn). */
+async function txLamMoiHoSo(ma) {
+    const box = document.querySelector('#txModal .tx-modal-box');
+    if (!box) return txMo(ma);
+    const cuon = box.scrollTop, msg = (document.getElementById('txMsg') || {}).innerHTML || '';
+    const giu = TX.mo ? hsGiuSua('data-f', (f, el) => txGoc(TX.mo.ho_so, f, el.dataset.k)) : {};
+    const r = await callCsdl('/tai-xe/' + encodeURIComponent(ma));
+    if (!r || !r.ok) throw new Error((r && r.message) || 'Không mở được hồ sơ.');
+    TX.mo = r; txVeHoSo(); hsTraSua('data-f', giu);
+    const b2 = document.querySelector('#txModal .tx-modal-box'); if (b2) b2.scrollTop = cuon;
+    const m2 = document.getElementById('txMsg'); if (m2 && msg) m2.innerHTML = msg;
+    anhVeThumb();
+}
+/** Danh sách tải lại ngầm (không hiện "Đang tải…", giữ ô đã chọn). */
+async function txDsNgam() {
+    try { const r = await callCsdl('/tai-xe'); if (r && r.ok) { TX.rows = r.rows; txRender(); } } catch (e) { /* giữ danh sách cũ */ }
 }
 function txO(f, nhan, kieu, h) {
     const id = 'txf_' + f, v = txGoc(h, f, kieu);
@@ -6855,8 +6892,8 @@ async function txLuu() {
         const ma = d.moi ? r.ma_tx : d.ho_so.ma_tx;
         showToast(d.moi ? 'Đã tạo hồ sơ' : `Đã lưu ${r.doi.length} ô`);
         TX.busy = false;
-        await openTaiXe(true);
-        await txMo(ma);
+        if (d.moi) { await txDsNgam(); await txMo(ma); }
+        else { await txLamMoiHoSo(ma); txDsNgam(); }
     } catch (e) { txMsg(e.message, 'err'); }
     finally { TX.busy = false; if (btn) btn.disabled = false; }
 }
@@ -6886,7 +6923,9 @@ async function txTaiLen(nhom, input) {
         const r = await callCsdl(`/tai-xe/${encodeURIComponent(ma)}/tep?nhom=${nhom}&ten=${encodeURIComponent(f.name.slice(0, 80))}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body });
         if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải lên được.');
         showToast('Đã lưu ' + TX_NHOM[nhom]);
-        await txMo(ma); openTaiXe(true);
+        if (r.id) TX_ANH[r.id] = Promise.resolve(URL.createObjectURL(body));   // ảnh vừa tải: hiện ngay, không tải về lại
+        txMsg('', '');
+        await txLamMoiHoSo(ma); txDsNgam();
         if (doc && !['chan_dung', 'khac'].includes(nhom) && /^image\//.test(f.type)) {
             txMsg('Đang đọc thông tin trên ảnh…', 'warn');
             const kq = await doc;
@@ -6911,7 +6950,7 @@ async function txAn(id) {
     if (!confirm('Ẩn ảnh này khỏi hồ sơ?')) return;
     const r = await callCsdl('/tep/' + id, { method: 'DELETE' }).catch(e => ({ ok: false, message: e.message }));
     if (!r.ok) { txMsg(r.message || 'Không ẩn được.', 'err'); return; }
-    const ma = TX.mo.ho_so.ma_tx; await txMo(ma); openTaiXe(true);
+    const ma = TX.mo.ho_so.ma_tx; await txLamMoiHoSo(ma); txDsNgam();
 }
 
 // ---------- tải đồng loạt ----------
@@ -7306,7 +7345,7 @@ function ptChon(k, on) { if (on) PT.chon[k] = 1; else delete PT.chon[k]; ptRende
 function ptChonHet(on) { ptLoc().forEach(r => { if (on) PT.chon[ptKhoa(r)] = 1; else delete PT.chon[ptKhoa(r)]; }); ptRender(); }
 
 // ---------- hồ sơ 1 xe / mooc ----------
-function ptDong() { TX.blob.forEach(u => URL.revokeObjectURL(u)); TX.blob = []; const m = document.getElementById('txModal'); if (m) m.remove(); document.removeEventListener('keydown', ptEscKey); PT.mo = null; }
+function ptDong() { const m = document.getElementById('txModal'); if (m) m.remove(); document.removeEventListener('keydown', ptEscKey); PT.mo = null; }
 function ptCoSua() { const d = PT.mo; return !!d && [...document.querySelectorAll('#txModal [data-pf]')].some(el => el.value.trim() !== ptGoc(d.ho_so, el.dataset.pf, el.dataset.k)); }
 function ptDongHoi() { if (ptCoSua() && !confirm('Có ô đã sửa nhưng chưa lưu. Đóng và bỏ thay đổi?')) return; ptDong(); }
 function ptEscKey(e) { if (e.key === 'Escape') ptDongHoi(); }
@@ -7320,7 +7359,7 @@ async function ptMo(ma) {
     try {
         const r = await callCsdl((ptLaXe() ? '/phuong-tien/' : '/ro-mooc/') + encodeURIComponent(ma));
         if (!r || !r.ok) throw new Error((r && r.message) || 'Không mở được hồ sơ.');
-        PT.mo = r; PT.mo.xe = ptLaXe(); ptVeHoSo(); ptTaiAnh();
+        PT.mo = r; PT.mo.xe = ptLaXe(); ptVeHoSo(); anhVeThumb();
     } catch (e) { m.querySelector('.tx-modal-box').innerHTML = `<div class="qt-msg err">${txEsc(e.message)}</div><button class="tool-btn" onclick="ptDong()">Đóng</button>`; }
 }
 function ptO(f, nhan, kieu, h) {
@@ -7407,10 +7446,18 @@ function ptNkMoTa(n) {
     if (c.truong) return 'sửa ' + c.truong.join(', ');
     return n.hanh_dong;
 }
+/** 23/12: sau khi ghi – làm mới hồ sơ ngay trong khung (giữ ô đang sửa, vị trí cuộn), danh sách tải lại ngầm. */
 async function ptSauGhi(thongBao) {
-    const ma = PT.mo.xe ? PT.mo.ho_so.bien_so : PT.mo.ho_so.so_mooc;
-    showToast(thongBao); PT[ptKey()] = null;
-    await openPhuongTien(true); await ptMo(ma);
+    const xe = PT.mo.xe, ma = xe ? PT.mo.ho_so.bien_so : PT.mo.ho_so.so_mooc, key = ptKey();
+    showToast(thongBao);
+    const box = document.querySelector('#txModal .tx-modal-box'), cuon = box ? box.scrollTop : 0;
+    const giu = hsGiuSua('data-pf', (f, el) => ptGoc(PT.mo.ho_so, f, el.dataset.k));
+    const r = await callCsdl((xe ? '/phuong-tien/' : '/ro-mooc/') + encodeURIComponent(ma));
+    if (!r || !r.ok) throw new Error((r && r.message) || 'Không mở được hồ sơ.');
+    PT.mo = r; PT.mo.xe = xe; ptVeHoSo(); hsTraSua('data-pf', giu);
+    const b2 = document.querySelector('#txModal .tx-modal-box'); if (b2) b2.scrollTop = cuon;
+    anhVeThumb();
+    callCsdl(xe ? '/phuong-tien' : '/ro-mooc').then(d => { if (d && d.ok) { PT[key] = d.rows; PT.tx = d.tai_xe || PT.tx; if (ptKey() === key) ptRender(); } }).catch(() => {});
 }
 async function ptLuu() {
     const d = PT.mo; if (!d || PT.busy) return;
@@ -7467,6 +7514,8 @@ async function ptTaiLen(nhom, input) {
         if (body.size > 15 * 1024 * 1024) throw new Error('Tệp quá lớn (tối đa 15 MB).');
         const r = await callCsdl(`${xe ? '/phuong-tien/' : '/ro-mooc/'}${encodeURIComponent(ma)}/tep?nhom=${nhom}&ten=${encodeURIComponent(f.name.slice(0, 80))}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body });
         if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải lên được.');
+        if (r.id) TX_ANH[r.id] = Promise.resolve(URL.createObjectURL(body));
+        txMsg('', '');
         await ptSauGhi('Đã lưu ' + PT_NHOM[nhom]);
         if (doc && !['anh_xe', 'khac'].includes(nhom) && /^image\//.test(f.type)) {
             txMsg('Đang đọc thông tin trên ảnh…', 'warn');
