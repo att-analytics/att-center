@@ -703,7 +703,7 @@ span.tx-sum-i { cursor: default; }
 .q1-tick{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;min-height:32px;cursor:pointer;font-size:13px}.q1-tick input{width:17px;height:17px;margin:0;accent-color:var(--brand)}
 .q1-form{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:10px}.q1-form label{font-size:13px;color:var(--ink2);display:grid;gap:3px;align-content:start}.q1-form .dai{flex:1 1 220px}.q1-form .dai .q1-o,.q1-form .dai input{width:100%}#qt1Root .q1-form .q1-so{width:120px}.q1-form.tinh{margin:0;gap:8px 28px}.q1-form.tinh div{font-size:13px;color:var(--mo)}.q1-form.tinh b{display:block;color:var(--ink);font-size:15px}
 #qt1Root .q1-loai{font-size:13px;background:#fff;border:1px solid var(--ke)}#qt1Root .q1-loai th{white-space:normal;vertical-align:bottom}#qt1Root .q1-loai .q1-tong td{font-weight:600}
-.q1-kpi{display:flex;flex-wrap:wrap;gap:10px 34px;margin:14px 0}.q1-kpi span{display:block;color:var(--mo);font-size:13px}.q1-kpi b{font-size:20px;font-weight:650;white-space:nowrap}
+.q1-kpi{display:flex;flex-wrap:wrap;gap:10px 34px;margin:14px 0}.q1-kpi span{display:block;color:var(--mo);font-size:13px}.q1-kpi b{font-size:20px;font-weight:650;white-space:nowrap}.q1-gia small{display:block;color:var(--mo);font-size:12px}.q1-gia .q1-o{display:block}
 .q1-chot{margin-top:14px;background:#fff;border:1px solid var(--ke2);border-radius:9px;padding:14px;display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:flex-end}.q1-chot ul,.q1-hop ul{margin:4px 0;padding-left:18px}.q1-giua{display:block;margin:12px auto}
 .q1-nen{position:fixed;inset:0;z-index:5000;background:rgba(15,23,42,.4);display:grid;place-items:center;padding:16px}.q1-hop{background:#fff;border-radius:11px;width:min(480px,100%);max-height:88vh;display:flex;flex-direction:column}.q1-hop.rong{width:min(980px,100%)}.q1-hop header,.q1-hop footer{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ke)}.q1-hop footer{border:0;border-top:1px solid var(--ke);justify-content:flex-end;flex-wrap:wrap}.q1-hop footer .q1-chu{flex:1 1 200px}.q1-cuon{padding:12px 16px;overflow:auto}.q1-hop label input{display:block;width:100%;margin-top:4px}.q1-luuy{background:var(--vang);color:#7A4800;padding:7px 10px;border-radius:6px;margin-bottom:10px!important}#qt1Root .q1-dm th{white-space:normal}#qt1Root .q1-dm td{padding:4px}#qt1Root .q1-dm .q1-so{width:62px}
 @media(max-width:760px){.q1-ct .q1-bang{max-width:calc(100vw - 92px)}#qt1Root .q1-lenh thead{display:none}#qt1Root .q1-lenh tr{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ke)}#qt1Root .q1-lenh td{border:0;padding:2px 4px}.q1-lenh .q1-rong{flex:1 1 100%;min-width:0}.p2{display:none!important}.q1-thanh{position:static}.q1-tabs{overflow-x:auto}.q1-tabs button{flex:none;display:block;text-align:left;padding:8px 10px}#qt1Root .q1-bang.dinh>table>thead>tr>th{position:static}.q1-kpi b{font-size:17px}#qt1Root input[type=text]{font-size:16px;min-height:40px}.q1-nut{min-height:40px}}
@@ -5416,7 +5416,9 @@ async function qtRun(action, extra, confirmText) {
     return res;
 }
 
-/** ĐGBQ dùng để tính: ĐGBQ điền tay (TẠM 10/12/2026, tới khi chốt logic ĐGBQ) nếu có, không thì ĐGBQ tính từ Dibee. */
+/** Kỳ tính từ Code.gs 2.40: ĐGBQ chỉ lấy Vân Trúc. Kỳ cũ (dgbqCach trống): mọi trạm Dibee trong hệ thống. */
+const qtNguonDg = info => info && info.dgbqCach ? `Dibee ${info.dgbqCach}` : 'Dibee mọi trạm';
+/** ĐGBQ dùng để tính: ĐGBQ điền tay (TẠM, bỏ khi chủ ATT xác nhận số tự tính đúng) nếu có, không thì ĐGBQ tự tính. */
 function qtDg(info) {
     const t = qtNum(info && info.dgbqTay);
     return t !== null && t > 0 ? t : (qtNum(info && info.dgbq) || 0);
@@ -5426,10 +5428,10 @@ async function qtSaveDgbq() {
     const el = document.getElementById('qtDgbqTay');
     if (!el) return;
     const raw = el.value.trim(), v = raw === '' ? '' : qtNum(raw.replace(/[.\s]/g, '').replace(',', '.'));
-    if (v !== '' && (v === null || v < 1000 || v > 200000)) { alert('ĐGBQ điền tay phải từ 1.000 đến 200.000 đ/L (để trống = dùng ĐGBQ tính từ Dibee).'); return; }
+    if (v !== '' && (v === null || v < 1000 || v > 200000)) { alert('ĐGBQ điền tay phải từ 1.000 đến 200.000 đ/L (để trống = dùng ĐGBQ tự tính).'); return; }
     const cur = qtNum(QT.data.info.dgbqTay);
     if ((v === '' && !cur) || v === cur) return;
-    if (!confirm(v === '' ? `Bỏ ĐGBQ điền tay, tính lại âm tiền theo ĐGBQ Dibee ${qtF(QT.data.info.dgbq)} đ/L?` : `Áp ĐGBQ ${qtF(v)} đ/L để tính âm tiền cả kỳ ${QT.ky}?`)) return;
+    if (!confirm(v === '' ? `Bỏ ĐGBQ điền tay, tính lại âm tiền theo ĐGBQ tự tính ${qtF(QT.data.info.dgbq)} đ/L?` : `Áp ĐGBQ ${qtF(v)} đ/L để tính âm tiền cả kỳ ${QT.ky}?`)) return;
     return qtSavePart(() => qtSaveCall('qt_dgbq_save', { dgbqTay: v }));
 }
 
@@ -5488,8 +5490,8 @@ function qtRender(loading) {
     const totKm = tot('km');
     html += `<div class="kpi-grid cols-4">
         <div class="kpi-card ${qtNum(info.dgbqTay) ? 'st-warn' : ''}"><div class="kpi-title">Đơn giá bình quân (ĐGBQ)${qtNum(info.dgbqTay) ? ' – <b>đang dùng số điền tay</b>' : ''}</div><div class="kpi-val">${qtF(qtDg(info))}<small>đ/L</small></div>
-            <div class="qt-dgbq-tay">${can.edit && !locked ? `<label>ĐGBQ điền tay (tạm): <input id="qtDgbqTay" data-f="dgbqTay" type="text" inputmode="numeric" value="${qtNum(info.dgbqTay) ? qtF(info.dgbqTay) : ''}" placeholder="trống = tính từ Dibee" onkeydown="if(event.key==='Enter')qtSaveDgbq()"></label> <button class="tool-btn" ${QT.saving || QT.busy ? 'disabled' : ''} onclick="qtSaveDgbq()">Áp dụng</button>` : (qtNum(info.dgbqTay) ? `ĐGBQ điền tay (tạm): <b>${qtF(info.dgbqTay)}</b>` : '')}</div>
-            <div class="kpi-sub">${qtNum(info.dgbqTay) ? `ĐGBQ tính từ Dibee: <b>${qtF(info.dgbq)}</b> đ/L · ` : ''}${qtF(info.dibeeTien)} đ / ${qtF(info.dibeeLit)} L · ${qtF(info.dibeeGd)} giao dịch Dibee mọi xe${qtNum(info.dibeeTrung) ? ` · <b>${qtF(info.dibeeTrung)} giao dịch giống hệt</b> (kiểm tra nhập trùng)` : ''}${qtNum(info.dibeeHuy) ? ` · đã loại ${qtF(info.dibeeHuy)} giao dịch bị trừ lại` : ''}</div></div>
+            <div class="qt-dgbq-tay">${can.edit && !locked ? `<label>ĐGBQ điền tay (tạm): <input id="qtDgbqTay" data-f="dgbqTay" type="text" inputmode="numeric" value="${qtNum(info.dgbqTay) ? qtF(info.dgbqTay) : ''}" placeholder="trống = tự tính" onkeydown="if(event.key==='Enter')qtSaveDgbq()"></label> <button class="tool-btn" ${QT.saving || QT.busy ? 'disabled' : ''} onclick="qtSaveDgbq()">Áp dụng</button>` : (qtNum(info.dgbqTay) ? `ĐGBQ điền tay (tạm): <b>${qtF(info.dgbqTay)}</b>` : '')}</div>
+            <div class="kpi-sub">${qtNum(info.dgbqTay) ? `Số tự tính: <b>${qtF(info.dgbq)}</b> đ/L · ` : ''}${qtF(info.dibeeTien)} đ / ${qtF(info.dibeeLit)} L · ${qtF(info.dibeeGd)} giao dịch ${qtNguonDg(info)}, mọi xe${qtNum(info.dibeeTrung) ? ` · <b>${qtF(info.dibeeTrung)} giao dịch giống hệt</b> (kiểm tra nhập trùng)` : ''}${qtNum(info.dibeeHuy) ? ` · đã loại ${qtF(info.dibeeHuy)} giao dịch bị trừ lại` : ''}</div></div>
         <div class="kpi-card ${tot('tien') > 0 ? 'st-bad' : ''}"><div class="kpi-title">Tổng âm tiền dầu</div><div class="kpi-val">${qtF(tot('tien'))}<small>đ</small></div><div class="kpi-sub">${qtF(tot('litVuot'))} L vượt mức · ${rows.filter(r => r.tien > 0).length} dòng âm tiền${noDuyet ? ` · <b>${noDuyet} dòng tạm tính</b>` : ''}</div></div>
         <div class="kpi-card ${noDuyet ? 'st-warn' : 'st-good'}"><div class="kpi-title">Dòng chưa có Duyệt mức QT</div><div class="kpi-val">${noDuyet}<small>/ ${rows.length}</small></div><div class="kpi-sub">${info.soXe} xe · ĐM thực tế cả đội ${qtF(totKm ? tot('tieuThu') / totKm * 100 : 0)} L/100km</div></div>
         <div class="kpi-card ${rutPend ? 'st-warn' : 'st-good'}"><div class="kpi-title">Lần rút dầu chưa duyệt</div><div class="kpi-val">${rutPend}<small>/ ${(d.rut || []).length}</small></div><div class="kpi-sub">${qtF(tot('rut'))} L rút (GPS) · ${qtF(tot('rutLoai'))} L loại khỏi tiêu thụ</div></div>
@@ -6362,7 +6364,7 @@ function qtBuildWorkbook(d) {
         X.set(T, br, 4, { f: `${XL}K${xlTotalRow}` }, st.n0); X.set(T, br, 7, { f: `${XL}G${xlTotalRow}` }, st.n0);
         X.set(T, br, 10, { f: `${XL}H${xlTotalRow}` }, st.n0); X.set(T, br, 12, { f: `${XL}J${xlTotalRow}` }, st.n0);
     }
-    X.set(T, br, 8, qtNum(info.dibeeLit), st.n0); X.set(T, br, 9, `Dibee mọi xe trong kỳ: ${qtF(info.dibeeLit)} L / ${qtF(info.dibeeTien)} đ → ĐGBQ`, st.sub);
+    X.set(T, br, 8, qtNum(info.dibeeLit), st.n0); X.set(T, br, 9, `${qtNguonDg(info)}, mọi xe trong kỳ: ${qtF(info.dibeeLit)} L / ${qtF(info.dibeeTien)} đ → ${qtF(info.dgbq)} đ/L${qtNum(info.dgbqTay) ? ` (đang dùng số điền tay ${qtF(info.dgbqTay)} đ/L)` : ''}`, st.sub);
     X.set(T, br + 1, 0, 'Chênh lệch (Thống kê − Báo cáo)', st.sub); T.merges.push(`A${br + 1}:D${br + 1}`);
     ['E', 'H', 'K', 'M'].forEach(col => { const c = col.charCodeAt(0) - 65; X.set(T, br + 1, c, { f: `${col}${tr}-${col}${br}` }, st.n0); });
     const sg = br + 4;
@@ -8061,6 +8063,10 @@ function q1LuuLenh(ds, ten) {   // ds = [[khoa, {truong: gia tri}]]
     const cu = ds.map(([khoa, s]) => [khoa, Object.fromEntries(Object.keys(s).map(f => [f, q1Lenh(khoa).sua[f] ?? null]))]);
     return q1Gui([goi(ds)], [goi(cu)], ten);
 }
+function q1LuuGia(v) {     // TẠM: đơn giá điền tay của kỳ, để trống = số tự tính
+    const goi = x => ({ duong: `/qt1/ky/${Q1.ky}/don-gia`, than: { don_gia: x }, o: [['don_gia', x]] });
+    return q1Gui([goi(v)], [goi(Q1.data.don_gia_tay ?? null)], 'đơn giá dầu');
+}
 function q1LuuXe(b, t, f, v) {
     const goi = x => ({ duong: `/qt1/ky/${Q1.ky}/xe`, than: { sua: [{ bien_so: b, tai_xe: t, [f]: x }] }, o: [[q1Key('x', b, t, f), x]] });
     return q1Gui([goi(v)], [goi((q1Xe(b, t).sua || {})[f] ?? null)], `${b}`);
@@ -8088,7 +8094,11 @@ function q1Doi(e) {
     if (typeof v === 'number' && (isNaN(v) || (!am && v < 0))) {
         Q1.loi[k] = { tho: el.value, tin: isNaN(v) ? 'Không phải số, ví dụ 150,5' : 'Không nhận số âm' }; Q1.tt = 'loi'; return q1Ve();
     }
-    if (p[0] === 'l') {
+    if (k === 'don_gia') {
+        if (v !== null && (v < 1000 || v > 200000)) { Q1.loi[k] = { tho: el.value, tin: 'Từ 1.000 đến 200.000 đ/L' }; Q1.tt = 'loi'; return q1Ve(); }
+        if ((Q1.data.don_gia_tay ?? null) === v) { delete Q1.loi[k]; return q1Ve(); }
+        q1LuuGia(v);
+    } else if (p[0] === 'l') {
         const l = q1Lenh(p[1]);
         if (v === l.tu_dong[f]) v = null;             // bằng số tự động → bỏ sửa tay
         if ((l.sua[f] ?? null) === v) { delete Q1.loi[k]; return q1Ve(); }
@@ -8247,7 +8257,7 @@ function q1Con(d) {   // những mục còn phải làm trước khi chốt
     if (cb.length) kq.push({ t: `${cb.length} xe còn cảnh báo: ${cb.map(x => x.bien_so).join(', ')}`, tab: 2 });
     if (cg.length) kq.push({ t: `Xe đổi tài xế chưa xác nhận số dầu bàn giao: ${[...new Set(cg.map(x => x.bien_so))].join(', ')}`, tab: 3 });
     if ((d.mo_coi || []).length) kq.push({ t: `${d.mo_coi.length} phần sửa tay không còn khớp lệnh`, tab: 3 });
-    if (!d.don_gia) kq.push({ chan: 1, t: 'Chưa có đơn giá Vân Trúc trong kỳ' });
+    if (!d.don_gia) kq.push({ chan: 1, t: 'Chưa có đơn giá Vân Trúc trong kỳ, điền tay đơn giá', tab: 3 });
     if (new Date(d.den + 'T23:59') > new Date()) kq.push({ t: `Kỳ chưa hết, còn dữ liệu đến ${q1Ngay(d.den)}` });
     return kq;
 }
@@ -8264,7 +8274,7 @@ function q1B3(d) {
           ${gy ? `<p class="q1-note">Đổi tài xế ${gy.ngay.map(q1Esc).join('; ')}. ${gy.co_cam_bien ? 'Ô xanh đang tạm lấy mức dầu GPS cuối ngày bàn giao, gõ số thật để thay.' + (sua && (x.dung_gps || []).length ? ` <button class="q1-link" data-a="gps" data-v="${q1Esc(id)}">Dùng luôn số GPS</button>` : '') : 'Xe không có cảm biến dầu, nhập số theo phiếu bàn giao.'}</p>` : ''}
           <div class="q1-form"><label>Dầu giao xe${ox('dau_giao_xe', gps('giao_xe'))}</label><label>Tồn bình trả xe${ox('dau_ton_tra', gps('ton_tra'))}</label><label>HN 276${ox('hn276')}</label><label>Đã chuyển tài xế${ox('chuyen_tx')}</label><label>Điều chỉnh, cộng hoặc trừ${ox('dc_giao')}</label><label class="dai">Ghi chú, có in ra Excel${ox('ghi_chu', { chu: 1 })}</label></div></td></tr>` : ''}`;
     }).join('');
-    return `<div class="q1-kpi">${so('Dầu khoán', q1F(t.dau_khoan) + ' L')}${so('Đã giao', q1F(t.da_giao, 1) + ' L')}${so('Tài xế được hưởng', q1F(t.tien_huong) + ' đ', 'tot')}${so('Âm tiền', q1F(Math.abs(t.tien_tru)) + ' đ', 'q1-do')}${so('Đơn giá Vân Trúc', d.don_gia ? q1F(d.don_gia, 2) + ' đ/L' : 'chưa có')}</div>${db}
+    return `<div class="q1-kpi">${so('Dầu khoán', q1F(t.dau_khoan) + ' L')}${so('Đã giao', q1F(t.da_giao, 1) + ' L')}${so('Tài xế được hưởng', q1F(t.tien_huong) + ' đ', 'tot')}${so('Âm tiền', q1F(Math.abs(t.tien_tru)) + ' đ', 'q1-do')}${so(d.don_gia_tay ? 'Đơn giá đang dùng (điền tay)' : 'Đơn giá Vân Trúc', d.don_gia ? q1F(d.don_gia, 2) + ' đ/L' : 'chưa có')}${q1Chot() && !d.don_gia_tay ? '' : `<label class="q1-gia"><span>Đơn giá điền tay (tạm)</span>${q1O('don_gia', d.don_gia_tay, { ph: 'tự tính' })}${d.don_gia_tay ? `<small>Số tự tính: ${d.don_gia_tu_dong ? q1F(d.don_gia_tu_dong, 2) + ' đ/L' : 'chưa có'}</small>` : ''}</label>`}</div>${db}
       <p class="q1-note">Chênh = tồn bình trả xe + dầu khoán − đã giao. Bấm vào một xe để xem dầu đã giao gồm những gì và nhập số tay.</p>
       <div class="q1-bang dinh"><table><thead><tr><th>Xe</th><th class="num p2">Dầu khoán</th><th class="num p2">Tồn trả</th><th class="num p2">Đã giao</th><th class="num">Chênh (L)</th><th class="num">Số tiền (đ)</th><th class="p2">Ghi chú</th></tr></thead><tbody>${than}</tbody>
       <tfoot><tr><td>Tổng ${d.xe.length} xe</td><td class="num p2">${q1F(t.dau_khoan)}</td><td class="p2"></td><td class="num p2">${q1F(t.da_giao, 1)}</td><td class="num">${q1Dau(t.chenh, 1)}</td><td class="num">${q1Dau(t.tien_huong + t.tien_tru)}</td><td class="p2"></td></tr></tfoot></table></div>
@@ -8273,7 +8283,7 @@ function q1B3(d) {
 }
 
 // ------------------------------------------------------------------ hộp thoại
-const Q1_TEN = { km: 'km', doi: 'đôi', rong: 'rỗng về', bo_qua: 'bỏ qua', xac_nhan: 'đã xem', km_cong: 'cộng km', km_tru: 'trừ km', ly_do_km: 'lý do', km_dac_thu: 'km hàng đặc thù', dau_phat_sinh: 'dầu phát sinh', dau_giao_xe: 'dầu giao xe', dau_ton_tra: 'tồn bình trả xe', hn276: 'HN 276', chuyen_tx: 'đã chuyển tài xế', dc_giao: 'điều chỉnh', ghi_chu: 'ghi chú' };
+const Q1_TEN = { km: 'km', doi: 'đôi', rong: 'rỗng về', bo_qua: 'bỏ qua', xac_nhan: 'đã xem', km_cong: 'cộng km', km_tru: 'trừ km', ly_do_km: 'lý do', km_dac_thu: 'km hàng đặc thù', dau_phat_sinh: 'dầu phát sinh', dau_giao_xe: 'dầu giao xe', dau_ton_tra: 'tồn bình trả xe', hn276: 'HN 276', chuyen_tx: 'đã chuyển tài xế', dc_giao: 'điều chỉnh', ghi_chu: 'ghi chú', don_gia_tay: 'đơn giá điền tay' };
 const Q1_GT = { True: 'có', False: 'không', nhap: 'bản nháp', da_chot: 'đã chốt', chuyen: 'chuyển xe', giu: 'giữ như Dibee' };
 const q1Luc = s => { const d = new Date(s), h = x => String(x).padStart(2, '0'); return `${h(d.getDate())}/${h(d.getMonth() + 1)} ${h(d.getHours())}:${h(d.getMinutes())}`; };
 const q1Nk = v => v == null ? 'tự động' : Q1_GT[v] || (/^-?\d+\.\d+$/.test(v) ? q1F(+v, 2) : /^\{"muc"/.test(v) ? (x => `mức ${x.muc}: ${(x.dm || []).map(y => y ?? '–').join('; ')}`)(JSON.parse(v)) : v);
@@ -8316,7 +8326,7 @@ async function q1Excel() {
     const tkx = d.xe.filter(x => x.tham_khao);
     if (tkx.length) bang('THAM KHAO GPS', `Tham khảo GPS (không tính tiền) – kỳ ${d.ky}`, [['Biển số', 's', 12], ['Tài xế', 's', 24], ['Đổ Dibee', 'n1'], ['GPS ghi đổ', 'n1'], ['% vào bình', 'n'], ['Không vào bình', 'n1'], ['Tiêu hao GPS', 'n1'], ['Dầu khoán', 'n'], ['Khoán − tiêu hao GPS', 'n1', 16]],
         tkx.map(x => { const u = x.dau, k = x.tham_khao; return [x.bien_so, x.tai_xe, u.ngoai + u.hn + u.vt + u.khac, k.gps_do, k.ty_le, k.khong_vao_binh, k.tieu_thu_gps, x.dau_khoan, x.dau_khoan - k.tieu_thu_gps]; }));
-    X.set(kq, 2, 1, `Đơn giá Vân Trúc bình quân: ${d.don_gia ? q1F(d.don_gia, 2) : '–'} đ/L`, 0);
+    X.set(kq, 2, 1, d.don_gia_tay ? `Đơn giá điền tay: ${q1F(d.don_gia_tay, 2)} đ/L (Vân Trúc bình quân: ${d.don_gia_tu_dong ? q1F(d.don_gia_tu_dong, 2) : '–'} đ/L)` : `Đơn giá Vân Trúc bình quân: ${d.don_gia ? q1F(d.don_gia, 2) : '–'} đ/L`, 0);
     kq.selected = true;
     ['1', '2'].forEach(m => {
         const ds = d.xe.filter(x => String(x.muc) === m);
