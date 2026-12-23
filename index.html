@@ -7305,8 +7305,9 @@ const PT_NHOM = { anh_xe: 'Ảnh xe', dang_kiem: 'Đăng kiểm', cavet: 'Cà v�
 const PT_TT = { dang_chay: 'Đang chạy', chua_co_tx: 'Chưa có tài xế', cho_thanh_ly: 'Chờ thanh lý', da_ban: 'Đã bán' };
 const PT_TT_MOOC = { san_sang: 'Sẵn sàng', dang_sua: 'Đang sửa', cho_thanh_ly: 'Chờ thanh lý', da_ban: 'Đã bán' };
 const PT_LOAI = { dau_keo: 'Đầu kéo', xe_tai: 'Xe tải' };
+const PT_THUOC = { '': '', alc: 'Tài sản ALC', thue_ngoai: 'Thuê ngoài' };   // 23/12
 const PT_FORM_XE = [
-    ['Thông tin xe', [['ky_hieu', 'Ký hiệu'], ['model', 'Model'], ['dong_xe', 'Dòng xe'], ['loai', 'Loại', PT_LOAI], ['trang_thai', 'Trạng thái', PT_TT], ['nam_sx', 'Năm sản xuất', 'so'], ['nien_han', 'Niên hạn', 'so'], ['xuat_xu', 'Xuất xứ']]],
+    ['Thông tin xe', [['ky_hieu', 'Ký hiệu'], ['model', 'Model'], ['dong_xe', 'Dòng xe'], ['loai', 'Loại', PT_LOAI], ['trang_thai', 'Trạng thái', PT_TT], ['thuoc', 'Thuộc', PT_THUOC], ['nam_sx', 'Năm sản xuất', 'so'], ['nien_han', 'Niên hạn', 'so'], ['xuat_xu', 'Xuất xứ']]],
     ['Kỹ thuật', [['so_khung', 'Số khung'], ['so_may', 'Số máy'], ['so_truc', 'Số trục', { '': '', 2: '2', 3: '3' }], ['tai_trong_kg', 'Tải trọng (kg)', 'so'], ['trong_luong_kg', 'Trọng lượng (kg)', 'so']]],
     ['Ghi chú', [['phu_xe', 'Phụ xe'], ['can_cap_nhat', 'Cần cập nhật', 'area'], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'area'], ['ghi_chu', 'Ghi chú', 'area']]],
 ];
@@ -7319,7 +7320,7 @@ const PT_GIAY_XE = [
     ['Ảnh xe / giấy tờ khác', [], ['anh_xe', 'khac']],
 ];
 const PT_FORM_MOOC = [
-    ['Thông tin mooc', [['bien_so', 'Biển số'], ['model', 'Model'], ['nam_sx', 'Năm sản xuất', 'so'], ['so_truc', 'Số trục', { '': '', 2: '2', 3: '3' }], ['xuat_xu', 'Xuất xứ'], ['trang_thai', 'Trạng thái', PT_TT_MOOC], ['tinh_trang', 'Tình trạng (file)']]],
+    ['Thông tin mooc', [['bien_so', 'Biển số'], ['model', 'Model'], ['nam_sx', 'Năm sản xuất', 'so'], ['so_truc', 'Số trục', { '': '', 2: '2', 3: '3' }], ['xuat_xu', 'Xuất xứ'], ['trang_thai', 'Trạng thái', PT_TT_MOOC], ['thuoc', 'Thuộc', PT_THUOC]]],
     ['Kỹ thuật', [['so_khung', 'Số khung'], ['tai_trong_kg', 'Tải trọng (kg)', 'so'], ['trong_luong_kg', 'Trọng lượng (kg)', 'so'], ['nien_han', 'Niên hạn', 'so']]],
     ['Phụ trách & ghi chú', [['ma_tx_phu_trach', 'Tài xế phụ trách', 'tx'], ['can_cap_nhat', 'Cần cập nhật', 'area'], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'area'], ['ghi_chu', 'Ghi chú', 'area']]],
 ];
@@ -7689,12 +7690,12 @@ function ptDsXuat() {
     const cu = PT.loc; PT.loc = { q: '', tt: 'tat_ca', doi: '', canh: '' };
     const ds = ptLoc().filter(r => PT.chon[ptKhoa(r)]); PT.loc = cu; return ds;
 }
-const PT_LOAT_XE = [['ky_hieu', 'Ký hiệu'], ['model', 'Model', 'chu', null, 22], ['dong_xe', 'Dòng xe'], ['loai', 'Loại', 'chon', PT_LOAI], ['trang_thai', 'Trạng thái', 'chon', PT_TT], ['nam_sx', 'Năm sản xuất', 'so', null, 10],
+const PT_LOAT_XE = [['ky_hieu', 'Ký hiệu'], ['model', 'Model', 'chu', null, 22], ['dong_xe', 'Dòng xe'], ['loai', 'Loại', 'chon', PT_LOAI], ['trang_thai', 'Trạng thái', 'chon', PT_TT], ['thuoc', 'Thuộc', 'chon', { alc: 'Tài sản ALC', thue_ngoai: 'Thuê ngoài' }], ['nam_sx', 'Năm sản xuất', 'so', null, 10],
     ['so_khung', 'Số khung', 'chu', null, 22], ['so_may', 'Số máy', 'chu', null, 24], ['so_truc', 'Số trục', 'so', null, 8], ['xuat_xu', 'Xuất xứ'], ['nien_han', 'Niên hạn', 'so', null, 9], ['tai_trong_kg', 'Tải trọng (kg)', 'so', null, 11], ['trong_luong_kg', 'Trọng lượng (kg)', 'so', null, 11],
     ['id_eupfin', 'Mã xe GPS (Eupfin)'], ['dk_so', 'Số GCN đăng kiểm'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['dk_het_han', 'Hạn đăng kiểm', 'ngay'], ['cavet_so', 'Số đăng ký (cà vẹt)'], ['cavet_ngay', 'Ngày cấp cà vẹt', 'ngay'],
     ['bh_tnds_so', 'Số BH TNDS'], ['bh_tnds_het_han', 'Hạn BH TNDS', 'ngay'], ['bh_vc_so', 'Số BH thân vỏ'], ['bh_vc_het_han', 'Hạn BH thân vỏ', 'ngay'], ['phu_hieu_so', 'Số phù hiệu'], ['phu_hieu_het_han', 'Hạn phù hiệu', 'ngay'],
     ['phu_xe', 'Phụ xe'], ['can_cap_nhat', 'Cần cập nhật', 'chu', null, 30], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'chu', null, 30], ['ghi_chu', 'Ghi chú', 'chu', null, 30]];
-const PT_LOAT_MOOC = [['bien_so', 'Biển số', 'chu', null, 13], ['model', 'Model'], ['nam_sx', 'Năm sản xuất', 'so', null, 10], ['so_truc', 'Số trục', 'so', null, 8], ['xuat_xu', 'Xuất xứ'], ['trang_thai', 'Trạng thái', 'chon', PT_TT_MOOC], ['tinh_trang', 'Tình trạng (file)', 'chu', null, 20],
+const PT_LOAT_MOOC = [['bien_so', 'Biển số', 'chu', null, 13], ['model', 'Model'], ['nam_sx', 'Năm sản xuất', 'so', null, 10], ['so_truc', 'Số trục', 'so', null, 8], ['xuat_xu', 'Xuất xứ'], ['trang_thai', 'Trạng thái', 'chon', PT_TT_MOOC], ['thuoc', 'Thuộc', 'chon', { alc: 'Tài sản ALC', thue_ngoai: 'Thuê ngoài' }],
     ['so_khung', 'Số khung', 'chu', null, 22], ['tai_trong_kg', 'Tải trọng (kg)', 'so', null, 11], ['trong_luong_kg', 'Trọng lượng (kg)', 'so', null, 11], ['dk_so', 'Số GCN đăng kiểm'], ['dk_ngay', 'Ngày kiểm định', 'ngay'], ['han_dang_kiem', 'Hạn đăng kiểm', 'ngay'],
     ['cavet_so', 'Số đăng ký (cà vẹt)'], ['cavet_ngay', 'Ngày cấp cà vẹt', 'ngay'], ['bh_tnds_so', 'Số BH TNDS'], ['bh_tnds_het_han', 'Hạn BH TNDS', 'ngay'], ['can_cap_nhat', 'Cần cập nhật', 'chu', null, 30], ['ghi_chu_ky_thuat', 'Ghi chú kỹ thuật', 'chu', null, 30], ['ghi_chu', 'Ghi chú', 'chu', null, 30]];
 function ptMoLoat() {
