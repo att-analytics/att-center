@@ -712,6 +712,9 @@ span.tx-sum-i { cursor: default; }
 .q1-nhom { font-weight: 700; margin: 14px 0 6px; color: #1E3A8A; }
 .q1-ds { list-style: none; padding: 0; } .q1-ds li { padding: 4px 0; } .q1-okl { color: #137333; } .q1-chua { color: #B45309; }
 
+/* ===== 23/12: đọc ảnh giấy tờ tự điền ===== */
+.qt-in.da-goi-y { background: #FEF9C3; border-color: #EAB308; box-shadow: 0 0 0 2px rgba(234,179,8,.18); }
+
     </style>
 </head>
 <body>
@@ -6261,6 +6264,199 @@ async function qtBuildWorkbookBytes(d) { return qtBuildWorkbook(d).buildAsync();
 if (typeof module !== 'undefined' && module.exports) module.exports = { qtSlipHtml, qtSoChu, qtBuildWorkbook, qtBuildWorkbookBytes, qtDerive, QtXlsx, qtZip };
 
 // =====================================================================
+//  ĐỌC ẢNH GIẤY TỜ – TỰ ĐIỀN (23/12/2026, chủ ATT chọn A + B, ảnh không ra khỏi công ty)
+//  A: đọc mã QR (CCCD gắn chip / thẻ căn cước) bằng jsQR.  B: đọc chữ bằng Tesseract.js (tiếng Việt).
+//  Cả hai chạy NGAY TRONG TRÌNH DUYỆT của người dùng (WebAssembly): ảnh không gửi đi đâu, chỉ tải mã chương trình
+//  + bộ chữ tiếng Việt từ cdn.jsdelivr.net (lần đầu ~5 MB, sau đó trình duyệt giữ sẵn).
+//  Kết quả chỉ là GỢI Ý: điền vào ô đang TRỐNG, tô vàng; ô đã có mà khác thì chỉ cảnh báo; không tự lưu.
+// =====================================================================
+const DA_CDN = {
+    qr: 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
+    ocr: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+};
+const DA = { tai: {}, worker: null };
+
+function daTaiScript(url) {
+    if (DA.tai[url]) return DA.tai[url];
+    DA.tai[url] = new Promise((ok, loi) => {
+        const s = document.createElement('script'); s.src = url; s.async = true;
+        s.onload = ok; s.onerror = () => { delete DA.tai[url]; loi(new Error('Không tải được bộ đọc ảnh (kiểm tra mạng).')); };
+        document.head.appendChild(s);
+    });
+    return DA.tai[url];
+}
+
+/** Ảnh -> canvas (tối đa 2000 px cạnh dài; nhỏ hơn 1200 px thì phóng lên cho dễ đọc). */
+async function daCanvas(file) {
+    const bmp = await createImageBitmap(file);
+    const dai = Math.max(bmp.width, bmp.height), tl = dai > 2000 ? 2000 / dai : dai < 1200 ? 1200 / dai : 1;
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * tl); c.height = Math.round(bmp.height * tl);
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, c.width, c.height);
+    return c;
+}
+
+// ---------- A. mã QR ----------
+async function daDocQR(c) {
+    await daTaiScript(DA_CDN.qr);
+    const g = c.getContext('2d', { willReadFrequently: true });
+    const thu = (x, y, w, h) => { const d = g.getImageData(x, y, w, h); const r = jsQR(d.data, w, h, { inversionAttempts: 'attemptBoth' }); return r && r.data; };
+    // cả ảnh, rồi từng góc (QR CCCD nằm góc trên phải mặt trước)
+    const W = c.width, H = c.height;
+    return thu(0, 0, W, H) || thu(Math.round(W / 2), 0, Math.round(W / 2), Math.round(H / 2)) || thu(0, 0, Math.round(W / 2), Math.round(H / 2))
+        || thu(Math.round(W / 2), Math.round(H / 2), Math.round(W / 2), Math.round(H / 2)) || null;
+}
+/** QR CCCD: "số CCCD|số CMND cũ|Họ tên|ddmmyyyy sinh|Giới tính|Địa chỉ|ddmmyyyy cấp" */
+function daTachQRCccd(s) {
+    const p = String(s || '').split('|');
+    if (p.length < 7 || !/^\d{12}$/.test(p[0].trim())) return null;
+    const ngay = x => /^\d{8}$/.test(x = String(x).trim()) ? `${x.slice(0, 2)}/${x.slice(2, 4)}/${x.slice(4)}` : '';
+    return { cccd_so: p[0].trim(), ho_ten: p[2].trim().toUpperCase(), ngay_sinh: ngay(p[3]), cccd_ngay_cap: ngay(p[6]) };
+}
+
+// ---------- B. đọc chữ ----------
+async function daDocChu(c, bao) {
+    await daTaiScript(DA_CDN.ocr);
+    if (!DA.worker) {
+        bao && bao('Đang tải bộ đọc chữ tiếng Việt (lần đầu ~5 MB)…');
+        DA.worker = Tesseract.createWorker('vie');
+    }
+    const w = await DA.worker;
+    // ảnh xám + tăng tương phản nhẹ
+    const g = c.getContext('2d', { willReadFrequently: true }), d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+        let y = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2];
+        y = Math.max(0, Math.min(255, (y - 128) * 1.35 + 128));
+        a[i] = a[i + 1] = a[i + 2] = y;
+    }
+    g.putImageData(d, 0, 0);
+    bao && bao('Đang đọc chữ trên ảnh…');
+    const r = await w.recognize(c);
+    return (r && r.data && r.data.text) || '';
+}
+
+const daBoDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toUpperCase();
+function daNgayTrong(text) {
+    const out = [], re = /(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*((?:19|20)\d{2})/g;
+    let m;
+    while ((m = re.exec(text))) {
+        const d = +m[1], mo = +m[2], y = +m[3];
+        if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12) out.push({ iso: `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`, vt: m.index });
+    }
+    return out;
+}
+const daDmy = iso => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '';
+const daHom = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+/** Ngày đứng sau một nhãn (bỏ dấu), trong khoảng 80 ký tự. */
+function daNgaySauNhan(text, nhan) {
+    const T = daBoDau(text), ds = daNgayTrong(text);
+    for (const n of nhan) {
+        const i = T.indexOf(n);
+        if (i >= 0) { const x = ds.find(z => z.vt > i && z.vt - i < 90); if (x) return x.iso; }
+    }
+    return '';
+}
+function daSoSauNhan(text, nhan, re) {
+    const T = daBoDau(text);
+    for (const n of nhan) {
+        const i = T.indexOf(n);
+        if (i >= 0) { const m = text.slice(i + n.length, i + n.length + 60).match(re); if (m) return m[1] || m[0]; }
+    }
+    return '';
+}
+function daBienSo(text) {
+    const m = daBoDau(text).replace(/\s+/g, '').match(/(\d{2}[A-Z]{1,2})-?(\d{3})\.?(\d{2})/);
+    return m ? `${m[1]}-${m[2]}.${m[3]}` : '';
+}
+
+/** Chữ đọc được -> gợi ý theo nhóm ảnh. */
+function daTachChu(nhom, text) {
+    const T = daBoDau(text), ds = daNgayTrong(text), hom = daHom(), g = {};
+    const sau = ds.filter(x => x.iso > hom).map(x => x.iso).sort(), truoc = ds.filter(x => x.iso <= hom).map(x => x.iso).sort();
+    const so12 = (T.replace(/(\d)\s+(?=\d)/g, '$1').match(/\b\d{12}\b/) || [])[0] || '';
+    if (nhom === 'cccd_truoc') {
+        if (so12) g.cccd_so = so12;
+    } else if (nhom === 'cccd_sau') {
+        const nc = daNgaySauNhan(text, ['NGAY, THANG, NAM', 'NGAY CAP', 'DATE OF ISSUE', 'NGAY']) || truoc[truoc.length - 1];
+        if (nc) g.cccd_ngay_cap = daDmy(nc);
+        if (T.includes('CANH SAT QUAN LY HANH CHINH')) g.cccd_noi_cap = 'Cục Cảnh sát QLHC về TTXH';
+        else if (T.includes('BO CONG AN')) g.cccd_noi_cap = 'Bộ Công an';
+    } else if (nhom === 'gplx_truoc' || nhom === 'gplx_sau') {
+        if (so12) g.gplx_so = so12;
+        const h = T.match(/(?:HANG|CLASS)\s*[:\/]?\s*(?:CLASS\s*[:\/]?\s*)?(FC|CE|C1|B1|B2|B|C|D|E)\b/);
+        if (h) g.gplx_hang = h[1] === 'C1' ? 'C' : h[1];
+        const hh = daNgaySauNhan(text, ['CO GIA TRI DEN', 'GIA TRI DEN', 'EXPIRES', 'EXPIRY']) || sau[sau.length - 1];
+        if (hh) g.gplx_het_han = daDmy(hh);
+    } else if (nhom === 'ksk') {
+        const nk = daNgaySauNhan(text, ['NGAY KHAM', 'KET LUAN', 'NGAY']) || truoc[truoc.length - 1];
+        if (nk) g.ksk_ngay = daDmy(nk);
+    } else if (nhom === 'dang_kiem') {
+        const hh = daNgaySauNhan(text, ['CO HIEU LUC DEN', 'HIEU LUC DEN', 'VALID UNTIL']) || sau[sau.length - 1];
+        if (hh) { g.dk_het_han = daDmy(hh); g.han_dang_kiem = daDmy(hh); }
+        const nk = daNgaySauNhan(text, ['NGAY KIEM DINH', 'NGAY CAP']) || truoc[truoc.length - 1];
+        if (nk) g.dk_ngay = daDmy(nk);
+        const so = daSoSauNhan(text, ['SO SERI', 'SERI', 'SO:', 'NO.'], /([A-Z]{1,3}[\s-]?\d{5,8})/i);
+        if (so) g.dk_so = so.replace(/\s+/g, ' ').toUpperCase();
+    } else if (nhom === 'cavet') {
+        const so = daSoSauNhan(text, ['SO:', 'SO DANG KY', 'NO.'], /(\d{5,7})/);
+        if (so) g.cavet_so = so;
+        const nc = daNgaySauNhan(text, ['NGAY', 'DANG KY LAN DAU']) || truoc[truoc.length - 1];
+        if (nc) g.cavet_ngay = daDmy(nc);
+    } else if (nhom === 'bh_tnds' || nhom === 'bh_vc' || nhom === 'phu_hieu') {
+        const hh = daNgaySauNhan(text, ['DEN NGAY', 'DEN:', 'CO GIA TRI DEN', 'HIEU LUC DEN', 'DEN HET']) || sau[sau.length - 1];
+        const so = daSoSauNhan(text, ['SO GCN', 'SO HOP DONG', 'SO HD', 'SO:', 'SO '], /([A-Z0-9][A-Z0-9\/\-.]{4,24})/i);
+        const tr = nhom === 'phu_hieu' ? 'phu_hieu' : nhom;
+        if (hh) g[tr + '_het_han'] = daDmy(hh);
+        if (so) g[tr + '_so'] = so.toUpperCase();
+    }
+    const bs = daBienSo(text);
+    if (bs) g._bien_so = bs;
+    return g;
+}
+
+/** Đọc 1 ảnh giấy tờ -> {goi_y: {ô: giá trị}, nguon: 'QR' | 'chữ' | ''}. PDF: bỏ qua. */
+async function daDocAnh(file, nhom, bao) {
+    if (!file || !/^image\//.test(file.type)) return { goi_y: {}, nguon: '' };
+    if (['chan_dung', 'anh_xe', 'khac'].includes(nhom)) return { goi_y: {}, nguon: '' };
+    const c = await daCanvas(file);
+    if (/^cccd/.test(nhom)) {
+        try { const q = daTachQRCccd(await daDocQR(c)); if (q) return { goi_y: q, nguon: 'QR' }; } catch (e) { /* không có mã -> đọc chữ */ }
+    }
+    return { goi_y: daTachChu(nhom, await daDocChu(c, bao)), nguon: 'chữ' };
+}
+
+/**
+ * Điền gợi ý vào hồ sơ đang mở. sel: thuộc tính ô ('data-f' trang tài xế, 'data-pf' trang phương tiện).
+ * Trả {dien:[nhãn], khac:[nhãn], lech_xe}.
+ */
+function daApDung(goiY, sel, bienSoDangMo) {
+    const out = { dien: [], khac: [], lech_xe: '' };
+    Object.entries(goiY || {}).forEach(([f, v]) => {
+        if (f === '_bien_so') { if (bienSoDangMo && v !== bienSoDangMo) out.lech_xe = v; return; }
+        const el = document.querySelector(`#txModal [${sel}="${f}"]`);
+        if (!el || !v) return;
+        const nhan = (el.closest('label') && el.closest('label').querySelector('span') ? el.closest('label').querySelector('span').textContent : f).replace('*', '').trim();
+        const cu = el.value.trim();
+        if (!cu) {
+            if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === v)) return;
+            el.value = v; el.classList.add('da-goi-y'); el.title = 'Đọc tự động từ ảnh – kiểm tra lại';
+            el.addEventListener('input', () => el.classList.remove('da-goi-y'), { once: true });
+            out.dien.push(nhan);
+        } else if (cu.toUpperCase() !== String(v).toUpperCase()) out.khac.push(`${nhan}: ảnh ghi "${v}"`);
+    });
+    return out;
+}
+
+/** Thông báo kết quả trong khung #txMsg của hồ sơ. */
+function daBaoKetQua(kq, nguon, ham) {
+    const msg = [];
+    if (kq.lech_xe) msg.push(`⚠ Ảnh có biển số ${kq.lech_xe}, khác xe đang mở – kiểm tra lại ảnh.`);
+    if (kq.dien.length) msg.push(`Đã đọc ${nguon === 'QR' ? 'mã QR' : 'chữ'} trên ảnh và điền sẵn ${kq.dien.length} ô (tô vàng): ${kq.dien.join(', ')}. Kiểm tra rồi bấm Lưu hồ sơ.`);
+    if (kq.khac.length) msg.push('Khác dữ liệu đang có (chưa đổi): ' + kq.khac.join('; ') + '.');
+    if (!msg.length) msg.push('Không đọc được thông tin nào từ ảnh – nhập tay.');
+    ham(msg.join(' '), kq.lech_xe || kq.khac.length ? 'warn' : kq.dien.length ? 'ok' : 'warn');
+}
+
+// =====================================================================
 //  THÔNG TIN › DANH SÁCH TÀI XẾ (18/12/2026, sửa theo chủ ATT 15:50) – đọc / ghi CSDL ATT qua cổng API trên ATS 03
 //  Cổng: robot/cong_api_tai_xe.py (chỉ Admin). Xe / đội lấy theo lệnh Leader gần nhất (60 ngày) + chính sách xe.
 //  Ngày hiển thị và nhập dạng dd/mm/yyyy. Họ tên viết hoa. Mỗi dòng bảng cao bằng nhau. Bấm tiêu đề cột để sắp xếp.
@@ -6643,6 +6839,8 @@ async function txTaiLen(nhom, input) {
     if (!f || !TX.mo) return;
     const ma = TX.mo.ho_so.ma_tx;
     txMsg(`Đang tải ${TX_NHOM[nhom]} lên…`, 'warn');
+    // 23/12: đọc ảnh (QR / chữ) song song với tải lên – chạy trong trình duyệt, ảnh không gửi đi đâu
+    const doc = typeof daDocAnh === 'function' ? daDocAnh(f, nhom).catch(e => ({ loi: e.message })) : null;
     try {
         const body = await txThuNho(f, nhom === 'chan_dung' ? 600 : 2000);
         if (body.size > 15 * 1024 * 1024) throw new Error('Tệp quá lớn (tối đa 15 MB).');
@@ -6650,6 +6848,12 @@ async function txTaiLen(nhom, input) {
         if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải lên được.');
         showToast('Đã lưu ' + TX_NHOM[nhom]);
         await txMo(ma); openTaiXe(true);
+        if (doc && !['chan_dung', 'khac'].includes(nhom) && /^image\//.test(f.type)) {
+            txMsg('Đang đọc thông tin trên ảnh…', 'warn');
+            const kq = await doc;
+            if (kq.loi) txMsg('Không đọc được ảnh: ' + kq.loi, 'warn');
+            else daBaoKetQua(daApDung(kq.goi_y, 'data-f', ''), kq.nguon, txMsg);
+        }
     } catch (e) { txMsg(e.message, 'err'); }
 }
 async function txTaiAnh() {
@@ -7218,12 +7422,19 @@ async function ptTaiLen(nhom, input) {
     if (!f || !PT.mo) return;
     const xe = PT.mo.xe, ma = xe ? PT.mo.ho_so.bien_so : PT.mo.ho_so.so_mooc;
     txMsg(`Đang tải ${PT_NHOM[nhom]} lên…`, 'warn');
+    const doc = typeof daDocAnh === 'function' ? daDocAnh(f, nhom).catch(e => ({ loi: e.message })) : null;   // 23/12: đọc ảnh tự điền
     try {
         const body = await txThuNho(f);
         if (body.size > 15 * 1024 * 1024) throw new Error('Tệp quá lớn (tối đa 15 MB).');
         const r = await callCsdl(`${xe ? '/phuong-tien/' : '/ro-mooc/'}${encodeURIComponent(ma)}/tep?nhom=${nhom}&ten=${encodeURIComponent(f.name.slice(0, 80))}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body });
         if (!r || !r.ok) throw new Error((r && r.message) || 'Không tải lên được.');
         await ptSauGhi('Đã lưu ' + PT_NHOM[nhom]);
+        if (doc && !['anh_xe', 'khac'].includes(nhom) && /^image\//.test(f.type)) {
+            txMsg('Đang đọc thông tin trên ảnh…', 'warn');
+            const kq = await doc;
+            if (kq.loi) txMsg('Không đọc được ảnh: ' + kq.loi, 'warn');
+            else daBaoKetQua(daApDung(kq.goi_y, 'data-pf', xe ? ma : (PT.mo.ho_so.bien_so || '')), kq.nguon, txMsg);
+        }
     } catch (e) { txMsg(e.message, 'err'); }
 }
 async function ptTaiAnh() {
