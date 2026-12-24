@@ -2730,6 +2730,34 @@ async function commitImport(idx) {
     renderImportFiles();
     loadImportLog();
     loadBuildStatus();
+    if (item.state === 'done') await ghiImportCsdl(item);
+}
+
+/** 24/12: ghi cùng file vào CSDL ATT (cổng ATS 03). Sheet đã ghi xong trước đó; CSDL lỗi thì hiện nút ghi lại. */
+async function ghiImportCsdl(item, opts) {
+    const p = item.parsed;
+    if (!p || p.kind === 'maint' || (item.csdl && item.csdl.state === 'writing')) return;   // Bảo trì PT vẫn lấy thẳng từ Sheet
+    const o = item.opts || {};
+    const khoang = p.kind === 'dibee_ngoai' ? { tu: p.rangeFrom, den: p.rangeTo } : p.kind === 'leader' ? { thay: !!o.replace, tu: o.from, den: o.to } : {};
+    item.csdl = { state: 'writing', message: 'Đang ghi vào CSDL…' };
+    renderImportFiles();
+    try {
+        const r = await callCsdl('/nhap/' + p.kind, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ file: item.name, rows: p.rows, ep: !!(opts && opts.ep) }, khoang)) });
+        item.csdl = { state: r.ok ? 'done' : (r.can_xac_nhan ? 'confirm' : 'error'), message: r.message || (r.ok ? 'CSDL: đã ghi.' : 'CSDL báo lỗi.') };
+        if (r.ok && r.luot && opts && opts.lai) { await callApi('trigger_build').catch(() => {}); loadBuildStatus(); }   // ghi lại sau: Báo cáo có thể đã dựng xong trước đó
+    } catch (e) {
+        item.csdl = { state: 'error', message: e.message };
+    }
+    renderImportFiles();
+}
+function importCsdlHtml(it, idx) {
+    const c = it.csdl, nut = (chu, ep) => ` <button class="tool-btn" onclick="ghiImportCsdl(IMPORT_FILES[${idx}], { lai: true, ep: ${ep} })">${chu}</button>`;
+    if (!c) return it.state === 'nothing' && it.parsed.kind !== 'maint' ? `<div class="imp-actions">${nut('Ghi lại vào CSDL', false)}</div>` : '';
+    if (c.state === 'writing') return `<div class="imp-status info">${escapeHtml(c.message)}</div>`;
+    if (c.state === 'done') return `<div class="imp-status ok">${escapeHtml(c.message)}</div>`;
+    if (c.state === 'confirm') return `<div class="imp-status warn">${escapeHtml(c.message)}${nut('Đúng, vẫn ghi vào CSDL', true)}</div>`;
+    return `<div class="imp-status err">Google Sheet đã có dữ liệu này nhưng CSDL chưa ghi được: ${escapeHtml(c.message)}${nut('Ghi lại vào CSDL', false)}</div>`;
 }
 
 function removeImportFile(idx) {
@@ -2780,7 +2808,7 @@ function renderImportFiles() {
             } else if (it.state === 'nothing') status = `<div class="imp-status ok">${isUpsert ? `Không có lệnh mới hay thay đổi (${formatNum(r.duplicates)} dòng đã có, giống hệt).` : `Tất cả ${formatNum(r.duplicates)} dòng đã có trong sheet, không cần ghi thêm.`}</div>`;
             else if (it.state === 'done') status = `<div class="imp-status ok">${escapeHtml(r.message || 'Đã ghi.')} ${escapeHtml(r.build?.message || '')}</div>`;
         }
-        return `<div class="imp-file"><div class="imp-head"><span class="imp-name">${escapeHtml(it.name)}</span>${kindLabel ? `<span class="badge bg-blue">${escapeHtml(kindLabel)}</span>` : ''}</div>${stats}${status}${actions}</div>`;
+        return `<div class="imp-file"><div class="imp-head"><span class="imp-name">${escapeHtml(it.name)}</span>${kindLabel ? `<span class="badge bg-blue">${escapeHtml(kindLabel)}</span>` : ''}</div>${stats}${status}${importCsdlHtml(it, idx)}${actions}</div>`;
     }).join('');
 }
 
@@ -2840,7 +2868,14 @@ async function triggerBuildNow() {
 async function undoLastImport() {
     if (!confirm('Xoá toàn bộ các dòng của LẦN NHẬP GẦN NHẤT khỏi Google Sheet?')) return;
     const res = await callApi('import_undo_last');
-    alert(res?.message || (res?.ok ? 'Đã hoàn tác.' : 'Không hoàn tác được.'));
+    let them = '';
+    if (res?.ok && res.loai) {   // 24/12: hoàn tác luôn bên CSDL
+        try {
+            const c = await callCsdl('/nhap/hoan-tac', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ loai: res.loai, file: res.file }) });
+            them = '\n' + (c.khong_co ? 'CSDL giữ nguyên: lượt này không nhập từ web (robot nhập).' : c.ok ? c.message : 'CSDL CHƯA hoàn tác: ' + c.message);
+        } catch (e) { them = '\nCSDL CHƯA hoàn tác: ' + e.message; }
+    }
+    alert((res?.message || (res?.ok ? 'Đã hoàn tác.' : 'Không hoàn tác được.')) + them);
     loadImportLog();
 }
 
