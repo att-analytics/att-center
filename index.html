@@ -8642,7 +8642,7 @@ function vthVe() {
           <th>Bắt đầu</th><th>Hết hạn</th><th>Còn</th><th>Mua vé gần nhất</th><th class="num">Lượt vé tháng</th><th class="num">Lượt vé lẻ</th><th>Ghi chú</th><th></th></tr></thead><tbody id="vthBody"></tbody></table></div>
         <div class="chart-note">Danh sách lấy từ Thông tin › Danh sách phương tiện: thêm xe ở đó thì xe tự có ở đây, xe đã bán tự bỏ ra. Xe không cần mua vé tháng: bấm Trạng thái › Không mua.
           Lượt vé tháng và Lượt vé lẻ tính tại đúng trạm của vé, từ lần mua vé gần nhất${d.vetc_den ? `, theo dữ liệu VETC đến hết ${txDmy(d.vetc_den)}` : ''}.
-          Robot gửi mail lúc 8:00 các vé hết hạn trong ngày (Thứ 7 gồm cả Chủ nhật) và các xe đi vé lẻ từ 30 lượt trong kỳ lương.</div>
+          Robot gửi mail lúc 8:00 các vé hết hạn trong ngày (Thứ 7 gồm cả Chủ nhật) và các xe đi vé lẻ từ 30 lượt tại một trạm trong 30 ngày gần nhất.</div>
       </div>`;
     vthVeBang(tren);
 }
@@ -8705,7 +8705,7 @@ function vthForm(r) {
           <span>Trạng thái</span><select id="vthTsMoi" class="qt-in" onchange="VTH.mo.ts=this.value;vthVeBang()">${['mua_thang', 'khong_mua', 've_luot'].map(k => `<option value="${k}"${ts === k ? ' selected' : ''}>${VT_TS[k]}</option>`).join('')}</select>
           ${ts === 'mua_thang' ? ngay('', '', '') : ''}
           <button class="alc-btn-primary" onclick="vthLuuThem()">Lưu</button>${huy}</div>
-          ${chuThich(ts === 'mua_thang' ? 'Nhập ngày bắt đầu, ngày hết hạn tự điền đủ 30 ngày (tính cả ngày bắt đầu).' : 'Mail 8:00 thôi nhắc "cân nhắc mua vé tháng" cho xe này tại trạm đã chọn, đến hết kỳ lương.')}${loi}`;
+          ${chuThich(ts === 'mua_thang' ? 'Nhập ngày bắt đầu, ngày hết hạn tự điền đủ 30 ngày (tính cả ngày bắt đầu).' : 'Mail 8:00 thôi nhắc "cân nhắc mua vé tháng" cho xe này tại trạm đã chọn trong 30 ngày.')}${loi}`;
     }
     if (m.loai === 've') {
         const sua = r.ve_id && m.sua;
