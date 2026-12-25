@@ -147,6 +147,44 @@ function nutGui(id, i, nhan) {
 function veNut() {
   document.querySelectorAll('.gui').forEach(function (b) { b.outerHTML = nutGui(b.getAttribute('data-l'), b.getAttribute('data-i'), b.getAttribute('data-n')); });
 }
+// Lấy sẵn file ngay khi mở trang để bấm Gửi là mở bảng Chia sẻ liền (chủ ATT 25/12). Mỗi file chỉ tải 1 lần, nhớ trong máy theo link file.
+var khoFile = {}, dangSan = false, NHO = 'att-file';
+function luuNho(f, file) { if (window.caches) caches.open(NHO).then(function (c) { return c.put(f.xem, new Response(file, { headers: { 'content-type': file.type } })); }).catch(function () {}); }
+function docNho(f) {
+  if (!window.caches) return Promise.resolve(null);
+  return caches.open(NHO).then(function (c) { return c.match(f.xem); }).then(function (r) { return r && r.blob(); })
+    .then(function (b) { return b && b.size ? new File([b], f.ten, { type: b.type }) : null; }).catch(function () { return null; });
+}
+function layFile(l, j) {
+  var f = l.files[j], k = f.xem;
+  if (!khoFile[k]) {
+    khoFile[k] = docNho(f).then(function (co) {
+      return co || goiApi('&lenh=' + encodeURIComponent(l.id) + '&i=' + j).then(function (r) {
+        if (!r.ok) throw new Error(r.message);
+        var t = atob(r.b64), u = new Uint8Array(t.length); for (var n = 0; n < t.length; n++) u[n] = t.charCodeAt(n);
+        var file = new File([u], r.ten, { type: r.mime }); luuNho(f, file); return file;
+      });
+    });
+    khoFile[k].catch(function () { delete khoFile[k]; });
+  }
+  return khoFile[k];
+}
+// Lần lượt từng file, chỉ lệnh từ hôm qua trở đi, tối đa 12 file / khoảng 10 MB; máy bật tiết kiệm dữ liệu thì không lấy sẵn
+function laySan() {
+  if (dangSan || !duLieu || !duLieu.ok || !navigator.canShare || (navigator.connection && navigator.connection.saveData)) return;
+  var d = new Date(Date.now() - 86400000), moc = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  var con = {}, viec = [];
+  duLieu.lenh.forEach(function (l) { (l.files || []).forEach(function (f, j) {
+    if (!f.xem) return; con[f.xem] = con[new URL(f.xem, location.href).href] = 1;
+    if ((l.ngay_kh || String(l.gui_luc).slice(0, 10)) >= moc) viec.push([l, j]);
+  }); });
+  // lệnh đã thu hồi / hết hạn → bỏ file đã nhớ
+  Object.keys(khoFile).forEach(function (k) { if (!con[k]) delete khoFile[k]; });
+  if (window.caches) caches.open(NHO).then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (r) { if (!con[r.url]) c.delete(r); }); }); }).catch(function () {});
+  dangSan = true; var nang = 0;
+  viec.slice(0, 12).reduce(function (p, v) { return p.then(function () { return nang > 10e6 ? 0 : layFile(v[0], v[1]).then(function (x) { nang += x.size; }).catch(function () {}); }); }, Promise.resolve())
+    .then(function () { dangSan = false; });
+}
 var tbHen;
 function bao(t) { clearTimeout(tbHen); $('tb').textContent = t; $('tb').hidden = false; tbHen = setTimeout(function () { $('tb').hidden = true; }, 8000); }
 function chepLink(fs) {
@@ -172,13 +210,7 @@ $('list').addEventListener('click', function (ev) {
   var thu = null; try { thu = new File(['x'], 'a.pdf', { type: 'application/pdf' }); } catch (e) {}
   if (!thu || !navigator.share || !navigator.canShare || !navigator.canShare({ files: [thu] })) { chepLink(fs); return; }
   dangGui = k; veNut();
-  Promise.all(so.map(function (j) {
-    return goiApi('&lenh=' + encodeURIComponent(id) + '&i=' + j).then(function (r) {
-      if (!r.ok) throw new Error(r.message);
-      var t = atob(r.b64), u = new Uint8Array(t.length); for (var n = 0; n < t.length; n++) u[n] = t.charCodeAt(n);
-      return new File([u], r.ten, { type: r.mime });
-    });
-  })).then(function (ds) {
+  Promise.all(so.map(function (j) { return layFile(l, j); })).then(function (ds) {
     dangGui = '';
     if (!navigator.canShare({ files: ds })) { veNut(); bao('Điện thoại không gửi thẳng được loại file này. Bấm vào tên file để mở rồi gửi link.'); return; }
     khoGui[k] = ds; moChiaSe(k, fs);
@@ -188,7 +220,7 @@ $('list').addEventListener('click', function (ev) {
 function tai() {
   if (!token) { ve({ ok: false, message: 'Link thiếu mã xe' }); return; }
   $('sub').innerHTML = '<span class="spin"></span> Đang tải…';
-  goiApi('&json=1').then(ve)
+  goiApi('&json=1').then(function (k) { ve(k); laySan(); })
     .catch(function () { $('sub').textContent = 'Không tải được – kiểm tra mạng rồi bấm Tải lại'; });
 }
 $('rf').onclick = tai;
