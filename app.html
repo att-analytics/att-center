@@ -88,7 +88,23 @@ button:disabled { background:#E9EDF2; color:#5B6B7F; cursor:default; }
 .sh li { margin-bottom:8px; }
 .sh ol { padding-left:22px; margin:0 0 14px; font-size:16px; }
 .sh button { width:100%; min-height:48px; border:0; border-radius:10px; background:var(--deep); color:#fff; font-weight:700; }
-#tb { position:fixed; left:12px; right:12px; bottom:calc(76px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto; background:var(--navy); color:#fff; border:1px solid #3B5470; border-radius:10px; padding:13px 16px; z-index:7; }
+.sh .phu { background:var(--tint); color:#09577F; margin-top:10px; }
+.sh .do { background:#fff; color:#A61B1B; border:1px solid #E3B4B4; margin-top:10px; }
+.sh p { margin:0 0 14px; }
+.vao { position:fixed; inset:0; z-index:4; overflow:auto; background:var(--navy); color:#fff; display:flex; padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); }
+.vao form { width:100%; max-width:380px; margin:auto; }
+.vao img { display:block; width:64px; height:64px; border-radius:14px; }
+.vao h1 { font-size:24px; line-height:1.25; margin:18px 0 6px; }
+.vao p { margin:0 0 6px; color:#D5DFE9; }
+.vao label { display:block; margin-top:16px; font-weight:600; }
+.vao input { width:100%; height:52px; margin-top:6px; border:0; border-radius:10px; padding:0 14px; background:#fff; color:var(--ink); font-size:20px; }
+.vao .loi { margin-top:14px; background:#FFE4E1; color:#8A1C12; border-radius:10px; padding:10px 14px; font-weight:600; }
+.vao button { width:100%; min-height:52px; margin-top:20px; border:0; border-radius:10px; background:var(--brand); color:#06202F; font-weight:700; font-size:17px; }
+.vao .bo { margin-top:8px; background:none; color:#D5DFE9; font-weight:600; }
+.xe { padding:2px 8px; border-radius:6px; background:var(--plate); color:#111; font-weight:700; }
+#tb { position:fixed; pointer-events:none; left:12px; right:12px; bottom:calc(76px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto; background:var(--navy); color:#fff; border:1px solid #3B5470; border-radius:10px; padding:13px 16px; z-index:7; }
+/* có thêm nút Tài khoản: thu biển số lại cho đủ chỗ tên tài xế */
+.co-tk .r1 { gap:8px; } .co-tk .bien { font-size:17px; padding:3px 6px; letter-spacing:0; }
 @media (max-width:350px) { .bien { font-size:19px; padding:1px 7px; } }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; } }
 </style>
@@ -96,6 +112,7 @@ button:disabled { background:#E9EDF2; color:#5B6B7F; cursor:default; }
 <body>
 <div class="top">
   <div class="r1"><div class="bien" id="xe" hidden></div><div class="ten"><span id="tx"></span><div id="sub">Đang tải…</div></div>
+    <button class="ic" id="tk" type="button" aria-label="Tài khoản" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg></button>
     <button class="ic" id="rf" type="button" aria-label="Tải lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6 M20 5v6h-6"/></svg></button></div>
   <input id="q" type="search" autocomplete="off" aria-label="Tìm lệnh" placeholder="Tìm số cont, booking, số file">
   <div class="days" id="days"></div>
@@ -109,10 +126,14 @@ button:disabled { background:#E9EDF2; color:#5B6B7F; cursor:default; }
   <footer><a id="drive" target="_blank" rel="noopener">Mở cách khác</a><span id="guiDoc" style="display:grid"></span></footer>
 </div>
 <div class="lop" id="huong" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="hTen"><h2 id="hTen">Đưa app ra màn hình</h2><ol id="buoc"></ol><button id="hXong" type="button">Đã hiểu</button></div></div>
+<div class="lop" id="hoSo" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="hsTen"><h2 id="hsTen"></h2><p id="hsXe"></p><button id="hsDong" type="button">Đóng</button><button class="phu" id="hsPin" type="button">Đổi mã PIN</button><button class="do" id="hsRa" type="button">Đăng xuất</button></div></div>
+<div class="vao" id="vao" hidden></div>
 <div id="tb" role="status" hidden></div>
 <script>
-// App lệnh tài xế (bước 1): 1 app chung, tạm nhận xe bằng link riêng app.html?t=<MÃ LINK> (sheet DM_XE), dùng chung API với xe.html.
-// Bước 2 (chờ ATT Master làm tài khoản tài xế): thay phần 'token' bằng đăng nhập SĐT + PIN.
+// App lệnh tài xế: 1 app chung, 2 cách vào.
+// 1) Link riêng của xe app.html?t=<MÃ LINK> (sheet DM_XE), dùng chung API với xe.html.
+// 2) Đăng nhập SĐT + PIN: cổng ATS 03 giữ tài khoản và cấp vé, Apps Script kiểm vé rồi trả lệnh của xe đang phân cho tài xế.
+//    Tự bật khi Apps Script báo đã sẵn sàng (?cau_hinh); chưa bật thì app chạy như cũ. Máy đang dùng link riêng muốn chuyển sang đăng nhập: mở app.html?dn=1.
 var API = 'https://script.google.com/macros/s/AKfycbzceIo0zYa_-EpuEPalwUCevxch-B2E_V28dC5DbY57tulAC0Qxjfx0Rvwxxro8qZ8N/exec';
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var DA_CAI = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -127,7 +148,10 @@ function ngayMay(lech) { var d = new Date(); d.setDate(d.getDate() + lech); retu
 function nho(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
 
 var token = new URLSearchParams(location.search).get('t') || '';
+if (new URLSearchParams(location.search).has('dn')) { token = ''; nho('att_xe_t', null); }
 if (token) nho('att_xe_t', token); else token = nho('att_xe_t') || '';
+var phien = null; try { phien = JSON.parse(nho('att_app_phien') || 'null'); } catch (e) {}   // {cong, token, ve, ma_tx, ten}: có phiên thì không dùng link riêng
+function chu() { return phien ? 'tx:' + phien.ma_tx : token; }   // lệnh lưu trên máy là của ai
 
 var duLieu = null, luc = '', matSong = false, tab = '', lenhMoi = {}, coSan = {}, dangTai = false;
 
@@ -142,11 +166,119 @@ function goiApi(qs, lan) {
     });
 }
 
-// ---------- Lệnh lưu trên máy (chỉ của xe đang dùng, bỏ lệnh gửi quá 7 ngày)
+// ---------- Đăng nhập. Gọi cổng ATS 03: trả {ma, kq}; cổng im quá 8 giây thì coi như mất mạng
+function goiCong(cong, duong, du) {
+  var c = new AbortController(), h = setTimeout(function () { c.abort(); }, 8000);
+  return fetch(cong + '/tx/' + duong, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(du), signal: c.signal, cache: 'no-store' })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (kq) { return { ma: r.status, kq: kq }; }); })
+    .then(function (r) { clearTimeout(h); return r; }, function (e) { clearTimeout(h); throw e; });
+}
+function luuPhien(cong, kq, tk) {
+  phien = { cong: cong, token: kq.token || tk, ve: kq.ve, ma_tx: kq.tai_xe.ma_tx, ten: kq.tai_xe.ho_ten };
+  nho('att_app_phien', JSON.stringify(phien));
+}
+/** Xin vé mới. Bị từ chối (hết phiên, bị khoá) → về màn hình đăng nhập. Cổng im → dùng tiếp vé cũ. */
+function moiVe() {
+  var p = phien;
+  return goiCong(p.cong, 'phien', { token: p.token }).then(function (r) {
+    if (phien !== p) return;
+    if (r.ma === 401 || r.ma === 423) { hetPhien(r.kq.message); return; }
+    if (r.kq.phai_doi_pin) { manPin(p.cong, p.token, '', true); return; }
+    if (r.ma === 200 && r.kq.ve) luuPhien(p.cong, r.kq, p.token);
+  }, function () {});
+}
+/** Gọi Apps Script bằng vé. Vé hỏng thì xin vé mới rồi thử lại 1 lần. Gửi text/plain vì Apps Script không trả lời preflight. */
+function goiVe(du, lan) {
+  var p = phien; if (!p) return Promise.reject(new Error('Chưa đăng nhập'));
+  return fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ ve: p.ve }, du)) })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (kq) {
+      if (!kq.het_ve) return kq;
+      if (lan) throw new Error('http vé bị từ chối');
+      return moiVe().then(function () { if (!phien || phien.ma_tx !== p.ma_tx) throw new Error('Đã hết phiên'); return goiVe(du, 1); });
+    });
+}
+function layLenh() {
+  if (!phien) return goiApi('&json=1');
+  return moiVe().then(function () { return goiVe({ action: 'tx_lenh' }); }).then(function (kq) {
+    if (!kq.ok) throw new Error(kq.message);   // cổng hoặc sổ đang bận: giữ lệnh đã lưu
+    // Không có link Drive, chỉ có dấu nhận ra bản file → dùng làm tên nhớ trên máy
+    kq.lenh.forEach(function (l) { l.files.forEach(function (f) { f.xem = f.khoa ? 'tep/' + f.khoa : ''; }); });
+    return kq;
+  });
+}
+function xoaMay() { nho('att_app_lenh', null); nho('att_app_thay', null); if (window.caches) caches.delete(NHO); khoFile = {}; coSan = {}; khoGui = {}; lenhMoi = {}; duLieu = null; tab = ''; }
+function hetPhien(loi) { var cong = phien.cong; phien = null; nho('att_app_phien', null); if (dangXem) history.back(); $('hoSo').hidden = true; xoaMay(); manVao(cong, loi || 'Phiên đăng nhập đã hết hạn.'); }
+/** Đã bật đăng nhập chưa: hỏi Apps Script. Chưa bật / bản cũ → ''. */
+function hoiCong() { return fetch(API + '?cau_hinh=1', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (k) { return k.dang_nhap && k.cong || ''; }); }
+
+var LOI_MANG = 'Không kết nối được. Kiểm tra mạng rồi bấm lại.';
+function man(html, gui) {
+  $('vao').innerHTML = '<form novalidate>' + html + '</form>'; $('vao').hidden = false; document.body.style.overflow = 'hidden';
+  var f = $('vao').querySelector('form'), nut = f.querySelector('button'), chu = nut.textContent;
+  f.onsubmit = function (ev) {
+    ev.preventDefault(); if (nut.disabled) return;
+    var loi = function (t) { var l = f.querySelector('.loi'); l.textContent = t; l.hidden = !t; nut.disabled = false; nut.textContent = chu; };
+    loi(''); var viec = gui(f, loi); if (!viec) return;
+    nut.disabled = true; nut.textContent = 'Đang kiểm tra…';
+    viec.catch(function () { loi(LOI_MANG); });
+  };
+  var o = f.querySelector('input'); if (o) o.focus();
+}
+function vaoApp(cong, kq, tk) { dangTai = false; luuPhien(cong, kq, tk); token = ''; nho('att_xe_t', null); xoaMay(); $('vao').hidden = true; $('vao').innerHTML = ''; document.body.style.overflow = ''; $('sub').textContent = 'Đang tải…'; $('list').innerHTML = '<div class="no">Đang tải lệnh…</div>'; hienCai(); tai(); }
+var LOI = '<div class="loi" role="alert" hidden></div>', O_PIN = ' type="password" inputmode="numeric" maxlength="6" ';
+function manVao(cong, loi) {
+  man('<img src="app/icon-192.png" alt=""><h1>Đăng nhập lệnh xe ATT</h1><p>Chưa có mã PIN hoặc quên mã thì gọi điều độ.</p><label>Số điện thoại<input name="sdt" type="tel" autocomplete="username"></label>' +
+    '<label>Mã PIN 6 số<input name="pin" autocomplete="current-password"' + O_PIN + '></label>' + LOI + '<button type="submit">Đăng nhập</button>', function (f, bao) {
+    var sdt = f.sdt.value.replace(/\D/g, ''), pin = f.pin.value;
+    if (sdt.length < 9) { bao('Nhập đủ số điện thoại.'); f.sdt.focus(); return; }
+    if (!/^\d{6}$/.test(pin)) { bao('Mã PIN cần đủ 6 số.'); f.pin.focus(); return; }
+    return goiCong(cong, 'dang-nhap', { sdt: sdt, pin: pin }).then(function (r) {
+      if (r.ma === 200 && r.kq.phai_doi_pin) { manPin(cong, r.kq.token, pin, true); return; }
+      if (r.ma === 200 && r.kq.ve) { vaoApp(cong, r.kq); return; }
+      f.pin.value = ''; bao(r.kq.message || LOI_MANG);
+    });
+  });
+  if (loi) { var l = $('vao').querySelector('.loi'); l.textContent = loi; l.hidden = false; }
+}
+function manPin(cong, tk, cu, buoc) {   // cu: PIN tạm vừa nhập, khỏi hỏi lại
+  man('<h1>' + (buoc ? 'Đặt mã PIN mới' : 'Đổi mã PIN') + '</h1><p>Không dùng 123456, một số lặp lại hay 6 số cuối điện thoại.</p>' +
+    (cu ? '' : '<label>Mã PIN đang dùng<input name="cu" autocomplete="current-password"' + O_PIN + '></label>') +
+    '<label>Mã PIN mới<input name="m1" autocomplete="new-password"' + O_PIN + '></label><label>Nhập lại mã PIN mới<input name="m2" autocomplete="new-password"' + O_PIN + '></label>' + LOI +
+    '<button type="submit">Lưu mã PIN</button><button class="bo" type="button">' + (buoc ? 'Quay lại đăng nhập' : 'Để sau') + '</button>', function (f, bao) {
+    var c = cu || f.cu.value, m = f.m1.value;
+    if (!/^\d{6}$/.test(c)) { bao('Nhập mã PIN đang dùng, đủ 6 số.'); return; }
+    if (!/^\d{6}$/.test(m)) { bao('Mã PIN mới cần đủ 6 số.'); f.m1.focus(); return; }
+    if (m !== f.m2.value) { bao('Hai lần nhập mã PIN mới không giống nhau.'); f.m2.focus(); return; }
+    return goiCong(cong, 'doi-pin', { token: tk, pin_cu: c, pin_moi: m }).then(function (r) {
+      if (r.ma === 200 && r.kq.ve) { vaoApp(cong, r.kq, tk); window.bao('Đã lưu mã PIN mới.'); return; }
+      if (r.ma === 401) { if (phien) hetPhien(r.kq.message); else manVao(cong, r.kq.message); return; }
+      bao(r.kq.message || LOI_MANG);
+    });
+  });
+  $('vao').querySelector('.bo').onclick = function () {
+    if (!buoc) { $('vao').hidden = true; $('vao').innerHTML = ''; document.body.style.overflow = ''; return; }
+    if (phien) hetPhien('Đăng nhập lại để đặt mã PIN.'); else manVao(cong);
+  };
+}
+$('tk').onclick = function () {
+  if (!phien) return;
+  $('hsTen').textContent = phien.ten; $('hsXe').textContent = duLieu && duLieu.ok ? (duLieu.xe.length ? 'Xe đang phân: ' + duLieu.xe.join(', ') : 'Chưa được phân xe. Gọi điều độ.') : '';
+  $('hsRa').textContent = 'Đăng xuất'; $('hsRa').removeAttribute('data-chac'); $('hoSo').hidden = false; $('hsDong').focus();
+};
+$('hsDong').onclick = function () { $('hoSo').hidden = true; $('tk').focus(); };
+$('hsPin').onclick = function () { $('hoSo').hidden = true; manPin(phien.cong, phien.token, '', false); };
+$('hsRa').onclick = function () {
+  if (!this.getAttribute('data-chac')) { this.setAttribute('data-chac', '1'); this.textContent = 'Bấm lần nữa để đăng xuất'; return; }
+  goiCong(phien.cong, 'dang-xuat', { token: phien.token }).catch(function () {});   // mất mạng vẫn xoá sạch trên máy
+  hetPhien('Đã đăng xuất.');
+};
+
+// ---------- Lệnh lưu trên máy (chỉ của xe / tài xế đang dùng, bỏ lệnh gửi quá 7 ngày)
 function docLuu() {
   try {
     var o = JSON.parse(nho('att_app_lenh') || 'null');
-    if (!o || o.t !== token || !o.kq || !o.kq.ok) return null;
+    if (!o || o.t !== chu() || !o.kq || !o.kq.ok) return null;
     var han = ngayMay(-7);
     o.kq.lenh = o.kq.lenh.filter(function (l) { return String(l.gui_luc).slice(0, 10) >= han; });
     return o;
@@ -157,13 +289,13 @@ function nhanDuLieu(kq) {
   var d = new Date(); luc = hai(d.getHours()) + ':' + hai(d.getMinutes());
   var cu = null; try { cu = JSON.parse(nho('att_app_thay') || 'null'); } catch (e) {}
   var ds = kq.lenh.map(function (l) { return l.id; });
-  if (cu && cu.t === token) {
+  if (cu && cu.t === chu()) {
     var moi = kq.lenh.filter(function (l) { return cu.ds.indexOf(l.id) < 0; });
     moi.forEach(function (l) { lenhMoi[l.id] = 1; });
     if (moi.length) bao('Có ' + moi.length + ' lệnh mới');
   }
-  nho('att_app_thay', JSON.stringify({ t: token, ds: ds }));
-  nho('att_app_lenh', JSON.stringify({ t: token, luc: luc + ' ngày ' + hai(d.getDate()) + '/' + hai(d.getMonth() + 1), kq: kq }));
+  nho('att_app_thay', JSON.stringify({ t: chu(), ds: ds }));
+  nho('att_app_lenh', JSON.stringify({ t: chu(), luc: luc + ' ngày ' + hai(d.getDate()) + '/' + hai(d.getMonth() + 1), kq: kq }));
   duLieu = kq; ve(); laySan();
 }
 
@@ -184,7 +316,7 @@ function the(l) {
     return '<div class="f"><button class="x" type="button" data-l="' + esc(l.id) + '" data-i="' + i + '"' + (khoa ? ' disabled' : '') + '>' + HINH + '<span>' + esc(f.ten) + (khoa ? '<br>Chưa lưu, cần có mạng' : '') + '</span></button>' + nutGui(l, i, 'Gửi') + '</div>';
   }).join('') || '<div class="cho">Chưa có chứng từ, điều độ sẽ bổ sung</div>';
   if (co.length > 1) files += nutGui(l, '*', 'Gửi tất cả ' + co.length + ' file');
-  return '<article class="card' + (lenhMoi[l.id] ? ' moi' : '') + '"><div class="hd"><div class="m"><b class="' + (nhap ? 'n' : '') + '">' + esc(l.loai) + '</b>' + esc(l.hang_tau) + (lenhMoi[l.id] ? '<em>Mới</em>' : '') +
+  return '<article class="card' + (lenhMoi[l.id] ? ' moi' : '') + '"><div class="hd"><div class="m"><b class="' + (nhap ? 'n' : '') + '">' + esc(l.loai) + '</b>' + (duLieu.xe.length > 1 && phien ? '<span class="xe">' + esc(l.xe) + '</span>' : '') + esc(l.hang_tau) + (lenhMoi[l.id] ? '<em>Mới</em>' : '') +
     '<strong>' + esc(String(l.loai_cont || '').replace(/x/g, '×')) + '</strong></div><div class="so">' +
     (nhap ? o('Số cont', l.cont) + '<div class="ma">Mã lấy cont<b>' + esc(l.ma_lay) + '</b></div>' : o('Booking', l.booking)) + '</div></div><div class="hai">' +
     (nhap ? o('Số file', l.so_file) + o('Khách', l.khach) + o('Hạn lệnh', l.han_lenh) + o('Thời gian GH', l.tg) : o('Khách', l.khach) + o('TG đóng hàng', l.tg)) +
@@ -192,19 +324,19 @@ function the(l) {
     '<div class="gc">Ghi chú<b>' + esc(String(l.ghi_chu || '').trim()) + '</b></div><div class="fs">' + files + '</div><div class="luc">Gửi lúc ' + esc(l.gui_luc) + '</div></article>';
 }
 function ve() {
-  $('net').hidden = !matSong;
+  $('net').hidden = !matSong; $('tk').hidden = !phien; document.body.classList.toggle('co-tk', !!phien);
   if (!duLieu) return;
   if (!duLieu.ok) { $('xe').hidden = true; $('tx').textContent = ''; $('sub').textContent = 'Lệnh xe ATT'; $('days').innerHTML = ''; $('list').innerHTML = '<div class="no">' + esc(duLieu.message) + '.<br>Gọi điều độ để lấy lại link.</div>'; return; }
-  $('xe').textContent = duLieu.xe; $('xe').hidden = false; $('tx').textContent = duLieu.tai_xe || '';
+  var xe = [].concat(duLieu.xe); $('xe').textContent = xe.length > 1 ? xe.length + ' xe' : xe[0] || ''; $('xe').hidden = !xe.length; $('tx').textContent = duLieu.tai_xe || '';
   $('sub').textContent = matSong ? 'Lưu lúc ' + luc : 'Cập nhật ' + luc;
-  $('net').textContent = 'Mất sóng. Đang hiện lệnh lưu lúc ' + luc + '.';
+  $('net').textContent = (navigator.onLine === false ? 'Mất sóng' : 'Chưa kết nối được') + '. Đang hiện lệnh lưu lúc ' + luc + '.';
   var dem = {}; TAB.forEach(function (t) { dem[t[0]] = 0; }); duLieu.lenh.forEach(function (l) { dem[nhomNgay(l)]++; });
   if (!tab || (tab === 'toi' && !dem.toi)) tab = dem.nay ? 'nay' : dem.toi ? 'toi' : dem.qua ? 'qua' : dem.truoc ? 'truoc' : 'nay';
   var q = gon($('q').value);
   $('days').innerHTML = TAB.filter(function (t) { return t[0] !== 'toi' || dem.toi; }).map(function (t) {
     return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (!q && tab === t[0]) + '">' + t[1] + ' (' + dem[t[0]] + ')</button>'; }).join('');
   var ds = duLieu.lenh.filter(function (l) { return q ? gon(l.booking).indexOf(q) >= 0 || gon(l.cont).indexOf(q) >= 0 || (l.so_file && gon(l.so_file) === q) : nhomNgay(l) === tab; });
-  if (!ds.length) { $('list').innerHTML = '<div class="no">' + (q ? 'Không thấy lệnh này trong 7 ngày gần nhất.<br>Kiểm tra lại số cont, booking hoặc số file.' : !duLieu.lenh.length ? 'Chưa có lệnh nào.<br>Điều độ gửi lệnh thì lệnh sẽ hiện ở đây.' : 'Không có lệnh trong mục này.') + '</div>'; return; }
+  if (!ds.length) { $('list').innerHTML = '<div class="no">' + (q ? 'Không thấy lệnh này trong 7 ngày gần nhất.<br>Kiểm tra lại số cont, booking hoặc số file.' : !duLieu.lenh.length && !xe.length ? 'Chưa được phân xe.<br>Gọi điều độ để được phân xe, lệnh sẽ tự hiện ở đây.' : !duLieu.lenh.length ? 'Chưa có lệnh nào.<br>Điều độ gửi lệnh thì lệnh sẽ hiện ở đây.' : 'Không có lệnh trong mục này.') + '</div>'; return; }
   var ngay = {}, thu = [];
   ds.forEach(function (l) { var k = ngayLenh(l); if (!ngay[k]) { ngay[k] = []; thu.push(k); } ngay[k].push(l); });
   thu.sort(); if (q || tab !== 'toi') thu.reverse();
@@ -219,11 +351,12 @@ function docNho(f) {
     .then(function (b) { return b && b.size ? new File([b], f.ten, { type: b.type }) : null; }).catch(function () { return null; });
 }
 function layFile(l, j) {
-  var f = l.files[j], k = f.xem;
+  var f = l.files[j], k = f.xem, ai = chu();
   if (!khoFile[k]) {
     khoFile[k] = docNho(f).then(function (co) {
-      return co || goiApi('&lenh=' + encodeURIComponent(l.id) + '&i=' + j).then(function (r) {
+      return co || (phien ? goiVe({ action: 'tx_file', lenh: l.id, i: j }) : goiApi('&lenh=' + encodeURIComponent(l.id) + '&i=' + j)).then(function (r) {
         if (!r.ok) throw new Error(r.message);
+        if (ai !== chu()) throw new Error('Đã đăng xuất');   // không để file của người trước lại trên máy
         var t = atob(r.b64), u = new Uint8Array(t.length); for (var n = 0; n < t.length; n++) u[n] = t.charCodeAt(n);
         var file = new File([u], r.ten, { type: r.mime });
         if (window.caches) caches.open(NHO).then(function (c) { return c.put(k, new Response(file, { headers: { 'content-type': file.type } })); }).catch(function () {});
@@ -268,6 +401,7 @@ function nutGui(l, i, nhan) {
 function veGui() { ve(); if (dangXem) $('guiDoc').innerHTML = nutGui(dangXem.l, dangXem.i, 'Gửi'); }
 function chepLink(fs) {
   var hong = function () { bao('Trình duyệt này không gửi được file. Mở app bằng Chrome hoặc Safari rồi bấm lại.'); };
+  if (phien) { bao('Máy này không gửi thẳng file được. Bấm tên file, chọn Lưu về máy rồi gửi từ Zalo.'); return; }
   if (!navigator.clipboard) { hong(); return; }
   navigator.clipboard.writeText(fs.map(function (f) { return f.ten + '\n' + f.xem; }).join('\n')).then(function () { bao('Máy này không gửi thẳng file được. Đã chép link file, mở Zalo rồi dán vào tin nhắn.'); }, hong);
 }
@@ -289,7 +423,7 @@ document.addEventListener('click', function (ev) {
   dangGui = k; veGui();
   Promise.all(so.map(function (j) { return layFile(l, j); })).then(function (ds) {
     dangGui = '';
-    if (!navigator.canShare({ files: ds })) { veGui(); bao('Máy này không gửi thẳng được loại file này. Bấm tên file, chọn Mở cách khác.'); return; }
+    if (!navigator.canShare({ files: ds })) { veGui(); bao('Máy này không gửi thẳng được loại file này. Bấm tên file, chọn ' + (phien ? 'Lưu về máy.' : 'Mở cách khác.')); return; }
     khoGui[k] = ds; moChiaSe(k, fs);
   }).catch(function (e) { dangGui = ''; veGui(); bao(loiFile(e)); });
 });
@@ -304,13 +438,18 @@ function layPdfjs() {
   }).catch(function (e) { pdfjs = null; throw e; });
   return pdfjs;
 }
+function veDrive(f) {   // đăng nhập: không có link Drive, thay bằng lưu file về máy
+  var a = $('drive'); a.hidden = !!phien; a.textContent = phien ? 'Lưu về máy' : 'Mở cách khác';
+  if (phien) { a.download = f.ten; a.removeAttribute('target'); a.removeAttribute('href'); } else { a.removeAttribute('download'); a.target = '_blank'; a.href = f.xem; }
+}
 function xem(l, i) {
   var f = l.files[i], x = dangXem = { l: l, i: i }, to = $('to');
-  $('tenDoc').textContent = f.ten; $('drive').href = f.xem; $('guiDoc').innerHTML = nutGui(l, i, 'Gửi');
+  $('tenDoc').textContent = f.ten; veDrive(f); $('guiDoc').innerHTML = nutGui(l, i, 'Gửi');
   to.innerHTML = '<p>Đang mở…</p>'; $('doc').hidden = false; document.body.style.overflow = 'hidden'; $('dong').focus();
   history.pushState({ xem: 1 }, '');
   layFile(l, i).then(function (file) {
     if (dangXem !== x) return;
+    if (phien) { x.luu = URL.createObjectURL(file); $('drive').href = x.luu; $('drive').hidden = false; }
     if (/^image\//.test(file.type)) { x.url = URL.createObjectURL(file); to.innerHTML = ''; var im = new Image(); im.alt = f.ten; im.src = x.url; to.appendChild(im); return; }
     return Promise.all([layPdfjs(), file.arrayBuffer ? file.arrayBuffer() : new Response(file).arrayBuffer()]).then(function (r) { return r[0].getDocument({ data: r[1], isEvalSupported: false }).promise; }).then(function (pdf) {
       x.pdf = pdf; if (dangXem !== x) { pdf.destroy(); return; }
@@ -325,11 +464,12 @@ function xem(l, i) {
       })(n);
       return p;
     });
-  }).catch(function (e) { if (dangXem === x) to.innerHTML = '<p>' + esc(e && /fetch|http|load|network/i.test(e.message || '') ? 'Không lấy được file. Kiểm tra mạng rồi mở lại.' : 'Không xem được file này trong app. Bấm Mở cách khác.') + '</p>'; });
+  }).catch(function (e) { if (dangXem === x) to.innerHTML = '<p>' + esc(e && /fetch|http|load|network/i.test(e.message || '') ? 'Không lấy được file. Kiểm tra mạng rồi mở lại.' : 'Không xem được file này trong app. Bấm ' + (phien ? 'Lưu về máy.' : 'Mở cách khác.')) + '</p>'; });
 }
 function dongXem() {
   if (!dangXem) return;
   if (dangXem.url) URL.revokeObjectURL(dangXem.url);
+  if (dangXem.luu) URL.revokeObjectURL(dangXem.luu);
   if (dangXem.pdf) dangXem.pdf.destroy();
   dangXem = null; $('doc').hidden = true; $('to').innerHTML = ''; document.body.style.overflow = '';
 }
@@ -339,7 +479,7 @@ $('list').addEventListener('click', function (ev) { var b = ev.target.closest('.
 
 // ---------- Cài ra màn hình
 var loiCai = null;
-function hienCai() { $('cai').hidden = DA_CAI || !token || nho('att_app_cai') === 'bo'; }
+function hienCai() { $('cai').hidden = DA_CAI || !(token || phien) || nho('att_app_cai') === 'bo'; }
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); loiCai = e; });
 window.addEventListener('appinstalled', function () { nho('att_app_cai', 'bo'); hienCai(); bao('Đã cài. Mở app từ biểu tượng ATT ngoài màn hình.'); });
 $('caiBo').onclick = function () { nho('att_app_cai', 'bo'); hienCai(); };
@@ -352,11 +492,24 @@ $('caiNgay').onclick = function () {
 $('hXong').onclick = function () { $('huong').hidden = true; $('caiNgay').focus(); };
 
 // ---------- Tải lệnh
+function choDangNhap(loi) {
+  return hoiCong().catch(function () { return ''; }).then(function (cong) {
+    dangTai = false; if (cong) { manVao(cong); return; }
+    duLieu = { ok: false, message: loi }; ve();
+    if (navigator.onLine === false) { $('list').innerHTML = '<div class="no">Không có mạng.<br>Kiểm tra mạng rồi bấm nút tải lại ở góc trên.</div>'; }
+  });
+}
 function tai() {
-  if (!token) { duLieu = { ok: false, message: 'Link thiếu mã xe' }; ve(); return; }
-  if (dangTai) return;
+  if (dangTai || !$('vao').hidden) return;
+  if (!chu()) { dangTai = true; choDangNhap('Link thiếu mã xe'); return; }
   dangTai = true; $('rf').classList.add('quay');
-  goiApi('&json=1').then(function (kq) { matSong = false; nhanDuLieu(kq); }, function () {
+  var ai = chu();
+  layLenh().then(function (kq) {
+    if (ai !== chu()) return;   // đã đăng xuất trong lúc chờ
+    matSong = false; nhanDuLieu(kq);
+    if (!kq.ok) return choDangNhap(kq.message);   // link riêng hết dùng → mời đăng nhập
+  }, function () {
+    if (ai !== chu() || !$('vao').hidden) return;
     var o = docLuu();
     if (o) { matSong = true; duLieu = o.kq; luc = o.luc; return kiemSan().then(ve); }
     if (!duLieu) { $('sub').textContent = 'Không có mạng'; $('list').innerHTML = '<div class="no">Không tải được lệnh.<br>Kiểm tra mạng rồi bấm nút tải lại ở góc trên.</div>'; }
