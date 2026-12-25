@@ -114,7 +114,7 @@ $('form').onsubmit = function (e) {
   goi('').then(function (k) {
     if (ph !== phien) return;
     if (!k.ok) { veDau(k.message); return; }
-    du = k; ve();
+    du = k; ve(); laySan(ph);
   }).catch(function (e) { if (ph === phien) veDau(e.message); });
 };
 
@@ -160,6 +160,14 @@ function layFile(l, i) {
     kho[k].catch(function () { delete kho[k]; });
   }
   return kho[k];
+}
+// Lấy sẵn chứng từ của lệnh đang hiện, lần lượt từng file, để bấm In là in liền
+async function laySan(ph) {
+  var moc = ngay(new Date(Date.now() - 86400000));
+  for (var l of du.lenh.filter(function (x) { return ngayLenh(x) >= moc; })) for (var i = 0; i < l.files.length; i++) {
+    if (ph !== phien) return;
+    if (l.files[i].xem) try { await layFile(l, i); } catch (e) {}
+  }
 }
 // Gộp PDF + ảnh thành 1 bản in, ảnh đặt vừa trang A4. File PDF có khoá không gộp được → in riêng.
 async function gop(fs) {
