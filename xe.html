@@ -98,11 +98,12 @@ function ve(kq, daLoc) {
     // Loại cont nằm cạnh số booking / hãng tàu (chủ ATT 11/12).
     // Chủ ATT 25/12: mọi dòng luôn hiện đủ, chưa có thông tin thì để trống, không ẩn dòng.
     // Hàng nhập: tiêu đề là SỐ CONT, Mã lấy cont đặt ngay cạnh; Hạn lệnh + Thời gian GH chung hàng; bỏ Mooc.
+    // Hàng xuất: bỏ Mooc, Số cont.
     var nhap = l.loai === 'NHẬP';
     var rows = (nhap ? [['Số file', l.so_file], ['Khách', l.khach], ['Hạn lệnh', l.han_lenh, 'Thời gian GH', l.tg], ['Lấy hàng', l.noi_nhan],
       ['Kho giao', l.kho], ['Trả rỗng', l.noi_tra], ['Ghi chú', l.ghi_chu]]
       : [['Khách', l.khach], ['Lấy rỗng', l.noi_nhan], ['Kho đóng', l.kho], ['Nơi hạ', l.noi_ha],
-      ['TG đóng hàng', l.tg], ['Mooc', l.mooc], ['Số cont', l.cont], ['Ghi chú', l.ghi_chu]])
+      ['TG đóng hàng', l.tg], ['Ghi chú', l.ghi_chu]])
       .map(function (x) { var v = String(x[1] || '').trim();
         if (x[2]) return '<dt>' + x[0] + '</dt><dd class="doi"><span>' + esc(v) + '</span><span><i>' + x[2] + '</i>' + esc(String(x[3] || '').trim()) + '</span></dd>';
         return '<dt>' + x[0] + '</dt><dd' + (v ? '' : ' class="trong"') + '>' + (v ? esc(v) : '–') + '</dd>'; }).join('');
