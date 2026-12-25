@@ -35,6 +35,11 @@ dt { color:var(--muted); } dd { color:var(--ink-2); font-weight:500; }
 .files { margin-top:12px; display:grid; gap:8px; }
 a.f { display:flex; align-items:center; gap:10px; text-decoration:none; background:var(--brand-700); color:#fff; border-radius:10px; padding:12px; font-size:14px; font-weight:500; word-break:break-all; }
 a.f:active { background:#095a86; }
+.hang { display:flex; gap:8px; } .hang a.f { flex:1; min-width:0; }
+.gui { border:0; border-radius:10px; background:#E3F1F9; color:var(--brand-700); font-family:inherit; font-size:14px; font-weight:600; padding:12px 14px; }
+.gui.san { background:#16794C; color:#fff; } .gui:disabled { opacity:.65; }
+#tb { position:fixed; left:12px; right:12px; bottom:calc(16px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto; background:var(--navy); color:#fff; border-radius:10px; padding:13px 16px; line-height:1.45; z-index:3; }
+#tb[hidden] { display:none; }
 .cho { display:block; background:#EEF1F5; color:var(--muted); border-radius:10px; padding:12px; font-size:14px; }
 .time { color:var(--muted); font-size:12px; margin-top:10px; }
 .day { display:flex; align-items:center; gap:10px; margin:18px 2px 10px; color:var(--navy); font-weight:700; font-size:14px; }
@@ -56,6 +61,7 @@ dd.trong { color:transparent; }
   <div class="sub"><span id="sub">Đang tải…</span><button id="rf" type="button">↻ Tải lại</button></div>
   <div class="tim"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Tìm số booking, số cont hoặc số file"><button id="xq" type="button" aria-label="Xoá" hidden>×</button></div>
 </div>
+<div id="tb" role="status" hidden></div>
 <main id="list"><div class="msg"><span class="spin"></span> Đang tải lệnh…</div></main>
 <script>
 // Trang lệnh của xe – mỗi xe 1 link cố định: xe.html?t=<MÃ LINK> (sheet DM_XE của file KHXH).
@@ -107,10 +113,12 @@ function ve(kq, daLoc) {
       .map(function (x) { var v = String(x[1] || '').trim();
         if (x[2]) return '<dt>' + x[0] + '</dt><dd class="doi"><span>' + esc(v) + '</span><span><i>' + x[2] + '</i>' + esc(String(x[3] || '').trim()) + '</span></dd>';
         return '<dt>' + x[0] + '</dt><dd' + (v ? '' : ' class="trong"') + '>' + (v ? esc(v) : '–') + '</dd>'; }).join('');
-    var files = (l.files || []).map(function (f) {
-      return f.xem ? '<a class="f" href="' + esc(f.xem) + '" target="_blank" rel="noopener">⬇ ' + esc(f.ten) + '</a>'
+    var coFile = (l.files || []).filter(function (f) { return f.xem; }).length;
+    var files = (l.files || []).map(function (f, i) {
+      return f.xem ? '<div class="hang"><a class="f" href="' + esc(f.xem) + '" target="_blank" rel="noopener">⬇ ' + esc(f.ten) + '</a>' + nutGui(l.id, i, 'Gửi') + '</div>'
         : '<span class="cho">⏳ ' + esc(f.ten) + ' – đang tải lên, mở lại sau ít phút</span>';
     }).join('') || '<span class="cho">Chưa có chứng từ – điều độ sẽ bổ sung</span>';
+    if (coFile > 1) files += nutGui(l.id, '*', 'Gửi tất cả ' + coFile + ' file');
     return '<div class="card"><div class="head' + (nhap ? ' hn' : '') + '"><span class="tag' + (nhap ? ' nh' : '') + '">' + esc(l.loai) + '</span><span class="bk">' + esc(nhap ? (l.cont || 'File ' + l.so_file) : l.booking) +
       '</span>' + (nhap ? '<span class="ma">Mã lấy cont: <b>' + esc(l.ma_lay) + '</b></span>' : '') + '<span class="ht">' + esc(l.hang_tau) + '</span>' +
       (String(l.loai_cont || '').trim() ? '<span class="lc">' + esc(String(l.loai_cont).replace(/x/g, '×')) + '</span>' : '') +
@@ -128,6 +136,54 @@ function ve(kq, daLoc) {
     return '<div class="day"><span>' + nhan + ' · ' + nhom[k].length + ' lệnh</span></div>' + nhom[k].map(the).join('');
   }).join('');
 }
+
+// ---------- Gửi file qua Zalo… bằng bảng Chia sẻ của điện thoại (chủ ATT 25/12)
+// Điện thoại chỉ cho mở bảng Chia sẻ ngay sau khi bấm; tải file lâu quá thì nút chuyển xanh, bấm lần nữa là mở.
+var khoGui = {}, dangGui = '';
+function nutGui(id, i, nhan) {
+  var k = id + '|' + i, san = khoGui[k];
+  return '<button type="button" class="gui' + (san ? ' san' : '') + '" data-l="' + esc(id) + '" data-i="' + i + '" data-n="' + nhan + '"' + (dangGui === k ? ' disabled' : '') + '>' + (dangGui === k ? 'Đang lấy…' : san ? 'Bấm để gửi' : nhan) + '</button>';
+}
+function veNut() {
+  document.querySelectorAll('.gui').forEach(function (b) { b.outerHTML = nutGui(b.getAttribute('data-l'), b.getAttribute('data-i'), b.getAttribute('data-n')); });
+}
+var tbHen;
+function bao(t) { clearTimeout(tbHen); $('tb').textContent = t; $('tb').hidden = false; tbHen = setTimeout(function () { $('tb').hidden = true; }, 8000); }
+function chepLink(fs) {
+  var t = fs.map(function (f) { return f.ten + '\n' + f.xem; }).join('\n');
+  var hong = function () { bao('Trình duyệt này không mở được bảng Chia sẻ. Mở trang bằng Chrome hoặc Safari rồi bấm lại.'); };
+  if (!navigator.clipboard) { hong(); return; }
+  navigator.clipboard.writeText(t).then(function () { bao('Trình duyệt này không gửi thẳng file được. Đã chép link file, mở Zalo rồi dán vào tin nhắn.'); }, hong);
+}
+function moChiaSe(k, fs) {
+  navigator.share({ files: khoGui[k] }).then(function () { delete khoGui[k]; veNut(); }, function (e) {
+    if (e.name === 'AbortError') { delete khoGui[k]; veNut(); return; }
+    if (e.name === 'NotAllowedError' && !fs.daThu) { veNut(); bao('File đã sẵn sàng, bấm nút xanh lá để gửi.'); return; }
+    delete khoGui[k]; veNut(); chepLink(fs);
+  });
+}
+$('list').addEventListener('click', function (ev) {
+  var b = ev.target.closest('.gui'); if (!b || dangGui || !duLieu) return;
+  var id = b.getAttribute('data-l'), i = b.getAttribute('data-i'), k = id + '|' + i;
+  var l = duLieu.lenh.filter(function (x) { return x.id === id; })[0]; if (!l) return;
+  var so = l.files.map(function (f, j) { return j; }).filter(function (j) { return l.files[j].xem && (i === '*' || j === Number(i)); });
+  var fs = so.map(function (j) { return l.files[j]; });
+  if (khoGui[k]) { fs.daThu = true; moChiaSe(k, fs); return; }
+  var thu = null; try { thu = new File(['x'], 'a.pdf', { type: 'application/pdf' }); } catch (e) {}
+  if (!thu || !navigator.share || !navigator.canShare || !navigator.canShare({ files: [thu] })) { chepLink(fs); return; }
+  dangGui = k; veNut();
+  Promise.all(so.map(function (j) {
+    return goiApi('&lenh=' + encodeURIComponent(id) + '&i=' + j).then(function (r) {
+      if (!r.ok) throw new Error(r.message);
+      var t = atob(r.b64), u = new Uint8Array(t.length); for (var n = 0; n < t.length; n++) u[n] = t.charCodeAt(n);
+      return new File([u], r.ten, { type: r.mime });
+    });
+  })).then(function (ds) {
+    dangGui = '';
+    if (!navigator.canShare({ files: ds })) { veNut(); bao('Điện thoại không gửi thẳng được loại file này. Bấm vào tên file để mở rồi gửi link.'); return; }
+    khoGui[k] = ds; moChiaSe(k, fs);
+  }).catch(function (e) { dangGui = ''; veNut(); bao(e.message && !/fetch|http|load/i.test(e.message) ? e.message : 'Không lấy được file, kiểm tra mạng rồi bấm lại.'); });
+});
 
 function tai() {
   if (!token) { ve({ ok: false, message: 'Link thiếu mã xe' }); return; }
