@@ -21,6 +21,11 @@ main { padding:12px; max-width:560px; margin:0 auto; }
 .tag { background:var(--brand-50); color:var(--brand-700); border-radius:6px; padding:2px 8px; font-size:12px; font-weight:600; }
 .tag.nh { background:#fdecc8; color:#8a5300; }
 .bk { font-size:18px; font-weight:700; }
+.ma { background:var(--warn-bg); color:#7C2D12; border-radius:6px; padding:2px 8px; font-size:14px; white-space:nowrap; }
+.ma b { font-size:16px; }
+.hn .bk { order:2; } .hn .ma { order:3; } .hn::after { content:''; order:1; flex-basis:100%; }  /* hàng nhập: số cont + mã lấy cont luôn chung 1 hàng */
+.doi { display:flex; flex-wrap:wrap; gap:4px 16px; }
+.doi i { font-style:normal; font-weight:400; color:var(--muted); margin-right:8px; }
 .ht { color:var(--muted); font-size:14px; }
 .lc { margin-left:auto; background:#0B1B2B; color:#fff; border-radius:6px; padding:2px 8px; font-size:13px; font-weight:700; white-space:nowrap; }
 dl { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; margin:10px 0 2px; font-size:14px; }
@@ -90,21 +95,23 @@ function ve(kq, daLoc) {
   $('sub').textContent = (kq.tai_xe || '') + ' · ' + kq.lenh.length + ' lệnh · ' + gio();
   if (!kq.lenh.length) { $('list').innerHTML = '<div class="msg">Chưa có lệnh nào.<br>Khi điều độ gửi lệnh, lệnh sẽ hiện ở đây.</div>'; return; }
   function the(l) {
-    // Loại cont nằm cạnh số booking / hãng tàu (chủ ATT 11/12). TG đóng hàng, Ghi chú luôn hiện (trống thì để trống); các dòng khác chỉ hiện khi có
-    // Hàng nhập (bản 1.13): tiêu đề là SỐ CONT (tài xế tra theo cont); Mã lấy cont, Hạn lệnh, Ghi chú luôn hiện
+    // Loại cont nằm cạnh số booking / hãng tàu (chủ ATT 11/12).
+    // Chủ ATT 25/12: mọi dòng luôn hiện đủ, chưa có thông tin thì để trống, không ẩn dòng.
+    // Hàng nhập: tiêu đề là SỐ CONT, Mã lấy cont đặt ngay cạnh; Hạn lệnh + Thời gian GH chung hàng; bỏ Mooc.
     var nhap = l.loai === 'NHẬP';
-    var rows = (nhap ? [['Số file', l.so_file], ['Khách', l.khach], ['Mã lấy cont', l.ma_lay, 1], ['Hạn lệnh', l.han_lenh, 1], ['Lấy hàng', l.noi_nhan],
-      ['Kho giao', l.kho], ['Trả rỗng', l.noi_tra], ['Mooc', l.mooc], ['Ghi chú', l.ghi_chu, 1]]
+    var rows = (nhap ? [['Số file', l.so_file], ['Khách', l.khach], ['Hạn lệnh', l.han_lenh, 'Thời gian GH', l.tg], ['Lấy hàng', l.noi_nhan],
+      ['Kho giao', l.kho], ['Trả rỗng', l.noi_tra], ['Ghi chú', l.ghi_chu]]
       : [['Khách', l.khach], ['Lấy rỗng', l.noi_nhan], ['Kho đóng', l.kho], ['Nơi hạ', l.noi_ha],
-      ['TG đóng hàng', l.tg, 1], ['Mooc', l.mooc], ['Số cont', l.cont], ['Ghi chú', l.ghi_chu, 1]])
-      .filter(function (x) { return x[2] || String(x[1] || '').trim(); })
-      .map(function (x) { var v = String(x[1] || '').trim(); return '<dt>' + x[0] + '</dt><dd' + (v ? '' : ' class="trong"') + '>' + (v ? esc(v) : '–') + '</dd>'; }).join('');
+      ['TG đóng hàng', l.tg], ['Mooc', l.mooc], ['Số cont', l.cont], ['Ghi chú', l.ghi_chu]])
+      .map(function (x) { var v = String(x[1] || '').trim();
+        if (x[2]) return '<dt>' + x[0] + '</dt><dd class="doi"><span>' + esc(v) + '</span><span><i>' + x[2] + '</i>' + esc(String(x[3] || '').trim()) + '</span></dd>';
+        return '<dt>' + x[0] + '</dt><dd' + (v ? '' : ' class="trong"') + '>' + (v ? esc(v) : '–') + '</dd>'; }).join('');
     var files = (l.files || []).map(function (f) {
       return f.xem ? '<a class="f" href="' + esc(f.xem) + '" target="_blank" rel="noopener">⬇ ' + esc(f.ten) + '</a>'
         : '<span class="cho">⏳ ' + esc(f.ten) + ' – đang tải lên, mở lại sau ít phút</span>';
     }).join('') || '<span class="cho">Chưa có chứng từ – điều độ sẽ bổ sung</span>';
-    return '<div class="card"><div class="head"><span class="tag' + (nhap ? ' nh' : '') + '">' + esc(l.loai) + '</span><span class="bk">' + esc(nhap ? (l.cont || 'File ' + l.so_file) : l.booking) +
-      '</span><span class="ht">' + esc(l.hang_tau) + '</span>' +
+    return '<div class="card"><div class="head' + (nhap ? ' hn' : '') + '"><span class="tag' + (nhap ? ' nh' : '') + '">' + esc(l.loai) + '</span><span class="bk">' + esc(nhap ? (l.cont || 'File ' + l.so_file) : l.booking) +
+      '</span>' + (nhap ? '<span class="ma">Mã lấy cont: <b>' + esc(l.ma_lay) + '</b></span>' : '') + '<span class="ht">' + esc(l.hang_tau) + '</span>' +
       (String(l.loai_cont || '').trim() ? '<span class="lc">' + esc(String(l.loai_cont).replace(/x/g, '×')) + '</span>' : '') +
       '</div><dl>' + rows + '</dl>' +
       '<div class="files">' + files + '</div>' +
