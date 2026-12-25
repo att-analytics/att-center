@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lệnh xe ATT">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="app/icon-180.png">
-<link rel="icon" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/alc-180.png">
+<link rel="icon" href="app/alc-192.png">
 <title>Lệnh xe ATT</title>
 <style>
 :root { --brand:#0AA2E8; --deep:#0B6FA4; --tint:#EFF7FC; --navy:#0B1B2B; --ink:#0F172A; --mut:#56657A; --line:#E5E9F0; --bg:#F4F6F9; --plate:#FFC917; --green:#16794C; }
@@ -93,7 +93,7 @@ button:disabled { background:#E9EDF2; color:#5B6B7F; cursor:default; }
 .sh p { margin:0 0 14px; }
 .vao { position:fixed; inset:0; z-index:4; overflow:auto; background:var(--navy); color:#fff; display:flex; padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); }
 .vao form { width:100%; max-width:380px; margin:auto; }
-.vao img { display:block; width:64px; height:64px; border-radius:14px; }
+.vao img { display:block; width:88px; height:88px; border-radius:14px; }
 .vao h1 { font-size:24px; line-height:1.25; margin:18px 0 6px; }
 .vao p { margin:0 0 6px; color:#D5DFE9; }
 .vao label { display:block; margin-top:16px; font-weight:600; }
@@ -228,7 +228,7 @@ function man(html, gui) {
 function vaoApp(cong, kq, tk) { dangTai = false; luuPhien(cong, kq, tk); token = ''; nho('att_xe_t', null); xoaMay(); $('vao').hidden = true; $('vao').innerHTML = ''; document.body.style.overflow = ''; $('sub').textContent = 'Đang tải…'; $('list').innerHTML = '<div class="no">Đang tải lệnh…</div>'; hienCai(); tai(); }
 var LOI = '<div class="loi" role="alert" hidden></div>', O_PIN = ' type="password" inputmode="numeric" maxlength="6" ';
 function manVao(cong, loi) {
-  man('<img src="app/icon-192.png" alt=""><h1>Đăng nhập lệnh xe ATT</h1><p>Chưa có mã PIN hoặc quên mã thì gọi điều độ.</p><label>Số điện thoại<input name="sdt" type="tel" autocomplete="username"></label>' +
+  man('<img src="app/alc-192.png" alt=""><h1>Đăng nhập lệnh xe ATT</h1><p>Chưa có mã PIN hoặc quên mã thì gọi điều độ.</p><label>Số điện thoại<input name="sdt" type="tel" autocomplete="username"></label>' +
     '<label>Mã PIN 6 số<input name="pin" autocomplete="current-password"' + O_PIN + '></label>' + LOI + '<button type="submit">Đăng nhập</button>', function (f, bao) {
     var sdt = f.sdt.value.replace(/\D/g, ''), pin = f.pin.value;
     if (sdt.length < 9) { bao('Nhập đủ số điện thoại.'); f.sdt.focus(); return; }
