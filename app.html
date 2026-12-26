@@ -110,6 +110,19 @@ button:disabled { background:#E9EDF2; color:#5B6B7F; cursor:default; }
 .vao .bo { margin-top:8px; background:none; color:#D5DFE9; font-weight:600; }
 .xe { padding:2px 8px; border-radius:6px; background:var(--plate); color:#111; font-weight:700; }
 #tb { position:fixed; pointer-events:none; left:12px; right:12px; bottom:calc(76px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto; background:var(--navy); color:#fff; border:1px solid #3B5470; border-radius:10px; padding:13px 16px; z-index:7; }
+.duoi { position:fixed; left:0; right:0; bottom:0; z-index:3; background:#fff; border-top:1px solid #C5D2DD; padding-bottom:env(safe-area-inset-bottom); }
+.duoi div { display:flex; max-width:560px; margin:0 auto; }
+.duoi button { flex:1; min-height:60px; border:0; background:none; color:var(--mut); font-size:14px; font-weight:600; display:grid; place-content:center; justify-items:center; gap:2px; }
+.duoi [aria-current=page] { color:var(--deep); box-shadow:inset 0 3px var(--deep); }
+.co-duoi main { padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
+.co-duoi #tb { bottom:calc(76px + env(safe-area-inset-bottom)); }
+.tong { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:2px 2px 12px; color:var(--mut); font-size:14px; }
+.tong b { color:var(--ink); font-size:21px; white-space:nowrap; }
+.chay { padding:12px 14px; }
+.chay .so { margin-top:2px; }
+.chang { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
+.chang .di { padding:8px 0 0; }
+.chang .di li:last-child { padding-bottom:4px; }
 /* có thêm nút Tài khoản: thu biển số lại cho đủ chỗ tên tài xế */
 .co-tk .r1 { gap:8px; } .co-tk .bien { font-size:17px; padding:3px 6px; letter-spacing:0; }
 @media (max-width:350px) { .bien { font-size:19px; padding:1px 7px; } }
@@ -127,6 +140,9 @@ button:disabled { background:#E9EDF2; color:#5B6B7F; cursor:default; }
 <div class="net" id="net" role="status" hidden></div>
 <div class="cai" id="cai" hidden><span>Đưa app ra màn hình</span><button id="caiNgay" type="button">Cài app</button><button class="bo" id="caiBo" type="button">Để sau</button></div>
 <main id="list"><div class="no">Đang tải lệnh…</div></main>
+<nav class="duoi" id="duoi" aria-label="Chọn trang" hidden><div>
+  <button type="button" data-p="lenh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z M14 3v4h4 M9 12h6 M9 16h6"/></svg>Lệnh được giao</button>
+  <button type="button" data-p="chay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 2"/></svg>Lệnh đã chạy</button></div></nav>
 <div class="doc" id="doc" role="dialog" aria-modal="true" aria-label="Xem chứng từ" hidden>
   <header><button class="ic" id="dong" type="button" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="tenDoc"></span></header>
   <div id="to"></div>
@@ -181,7 +197,7 @@ function goiCong(cong, duong, du) {
     .then(function (r) { clearTimeout(h); return r; }, function (e) { clearTimeout(h); throw e; });
 }
 function luuPhien(cong, kq, tk) {
-  phien = { cong: cong, token: kq.token || tk, ve: kq.ve, ma_tx: kq.tai_xe.ma_tx, ten: kq.tai_xe.ho_ten };
+  phien = { cong: cong, token: kq.token || tk, ve: kq.ve, ma_tx: kq.tai_xe.ma_tx, ten: kq.tai_xe.ho_ten, lich_su: !!kq.lich_su };
   nho('att_app_phien', JSON.stringify(phien));
 }
 /** Xin vé mới. Bị từ chối (hết phiên, bị khoá) → về màn hình đăng nhập. Cổng im → dùng tiếp vé cũ. */
@@ -214,7 +230,7 @@ function layLenh() {
     return kq;
   });
 }
-function xoaMay() { nho('att_app_lenh', null); nho('att_app_thay', null); if (window.caches) caches.delete(NHO); khoFile = {}; coSan = {}; khoGui = {}; lenhMoi = {}; lenhDoi = {}; duLieu = null; tab = ''; }
+function xoaMay() { trang = 'lenh'; kyChay = ''; chay = {}; loiChay = {}; dangChay = {}; $('q').value = ''; nho('att_app_chay', null); nho('att_app_lenh', null); nho('att_app_thay', null); if (window.caches) caches.delete(NHO); khoFile = {}; coSan = {}; khoGui = {}; lenhMoi = {}; lenhDoi = {}; duLieu = null; tab = ''; }
 function hetPhien(loi) { var cong = phien.cong; phien = null; nho('att_app_phien', null); if (dangXem) history.back(); $('hoSo').hidden = true; xoaMay(); manVao(cong, loi || 'Phiên đăng nhập đã hết hạn.'); }
 /** Đã bật đăng nhập chưa: hỏi Apps Script. Chưa bật / bản cũ → ''. */
 function hoiCong() { return fetch(API + '?cau_hinh=1', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (k) { return k.dang_nhap && k.cong || ''; }); }
@@ -346,6 +362,11 @@ function the(l) {
     '<div class="gc">Ghi chú<b>' + esc(String(l.ghi_chu || '').trim()) + '</b></div><div class="fs">' + files + '</div><div class="luc">' + (l.sua_luc && l.sua_luc === l.gui_luc ? 'Cập nhật' : 'Gửi') + ' lúc ' + esc(l.gui_luc) + '</div></article>';
 }
 function ve() {
+  var coChay = !!(phien && phien.lich_su); if (!coChay) trang = 'lenh';
+  $('duoi').hidden = !coChay; document.body.classList.toggle('co-duoi', coChay);
+  document.querySelectorAll('#duoi button').forEach(function (b) { if (b.getAttribute('data-p') === trang) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('q').placeholder = trang === 'chay' ? 'Tìm số lệnh, số cont, booking' : 'Tìm số cont, booking, số file';
+  if (trang === 'chay') { veChay(); return; }
   $('net').hidden = !matSong; $('tk').hidden = !phien; document.body.classList.toggle('co-tk', !!phien);
   if (!duLieu) return;
   if (!duLieu.ok) { $('xe').hidden = true; $('tx').textContent = ''; $('sub').textContent = 'Lệnh xe ATT'; $('days').innerHTML = ''; $('list').innerHTML = '<div class="no">' + esc(duLieu.message) + '.<br>Gọi điều độ để lấy lại link.</div>'; return; }
@@ -364,6 +385,78 @@ function ve() {
   thu.sort(); if (q || tab !== 'toi') thu.reverse();
   $('list').innerHTML = thu.map(function (k) { var p = k.split('-'); return '<div class="ngay">Ngày ' + esc(p[2] + '/' + p[1]) + '</div>' + ngay[k].map(the).join(''); }).join('');
 }
+
+// ---------- Lệnh đã chạy (chủ ATT 26/12): tài xế tự đối chiếu lệnh Leader của mình theo kỳ 26 → 25. Số liệu đọc từ CSDL qua cổng, không qua Apps Script.
+// Chỉ hiện khi cổng báo lich_su: true lúc đăng nhập / mở phiên. POST /tx/lenh-da-chay {token, ky:'2026-12'} →
+// {ok, khop, cap_nhat, rows:[{so_lenh, loai, rh, khach, di, den, cont1, cont2, book1, book2, xe, mooc, ngay_ht}]}, mỗi dòng 1 chặng, chỉ của tài xế giữ phiên. khop: false = chưa nối được tên trên Leader.
+var trang = 'lenh', kyChay = '', chay = {}, loiChay = {}, dangChay = {};
+var LOAI_LENH = { 'TUYEN LEN': 'Tuyến lên', 'TUYEN VE': 'Tuyến về', 'TRUNG CHUYEN': 'Trung chuyển', 'DOI CONT': 'Dời cont', 'CHUYEN KHO PG': 'Chuyển kho PG', 'CAT DAU': 'Cắt đầu', 'DANG KIEM': 'Đăng kiểm', 'NEO XE': 'Neo xe' };
+/** 3 kỳ gần nhất, mới trước. Ngày 26 trở đi thuộc kỳ tháng sau. */
+function cacKy() {
+  var d = new Date(), th = d.getFullYear() * 12 + d.getMonth() + (d.getDate() >= 26 ? 1 : 0);
+  return [0, 1, 2].map(function (i) { var t = th - i, y = Math.floor(t / 12), m = t % 12, tr = (m + 11) % 12;
+    return { ky: y + '-' + hai(m + 1), ten: 'Kỳ ' + hai(m + 1) + '/' + y, khoang: '26/' + hai(tr + 1) + ' đến 25/' + hai(m + 1) }; });
+}
+function docChay() { try { var o = JSON.parse(nho('att_app_chay') || 'null'); return o && o.t === chu() ? o.ky : {}; } catch (e) { return {}; } }
+function taiChay() {
+  var p = phien, k = kyChay; if (!p || dangChay[k]) return;
+  dangChay[k] = 1; delete loiChay[k]; $('rf').classList.add('quay'); ve();
+  goiCong(p.cong, 'lenh-da-chay', { token: p.token, ky: k }).then(function (r) {
+    if (!phien || phien.ma_tx !== p.ma_tx || phien.token !== p.token) return;
+    if (r.ma === 401 || r.ma === 423) { hetPhien(r.kq.message); return; }
+    if (r.ma !== 200 || !r.kq.ok || !r.kq.rows) { loiChay[k] = r.kq.message || 'Máy chủ đang bận. Thử lại sau ít phút.'; return; }
+    var d = new Date();
+    chay[k] = { luc: hai(d.getHours()) + ':' + hai(d.getMinutes()) + ' ngày ' + hai(d.getDate()) + '/' + hai(d.getMonth() + 1), khop: r.kq.khop !== false, cap_nhat: r.kq.cap_nhat || '', rows: r.kq.rows };
+    var giu = {}; cacKy().forEach(function (x) { if (chay[x.ky]) giu[x.ky] = chay[x.ky]; });
+    nho('att_app_chay', JSON.stringify({ t: chu(), ky: giu }));
+  }, function () { if (phien === p || (phien && phien.token === p.token)) loiChay[k] = 'mang'; }).then(function () {
+    if (!phien || phien.token !== p.token) return;
+    delete dangChay[k]; if (!dangTai) $('rf').classList.remove('quay'); if (trang === 'chay') ve();
+  });
+}
+function gioLeader(s) { var m = String(s || '').match(/^\d{4}-(\d\d)-(\d\d)(?:[T ](\d\d:\d\d))?/); return m ? { ngay: m[2] + '/' + m[1], gio: m[3] && m[3] !== '00:00' ? m[3] : '' } : { ngay: '', gio: '' }; }
+/** Gom các chặng cùng số lệnh. Lệnh xếp theo ngày hoàn thành của chặng cuối. */
+function gomLenh(rows) {
+  var theo = {}, ds = [];
+  rows.forEach(function (r) { var l = theo[r.so_lenh]; if (!l) { l = theo[r.so_lenh] = { so: r.so_lenh, chang: [], ht: '' }; ds.push(l); } l.chang.push(r); if (String(r.ngay_ht) > l.ht) l.ht = String(r.ngay_ht); });
+  ds.forEach(function (l) { l.chang.sort(function (a, b) { return a.ngay_ht < b.ngay_ht ? -1 : a.ngay_ht > b.ngay_ht ? 1 : 0; }); });
+  return ds.sort(function (a, b) { return a.ht < b.ht ? 1 : a.ht > b.ht ? -1 : 0; });
+}
+function theChay(l) {
+  var o = function (t, v) { return v ? '<div>' + t + '<b>' + esc(v) + '</b></div>' : ''; }, xe = [];
+  l.chang.forEach(function (c) { if (c.xe && xe.indexOf(c.xe) < 0) xe.push(c.xe); });
+  return '<article class="card chay"><div class="so"><div>Số lệnh<b>' + esc(l.so) + '</b></div><div>' + xe.map(function (x) { return '<span class="xe">' + esc(x) + '</span>'; }).join(' ') + '</div></div>' + l.chang.map(function (c) {
+    var h = gioLeader(c.ngay_ht), loai = String(c.loai || '').trim();
+    return '<div class="chang"><div class="m"><b>' + esc(LOAI_LENH[loai.toUpperCase()] || loai || 'Lệnh') + '</b>' + (c.rh === 'R' ? 'Rỗng' : c.rh === 'H' ? 'Hàng' : esc(c.rh)) + '<strong>Xong ' + esc((h.gio ? h.gio + ' ' : '') + h.ngay) + '</strong></div>' +
+      '<ol class="di"><li>Điểm đi<b>' + esc(c.di) + '</b></li><li>Điểm đến<b>' + esc(c.den) + '</b></li></ol><div class="hai" style="padding:0">' +
+      o('Số cont', [c.cont1, c.cont2].filter(Boolean).join('\n')) + o('Khách', c.khach) + o('Booking', [c.book1, c.book2].filter(Boolean).join('\n')) + o('Mooc', c.mooc) + '</div></div>';
+  }).join('') + '</article>';
+}
+function veChay() {
+  var ds = cacKy(); if (!ds.some(function (x) { return x.ky === kyChay; })) kyChay = ds[0].ky;
+  var kq = chay[kyChay], loi = loiChay[kyChay], k = ds.filter(function (x) { return x.ky === kyChay; })[0], q = gon($('q').value);
+  $('tk').hidden = false; document.body.classList.add('co-tk'); $('tx').textContent = phien.ten;
+  $('sub').textContent = kq ? 'Tải lúc ' + kq.luc.split(' ')[0] : loi ? 'Chưa tải được' : 'Đang tải…';
+  $('net').hidden = !(loi && kq); $('net').textContent = (loi === 'mang' ? 'Chưa kết nối được.' : loi || '') + (kq ? ' Đang hiện số liệu tải lúc ' + kq.luc + '.' : '');
+  $('days').innerHTML = ds.map(function (x) { return '<button type="button" data-t="' + x.ky + '" aria-pressed="' + (x.ky === kyChay) + '">' + x.ten + '</button>'; }).join('');
+  if (!kq) { $('list').innerHTML = '<div class="no">' + (loi ? (loi === 'mang' ? 'Không tải được lệnh đã chạy.<br>Kiểm tra mạng rồi bấm nút tải lại ở góc trên.' : esc(loi)) : 'Đang tải lệnh đã chạy…') + '</div>'; return; }
+  if (!kq.khop) { $('list').innerHTML = '<div class="no">Tên trên Leader chưa nối với tài khoản này.<br>Gọi điều độ để được nối.</div>'; return; }
+  var tat = gomLenh(kq.rows), cn = gioLeader(kq.cap_nhat);
+  var loc = q ? tat.filter(function (l) { return gon(l.so).indexOf(q) >= 0 || l.chang.some(function (c) { return [c.cont1, c.cont2, c.book1, c.book2].some(function (v) { return gon(v).indexOf(q) >= 0; }); }); }) : tat;
+  var h = '<div class="tong"><span>Lệnh hoàn thành từ ' + k.khoang + '.' + (cn.ngay ? '<br>Leader cập nhật ' + esc((cn.gio ? cn.gio + ' ' : '') + cn.ngay) + '.' : '') + '</span><b>' + (q ? loc.length + '/' : '') + tat.length + ' lệnh</b></div>';
+  if (!loc.length) h += '<div class="no">' + (q ? 'Không thấy lệnh này trong ' + k.ten.toLowerCase() + '.<br>Thử tìm ở kỳ khác.' : 'Chưa có lệnh hoàn thành trong kỳ này.<br>Lệnh vừa xong sẽ hiện sau khi Leader cập nhật.') + '</div>';
+  var ngay = '';
+  $('list').innerHTML = h + loc.map(function (l) { var n = gioLeader(l.ht).ngay, d = n !== ngay ? '<div class="ngay">Ngày ' + esc(n) + '</div>' : ''; ngay = n; return d + theChay(l); }).join('') +
+    (loc.length && !q ? '<div class="no" style="padding:12px 20px">Thiếu hoặc sai lệnh thì gọi điều độ kiểm tra trên Leader.</div>' : '');
+}
+$('duoi').onclick = function (ev) {
+  var b = ev.target.closest('button'); if (!b || b.getAttribute('data-p') === trang) return;
+  trang = b.getAttribute('data-p'); $('q').value = '';
+  if (trang === 'chay') { chay = Object.assign(docChay(), chay); kyChay = cacKy()[0].ky; ve(); taiChay(); }
+  else if (duLieu) ve();
+  else { ve(); $('net').hidden = true; $('days').innerHTML = ''; $('sub').textContent = 'Đang tải…'; $('list').innerHTML = '<div class="no">Đang tải lệnh…</div>'; tai(); }
+  window.scrollTo(0, 0);
+};
 
 // ---------- File: lấy sẵn lệnh từ hôm qua trở đi (12 file / khoảng 10 MB), nhớ trên máy để xem và gửi cả khi mất sóng
 var khoFile = {}, dangSan = false, NHO = 'att-app-file';
@@ -534,12 +627,15 @@ function tai() {
     if (ai !== chu() || !$('vao').hidden) return;
     var o = docLuu();
     if (o) { matSong = true; duLieu = o.kq; luc = o.luc; return kiemSan().then(ve); }
-    if (!duLieu) { $('sub').textContent = 'Không có mạng'; $('list').innerHTML = '<div class="no">Không tải được lệnh.<br>Kiểm tra mạng rồi bấm nút tải lại ở góc trên.</div>'; }
-  }).then(function () { dangTai = false; $('rf').classList.remove('quay'); });
+    if (!duLieu && trang === 'lenh') { $('sub').textContent = 'Không có mạng'; $('list').innerHTML = '<div class="no">Không tải được lệnh.<br>Kiểm tra mạng rồi bấm nút tải lại ở góc trên.</div>'; }
+  }).then(function () { dangTai = false; if (!dangChay[kyChay]) $('rf').classList.remove('quay'); });
 }
-$('rf').onclick = tai;
+$('rf').onclick = function () { if (trang === 'chay') taiChay(); else tai(); };
 $('q').oninput = ve;
-$('days').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; tab = b.getAttribute('data-t'); $('q').value = ''; ve(); window.scrollTo(0, 0); };
+$('days').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return;
+  if (trang === 'chay') { kyChay = b.getAttribute('data-t'); ve(); if (!chay[kyChay] || loiChay[kyChay]) taiChay(); }
+  else { tab = b.getAttribute('data-t'); $('q').value = ''; ve(); }
+  window.scrollTo(0, 0); };
 document.addEventListener('visibilitychange', function () { if (!document.hidden) tai(); });
 window.addEventListener('online', tai);
 window.addEventListener('offline', tai);
