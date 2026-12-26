@@ -5355,7 +5355,7 @@ function renderExecMonthCompare(RC, curKy, cutDate, opt) {
 
 // =====================================================================
 //  MỤC KẾ TOÁN – QUYẾT TOÁN DẦU ĐỘI 2 (trang web; trước 17/12/2026 gọi là đội 1)
-//  Máy chủ: apps-script/KeToan.gs (action qt_*). Dữ liệu: Google Sheet "ATT-Kế toán".
+//  Máy chủ: cổng CSDL POST /qt2 (robot/cong_api_qt2.py, qt2_tinh.py; từ 26/12/2026). Trước đó: apps-script/KeToan.gs, file "ATT-Kế toán".
 //  Xuất Excel theo mẫu "Báo cáo tiêu hao nhiên liệu T10-26" (trình duyệt tự tạo file .xlsx, không cần thư viện ngoài).
 // =====================================================================
 const QT_RUT = { PENDING: 'Chưa duyệt', KEEP: 'Tính vào tiêu thụ', EXCLUDE: 'Loại khỏi tiêu thụ' };
@@ -5399,6 +5399,15 @@ function qtDerive(row, dgbq, cfg) {
 // ---------- mở trang ----------
 function qtCanSee(role) { return QT_KT_ROLES.indexOf(role) >= 0; }
 
+/** 26/12/2026 (bỏ Google): lưu + tính ở CSDL qua cổng ATS 03 (POST /qt2). Quay về Google Sheet: đổi thành 'sheet' + đặt thuộc tính tập lệnh QT2_NOI_LUU = sheet. */
+const QT_NOI_LUU = 'csdl';
+async function qtCall(action, body) {
+    if (QT_NOI_LUU !== 'csdl') return callApi(action, body);
+    try {
+        return await callCsdl('/qt2', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action }, body || {})) });
+    } catch (e) { return { ok: false, message: e.message }; }
+}
+
 async function openQuyetToan() {
     const root = document.getElementById('qtRoot');
     if (!root) return;
@@ -5406,7 +5415,7 @@ async function openQuyetToan() {
     if (!qtCanSee(role)) { root.innerHTML = `<div class="card placeholder-card"><div class="section-heading">Không có quyền</div><div class="chart-note">Mục Kế toán dành cho tài khoản Kế toán và Admin.</div></div>`; return; }
     if (!QT.list) {
         root.innerHTML = `<div class="card"><div class="chart-note" style="margin:0;">Đang tải danh sách kỳ…</div></div>`;
-        const res = await callApi('qt_list');
+        const res = await qtCall('qt_list');
         if (!res || !res.ok) { root.innerHTML = `<div class="card msg-err-box">${qtEsc((res && res.message) || 'Không tải được danh sách kỳ.')}</div>`; return; }
         QT.list = res;
         const kys = qtKyOptions();
@@ -5426,7 +5435,7 @@ async function qtLoad(ky) {
     QT.ky = ky; qtClearPending();
     if (typeof routeSave === 'function' && typeof CURRENT_TAB !== 'undefined' && CURRENT_TAB === 'ketoan_qt') routeSave(false);   // ghi kỳ lên địa chỉ (F5 giữ kỳ)
     qtRender(true);
-    const res = await callApi('qt_get', { ky });
+    const res = await qtCall('qt_get', { ky });
     QT.data = res && res.ok ? res : { ok: false, message: (res && res.message) || 'Lỗi tải dữ liệu.' };
     qtRender();
 }
@@ -5444,7 +5453,7 @@ async function qtRun(action, extra, confirmText) {
     if (confirmText && !confirm(confirmText)) return;
     QT.busy = true; qtRender();
     let res;
-    try { res = await callApi(action, Object.assign({ ky: QT.ky }, extra || {})); }
+    try { res = await qtCall(action, Object.assign({ ky: QT.ky }, extra || {})); }
     catch (e) { res = { ok: false, message: e.message }; }
     QT.busy = false;
     if (res && res.ok && res.rows !== undefined) { QT.data = res; qtClearPending(); }
@@ -5724,7 +5733,7 @@ function qtRenderKeep() {
 
 async function qtSaveCall(action, extra) {
     let res;
-    try { res = await callApi(action, Object.assign({ ky: QT.ky }, extra)); } catch (e) { res = { ok: false, message: e.message }; }
+    try { res = await qtCall(action, Object.assign({ ky: QT.ky }, extra)); } catch (e) { res = { ok: false, message: e.message }; }
     if (res && res.ok && res.rows !== undefined) QT.data = res;   // nhận dữ liệu mới nhưng KHÔNG xoá thay đổi đang chờ của phần khác
     return res || { ok: false, message: 'Có lỗi xảy ra.' };
 }
@@ -6031,7 +6040,7 @@ function qtSlipPick(m) {
 }
 async function qtSlipData() {
     let res;
-    try { res = await callApi('qt_export', { ky: QT.ky }); } catch (e) { res = { ok: false, message: e.message }; }
+    try { res = await qtCall('qt_export', { ky: QT.ky }); } catch (e) { res = { ok: false, message: e.message }; }
     if (!res || !res.ok || !res.exists) throw new Error((res && res.message) || 'Không tải được dữ liệu.');
     return res;
 }
@@ -6121,7 +6130,7 @@ async function qtExport() {
     if (qtDirtyCount() || QT.saving) return qtFlushThen(qtExport);
     QT.busy = true; qtRender();
     let res;
-    try { res = await callApi('qt_export', { ky: QT.ky }); } catch (e) { res = { ok: false, message: e.message }; }
+    try { res = await qtCall('qt_export', { ky: QT.ky }); } catch (e) { res = { ok: false, message: e.message }; }
     QT.busy = false; qtRender();
     if (!res || !res.ok || !res.exists) { qtMsg(res || { ok: false, message: 'Không tải được dữ liệu xuất.' }); return; }
     try {
