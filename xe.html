@@ -41,6 +41,8 @@ a.f:active { background:#095a86; }
 #tb { position:fixed; left:12px; right:12px; bottom:calc(16px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto; background:var(--navy); color:#fff; border-radius:10px; padding:13px 16px; line-height:1.45; z-index:3; }
 #tb[hidden] { display:none; }
 .cho { display:block; background:#EEF1F5; color:var(--muted); border-radius:10px; padding:12px; font-size:14px; }
+.sua { background:#FFF1D6; color:#7A3E00; border-radius:8px; padding:9px 10px; margin-bottom:12px; font-size:14px; line-height:1.45; overflow-wrap:anywhere; }
+.sua strong { color:var(--ink); }
 .time { color:var(--muted); font-size:12px; margin-top:10px; }
 .day { display:flex; align-items:center; gap:10px; margin:18px 2px 10px; color:var(--navy); font-weight:700; font-size:14px; }
 .day:first-child { margin-top:4px; }
@@ -94,7 +96,18 @@ function loc() {
   ve(kq, true);
   if (!kq.lenh.length) $('list').innerHTML = '<div class="msg">Không thấy lệnh có booking / cont / số file "' + esc($('q').value) + '" trong 7 ngày gần nhất.</div>';
 }
+// Điều độ bấm CẬP NHẬT LỆNH → hiện phần vừa đổi ở đầu thẻ (chủ ATT 26/12)
+function khungDoi(l) {
+  if (!l.sua_luc || !(l.doi || []).length) return '';
+  var m = String(l.sua_luc).match(/^\d{4}-(\d\d)-(\d\d) (\d\d?:\d\d)/);
+  return '<div class="sua"><b>Lệnh có thay đổi lúc ' + esc(m ? m[3] + ' ngày ' + m[2] + '/' + m[1] : l.sua_luc) + '</b>' + l.doi.map(function (x) {
+    return '<div>' + esc(x.ten) + ': ' + (/^File/.test(x.ten) ? '<strong>' + esc(x.moi) + '</strong>' : x.ten === 'Bỏ file' ? '<s>' + esc(x.cu) + '</s>'
+      : (x.cu ? '<s>' + esc(x.cu) + '</s> → ' : '') + '<strong>' + esc(x.moi || '(bỏ trống)') + '</strong>') + '</div>'; }).join('') + '</div>';
+}
 function ve(kq, daLoc) {
+  if (!daLoc && duLieu && duLieu.ok && kq.ok) kq.lenh.forEach(function (l) {   // lệnh vừa được cập nhật: bỏ file đã chuẩn bị gửi của bản cũ
+    if (duLieu.lenh.some(function (x) { return x.id === l.id && x.sua_luc !== l.sua_luc; })) Object.keys(khoGui).forEach(function (k) { if (k.indexOf(l.id + '|') === 0) delete khoGui[k]; });
+  });
   if (!daLoc) { duLieu = kq; if (gon($('q').value)) { loc(); return; } }
   if (!kq.ok) { $('sub').textContent = ''; $('list').innerHTML = '<div class="msg">' + esc(kq.message) + '.<br>Liên hệ điều độ để lấy lại link.</div>'; return; }
   $('xe').textContent = kq.xe; document.title = 'Lệnh ' + kq.xe;
@@ -119,12 +132,12 @@ function ve(kq, daLoc) {
         : '<span class="cho">⏳ ' + esc(f.ten) + ' – đang tải lên, mở lại sau ít phút</span>';
     }).join('') || '<span class="cho">Chưa có chứng từ – điều độ sẽ bổ sung</span>';
     if (coFile > 1) files += nutGui(l.id, '*', 'Gửi tất cả ' + coFile + ' file');
-    return '<div class="card"><div class="head' + (nhap ? ' hn' : '') + '"><span class="tag' + (nhap ? ' nh' : '') + '">' + esc(l.loai) + '</span><span class="bk">' + esc(nhap ? (l.cont || 'File ' + l.so_file) : l.booking) +
+    return '<div class="card">' + khungDoi(l) + '<div class="head' + (nhap ? ' hn' : '') + '"><span class="tag' + (nhap ? ' nh' : '') + '">' + esc(l.loai) + '</span><span class="bk">' + esc(nhap ? (l.cont || 'File ' + l.so_file) : l.booking) +
       '</span>' + (nhap ? '<span class="ma">Mã lấy cont: <b>' + esc(l.ma_lay) + '</b></span>' : '') + '<span class="ht">' + esc(l.hang_tau) + '</span>' +
       (String(l.loai_cont || '').trim() ? '<span class="lc">' + esc(String(l.loai_cont).replace(/x/g, '×')) + '</span>' : '') +
       '</div><dl>' + rows + '</dl>' +
       '<div class="files">' + files + '</div>' +
-      '<div class="time">Gửi lúc ' + esc(l.gui_luc) + '</div></div>';
+      '<div class="time">' + (l.sua_luc && l.sua_luc === l.gui_luc ? 'Cập nhật' : 'Gửi') + ' lúc ' + esc(l.gui_luc) + '</div></div>';
   }
   // Phân cách theo ngày kế hoạch (không có thì theo ngày gửi), ngày mới nhất ở trên
   var nhom = {}, thu = [];

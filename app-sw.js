@@ -1,6 +1,6 @@
 // Giữ vỏ app lệnh tài xế (app.html) trên máy để mở được khi mất sóng. Chỉ quản app.html, không đụng trang khác.
 // Đổi file trong VO thì tăng số bản.
-var BAN = 'att-app-vo-2';
+var BAN = 'att-app-vo-3';
 var VO = ['app.html', 'app/manifest.json', 'app/alc-192.png', 'app/alc-180.png', 'lib/pdf-4.10.38.min.mjs', 'lib/pdf-4.10.38.worker.min.mjs'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(BAN).then(function (c) { return c.addAll(VO); }).then(function () { return self.skipWaiting(); }));

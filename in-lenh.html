@@ -42,6 +42,7 @@ dl { display:grid; grid-template-columns:auto 1fr; gap:4px 18px; } dt { color:va
 .f button { background:#E9EEF4; color:var(--ink); font-weight:600; font-size:17px; padding:9px 14px; white-space:nowrap; }
 .files > .in { margin-bottom:10px; }
 .cho { color:#8a5300; }
+.sua { background:#FFF1D6; color:#7A3E00; border-radius:10px; padding:10px 14px; margin-bottom:12px; overflow-wrap:anywhere; } .sua strong { color:var(--ink); }
 #cu { width:100%; background:#E9EEF4; padding:16px; font-weight:600; color:var(--ink); }
 .msg { text-align:center; color:var(--muted); padding:60px 20px; font-size:24px; line-height:1.6; }
 #tb { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--navy); color:#fff; border-radius:12px; padding:14px 26px; font-size:22px; max-width:90vw; z-index:5; }
@@ -121,12 +122,19 @@ $('form').onsubmit = function (e) {
 // ---------- danh sách lệnh
 function ngay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function ngayLenh(l) { return l.ngay_kh || String(l.gui_luc).slice(0, 10); }
+function khungDoi(l) {
+  if (!l.sua_luc || !(l.doi || []).length) return '';
+  var m = String(l.sua_luc).match(/^\d{4}-(\d\d)-(\d\d) (\d\d?:\d\d)/);
+  return '<div class="sua"><b>Lệnh có thay đổi lúc ' + esc(m ? m[3] + ' ngày ' + m[2] + '/' + m[1] : l.sua_luc) + '</b>' + l.doi.map(function (x) {
+    return '<div>' + esc(x.ten) + ': ' + (/^File/.test(x.ten) ? '<strong>' + esc(x.moi) + '</strong>' : x.ten === 'Bỏ file' ? '<s>' + esc(x.cu) + '</s>'
+      : (x.cu ? '<s>' + esc(x.cu) + '</s> → ' : '') + '<strong>' + esc(x.moi || '(bỏ trống)') + '</strong>') + '</div>'; }).join('') + '</div>';
+}
 function the(l) {
   var nhap = l.loai === 'NHẬP';
   var rows = nhap ? [['Mã lấy cont', l.ma_lay], ['Số file', l.so_file], ['Khách', l.khach], ['Hạn lệnh', l.han_lenh], ['Thời gian GH', l.tg], ['Lấy hàng', l.noi_nhan], ['Kho giao', l.kho], ['Trả rỗng', l.noi_tra], ['Ghi chú', l.ghi_chu]]
     : [['Khách', l.khach], ['Lấy rỗng', l.noi_nhan], ['Kho đóng', l.kho], ['Nơi hạ', l.noi_ha], ['TG đóng hàng', l.tg], ['Ghi chú', l.ghi_chu]];
   var san = l.files.filter(function (f) { return f.xem; }).length;
-  return '<div class="card"><div><div class="head"><span class="tag' + (nhap ? ' nh' : '') + '">' + esc(l.loai) + '</span><span class="bk">' + esc(nhap ? (l.cont || 'File ' + l.so_file) : l.booking) + '</span>' +
+  return '<div class="card"><div>' + khungDoi(l) + '<div class="head"><span class="tag' + (nhap ? ' nh' : '') + '">' + esc(l.loai) + '</span><span class="bk">' + esc(nhap ? (l.cont || 'File ' + l.so_file) : l.booking) + '</span>' +
     (l.loai_cont ? '<span class="lc">' + esc(String(l.loai_cont).replace(/x/g, '×')) + '</span>' : '') + '<span class="ht">' + esc(l.hang_tau) + '</span></div><dl>' +
     rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl></div><div class="files">' +
     (san ? '<button class="in" data-l="' + esc(l.id) + '" data-i="*">IN TẤT CẢ (' + san + ' file)</button>' : '') +
