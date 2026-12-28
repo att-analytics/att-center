@@ -1172,10 +1172,30 @@ span.tx-sum-i { cursor: default; }
                 <label class="dropzone" id="importDrop">
                     <input type="file" id="importInput" accept=".xlsx,.xls,.csv" multiple onchange="onImportFiles(this.files); this.value='';">
                     <div class="dz-main">Kéo thả file vào đây hoặc bấm để chọn file</div>
-                    <div class="dz-sub">.xlsx · .xls · .csv — file được đọc ngay trên trình duyệt, chỉ gửi các dòng dữ liệu đã chuẩn hoá lên Google Sheet</div>
+                    <div class="dz-sub">.xlsx · .xls · .csv — file được đọc ngay trên trình duyệt, chỉ gửi các dòng dữ liệu đã chuẩn hoá lên máy chủ</div>
                 </label>
             </div>
             <div id="importFileList"></div>
+            <div class="card" id="kxCard" style="display:none;">
+                <div class="section-heading">Bù kẹt xe</div>
+                <div class="chart-note">Ngày kẹt xe được cộng thêm định mức (L/100km) hoặc bù số lít. Chọn "Cả đội" hoặc 1 xe. Lưu xong trang Báo cáo tự tính lại phần vượt định mức.</div>
+                <div class="fp-form">
+                    <label>Ngày<input type="date" id="kxNgay"></label>
+                    <label>Áp dụng cho<select id="kxXe"></select></label>
+                    <label>Định mức cộng thêm (L/100km)<input type="number" id="kxDm" min="0" max="50" step="0.1"></label>
+                    <label>Số lít bù<input type="number" id="kxLit" min="0" max="500" step="0.1"></label>
+                    <label class="grow">Ghi chú<input type="text" id="kxGhiChu" maxlength="300"></label>
+                    <button class="alc-btn-primary" id="kxLuu" onclick="luuKetXe()">Thêm ngày kẹt xe</button>
+                    <button class="tool-btn" id="kxHuy" style="display:none;" onclick="suaKetXe(null)">Huỷ sửa</button>
+                </div>
+                <div class="imp-status" id="kxMsg" style="display:none;"></div>
+                <div class="table-scroll-box" style="max-height:300px; margin-top:12px;">
+                    <table>
+                        <thead><tr><th>Ngày</th><th>Áp dụng cho</th><th class="num">Cộng định mức (L/100km)</th><th class="num">Bù (lít)</th><th>Ghi chú</th><th>Người nhập</th><th></th></tr></thead>
+                        <tbody id="kxBody"></tbody>
+                    </table>
+                </div>
+            </div>
             <div class="card">
                 <div class="card-head" style="margin-bottom:0;">
                     <div>
@@ -2703,9 +2723,9 @@ function importOptsPayload(item) {
     return { replaceRange: !!o.replace, replaceFrom: o.from ? 'D:' + o.from : '', replaceTo: o.to ? 'D:' + o.to : '' };
 }
 async function checkImportItem(item) {
-    item.state = 'checking'; item.message = 'Đang đối chiếu với Google Sheet…';
+    item.state = 'checking'; item.message = 'Đang đối chiếu…';
     renderImportFiles();
-    const res = await callApi('import_data', Object.assign({ kind: item.parsed.kind, rows: item.parsed.rows, fileName: item.name, dryRun: true }, importOptsPayload(item)));
+    const res = item.parsed.kind === 'maint' ? await nhapBaoTri(item, true) : await callApi('import_data', Object.assign({ kind: item.parsed.kind, rows: item.parsed.rows, fileName: item.name, dryRun: true }, importOptsPayload(item)));
     item.result = res;
     item.state = res && res.ok ? ((res.added > 0 || res.updated > 0 || res.removed > 0) ? 'ready' : 'nothing') : 'error';
     item.message = res && res.ok ? '' : ((res && res.message) || 'Lỗi khi đối chiếu.');
@@ -2721,13 +2741,14 @@ async function changeImportOpts(idx, field, value) {
 async function commitImport(idx) {
     const item = IMPORT_FILES[idx];
     if (!item || item.state !== 'ready') return;
-    item.state = 'writing'; item.message = 'Đang ghi vào Google Sheet…';
+    item.state = 'writing'; item.message = item.noi === 'csdl' ? 'Đang ghi vào CSDL…' : 'Đang ghi vào Google Sheet…';
     renderImportFiles();
     try {
-        const res = await callApi('import_data', Object.assign({ kind: item.parsed.kind, rows: item.parsed.rows, fileName: item.name, dryRun: false }, importOptsPayload(item)));
+        const res = item.parsed.kind === 'maint' ? await nhapBaoTri(item, false) : await callApi('import_data', Object.assign({ kind: item.parsed.kind, rows: item.parsed.rows, fileName: item.name, dryRun: false }, importOptsPayload(item)));
         item.result = res;
         item.state = res && res.ok ? 'done' : 'error';
         item.message = (res && res.message) || '';
+        if (item.state === 'done' && item.noi === 'csdl') res.build = await callApi('trigger_build').catch(() => null);
     } catch (e) {
         item.state = 'error'; item.message = e.message;
     }
@@ -2740,7 +2761,7 @@ async function commitImport(idx) {
 /** 24/12: ghi cùng file vào CSDL ATT (cổng ATS 03). Sheet đã ghi xong trước đó; CSDL lỗi thì hiện nút ghi lại. */
 async function ghiImportCsdl(item, opts) {
     const p = item.parsed;
-    if (!p || p.kind === 'maint' || (item.csdl && item.csdl.state === 'writing')) return;   // Bảo trì PT vẫn lấy thẳng từ Sheet
+    if (!p || p.kind === 'maint' || (item.csdl && item.csdl.state === 'writing')) return;   // Bảo trì PT: nhapBaoTri đã ghi đúng nơi
     const o = item.opts || {};
     const khoang = p.kind === 'dibee_ngoai' ? { tu: p.rangeFrom, den: p.rangeTo } : p.kind === 'leader' ? { thay: !!o.replace, tu: o.from, den: o.to } : {};
     item.csdl = { state: 'writing', message: 'Đang ghi vào CSDL…' };
@@ -2799,7 +2820,7 @@ function renderImportFiles() {
                 const what = p.kind === 'dibee_ngoai'
                     ? `Khoảng ${escapeHtml(r.replaceFrom)} → ${escapeHtml(r.replaceTo)}: sheet '${IMPORT_KINDS[p.kind].sheet}' đang có <b>${formatNum(r.inRangeBefore)}</b> giao dịch · <b>${formatNum(r.added)}</b> giao dịch mới${r.removed ? ` · gỡ <b class="txt-bad">${formatNum(r.removed)}</b> giao dịch đã sửa / xoá trên Dibee` : ''} · ${formatNum(r.unchanged)} giao dịch không đổi`
                     : p.kind === 'maint'
-                    ? `<b>${formatNum(r.added)}</b> dòng mới${r.updated ? ` · <b>${formatNum(r.updated)}</b> dòng sẽ được cập nhật` : ''}${r.duplicates ? ` · <b>${formatNum(r.duplicates)}</b> dòng không đổi` : ''} sẽ ghi vào sheet 'Bảo trì PT'`
+                    ? `<b>${formatNum(r.added)}</b> dòng mới${r.updated ? ` · <b>${formatNum(r.updated)}</b> dòng sẽ được cập nhật` : ''}${r.duplicates ? ` · <b>${formatNum(r.duplicates)}</b> dòng không đổi` : ''} sẽ ghi vào ${it.noi === 'csdl' ? 'CSDL' : "sheet 'Bảo trì PT'"}`
                     : isUpsert
                     ? `<b>${formatNum(r.added)}</b> dòng lệnh mới sẽ được thêm${r.updated ? ` · <b>${formatNum(r.updated)}</b> dòng lệnh đã có sẽ được cập nhật (có thay đổi)` : ''}${r.duplicates ? ` · <b>${formatNum(r.duplicates)}</b> dòng không đổi` : ''}`
                       + (r.replace ? ` · khoảng ${escapeHtml(r.replaceFrom)} → ${escapeHtml(r.replaceTo)}: sheet đang có <b>${formatNum(r.inRangeBefore)}</b> lệnh${r.removed ? `, sẽ gỡ <b class="txt-bad">${formatNum(r.removed)}</b> dòng: <b class="txt-bad">${formatNum(r.removedDeleted ?? r.removed)}</b> lệnh đã xoá trên Leader${r.removedChanged ? ` · <b>${formatNum(r.removedChanged)}</b> dòng đổi thông tin (cont, xe, mooc, ngày HT, tuyến… – ghi lại bằng dòng mới)` : ''}` : ', không có lệnh nào phải gỡ'}` : '')
@@ -2807,7 +2828,7 @@ function renderImportFiles() {
                 const rmList = (r.removedList || []).length ? `<details class="imp-removed" ${r.removedDeleted ? 'open' : ''}><summary>Xem ${formatNum(r.removed)} dòng sẽ bị gỡ</summary><table><thead><tr><th>Nhóm</th><th>Số lệnh</th><th>Ngày HT</th><th>Loại lệnh</th><th>R/H</th><th>Khách hàng</th><th>Xe</th><th>Cont 1</th></tr></thead><tbody>${r.removedList.map(x => `<tr><td class="${x.still ? 'txt-muted' : 'txt-bad'}">${x.still === undefined ? '' : (x.still ? 'Đổi thông tin' : 'Đã xoá trên Leader')}</td><td>${escapeHtml(String(x.sl))}</td><td>${escapeHtml(x.ht)}</td><td>${escapeHtml(String(x.ll))}</td><td>${escapeHtml(String(x.rh))}</td><td>${escapeHtml(String(x.kh))}</td><td>${escapeHtml(String(x.bs))}</td><td>${escapeHtml(String(x.c1 || ''))}</td></tr>`).join('')}</tbody></table>${r.removed > r.removedList.length ? `<div class="txt-muted">… và ${formatNum(r.removed - r.removedList.length)} lệnh khác</div>` : ''}</details>` : '';
                 const tm = r.timing ? `<div class="txt-muted" style="font-size:11.5px;margin-top:4px;">⏱ Máy chủ đối chiếu trong ${formatNum(r.seconds)} giây · đọc ${formatNum(r.timing.rowsRead)} dòng ${r.timing.mode === 'range' ? `trong khoảng (${r.timing.blocks} đoạn)` : 'của cả sheet'} · đọc cột ngày ${formatNum(r.timing.readDates)} ms · đọc dòng ${formatNum(r.timing.readRows)} ms</div>` : '';
                 status = `<div class="imp-status ${unk || r.removed ? 'warn' : 'info'}">${what}.${unk}${tm}</div>${rmList}`;
-                const btnText = `Ghi vào Google Sheet (${formatNum(r.added)} mới${r.updated ? ', ' + formatNum(r.updated) + ' cập nhật' : ''}${r.removed ? ', gỡ ' + formatNum(r.removed) : ''})`;
+                const btnText = `Ghi vào ${it.noi === 'csdl' ? 'CSDL' : 'Google Sheet'} (${formatNum(r.added)} mới${r.updated ? ', ' + formatNum(r.updated) + ' cập nhật' : ''}${r.removed ? ', gỡ ' + formatNum(r.removed) : ''})`;
                 actions = `<div class="imp-actions"><button class="alc-btn-primary" onclick="commitImport(${idx})">${btnText}</button><button class="tool-btn" onclick="removeImportFile(${idx})">Bỏ file này</button></div>`;
             } else if (it.state === 'nothing') status = `<div class="imp-status ok">${isUpsert ? `Không có lệnh mới hay thay đổi (${formatNum(r.duplicates)} dòng đã có, giống hệt).` : `Tất cả ${formatNum(r.duplicates)} dòng đã có trong sheet, không cần ghi thêm.`}</div>`;
             else if (it.state === 'done') status = `<div class="imp-status ok">${escapeHtml(r.message || 'Đã ghi.')} ${escapeHtml(r.build?.message || '')}</div>`;
@@ -3037,6 +3058,7 @@ function switchTabImpl(tabName, el) {
         renderImportFiles();
         loadImportLog();
         loadBuildStatus();
+        moKetXe();
         return;
     }
     if (tabName === 'data_check') {
@@ -4451,7 +4473,7 @@ const FUEL_STD = 'Petrolimex';               // giá chuẩn
 const FUEL_ANCHORS = ['Petrolimex', 'Bộ Công Thương'];   // nguồn mở một kỳ giá
 const FUEL_COLORS = { 'Petrolimex': '#0B6FA4', 'Bộ Công Thương': '#64748B', 'Saigon Petro': '#1baf7a', 'PV Oil': '#6250d6', 'Khác': '#94A3B8' };
 const FUEL_STATION_COLORS = ['#eda100', '#e87ba4', '#008300', '#e34948'];
-let FUEL_PRICE_ROWS = [], FUEL_SOURCES = FUEL_OFFICIAL_ORDER.slice(), FUEL_LOADED = false, FUEL_EDIT_ID = null;
+let FUEL_PRICE_ROWS = [], FUEL_SOURCES = FUEL_OFFICIAL_ORDER.slice(), FUEL_LOADED = false, FUEL_EDIT_ID = null, FUEL_CANH_BAO = '';
 
 const fpTime = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?/); return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null; };
 const fpDmy = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -4476,12 +4498,12 @@ async function loadFuelPrices() {
     const hint = document.getElementById('fpTableHint');
     hint.innerText = 'Đang tải bảng giá…';
     try {
-        const res = await callApi('fuel_prices');
+        const res = await fuelApi('fuel_prices');
         if (res && res.ok) {
             FUEL_PRICE_ROWS = res.rows || [];
             if (Array.isArray(res.sources) && res.sources.length) FUEL_SOURCES = res.sources;
             FUEL_LOADED = true;
-            hint.innerText = '';
+            FUEL_CANH_BAO = res.canhBao || '';
         } else hint.innerText = (res && res.message) || 'Không tải được bảng giá công bố.';
     } catch (e) {
         hint.innerText = 'Không kết nối được máy chủ – đang hiển thị giá nội bộ từ Dibee.';
@@ -4498,7 +4520,7 @@ function fuelMsg(text, ok) {
 
 async function fuelCall(action, data, okText) {
     try {
-        const res = await callApi(action, data);
+        const res = await fuelApi(action, data);
         if (res && res.ok) {
             FUEL_PRICE_ROWS = res.rows || FUEL_PRICE_ROWS;
             FUEL_EDIT_ID = null;
@@ -4713,9 +4735,9 @@ function renderFuelPriceTable() {
     const cols = 4 + officialCols.length + stations.length;
     document.getElementById('fpBody').innerHTML = rows.join('') || `<tr><td colspan="${cols}" class="txt-muted" style="text-align:center; padding:16px;">Chưa có giá nào trong năm ${year}.</td></tr>`;
     const pend = FUEL_PRICE_ROWS.filter(r => r.status !== 'Đã xác nhận').length;
-    if (FUEL_LOADED) document.getElementById('fpTableHint').innerText = admin
+    if (FUEL_LOADED) document.getElementById('fpTableHint').innerText = FUEL_CANH_BAO || (admin
         ? (pend ? `${pend} giá chờ xác nhận ✓ · bấm vào giá để sửa` : 'Bấm vào giá để sửa')
-        : 'Giá "Đề xuất"/"Chưa KT" chưa được Admin xác nhận';
+        : 'Giá "Đề xuất"/"Chưa KT" chưa được Admin xác nhận');
 }
 
 
@@ -4732,7 +4754,7 @@ function fuelOcrFile(input) {
     reader.onload = async () => {
         try {
             const data = String(reader.result).split(',')[1];
-            const res = await callApi('fuel_price_ocr', { name: file.name, mime: file.type || 'image/png', data });
+            const res = await fuelApi('fuel_price_ocr', { name: file.name, mime: file.type || 'image/png', data });
             if (res && res.ok) {
                 const g = res.guess || {};
                 if (g.time) { const [d, t] = g.time.split(' '); document.getElementById('fpDate').value = d; document.getElementById('fpTime').value = t; }
@@ -7920,9 +7942,12 @@ function nkDichCong(hd) {
         [/^\/nhat-ky$/, 'Xem lịch sử thao tác'],
         [/^\/tx\//, 'Tài khoản app tài xế'],
         [/^\/toi$/, 'Kiểm tra kết nối CSDL'],
+        [/^\/gia-dau$/, 'Sửa giá dầu'],
+        [/^\/ket-xe/, m === 'DELETE' ? 'Xoá ngày bù kẹt xe' : 'Lưu ngày bù kẹt xe'],
+        [/^\/bao-tri\/nhap$/, 'Nhập báo cáo tuần TLG'],
     ];
     const t = bang.find(b => b[0].test(p));
-    const muc = /^\/chinh-sach-xe/.test(p) ? 'Kế toán' : /^\/(nhat-ky|toi)$/.test(p) ? 'Hệ thống' : 'Thông tin';
+    const muc = /^\/gia-dau/.test(p) ? 'Giá dầu' : /^\/(ket-xe|bao-tri)/.test(p) ? 'Nhập dữ liệu' : /^\/chinh-sach-xe/.test(p) ? 'Kế toán' : /^\/(nhat-ky|toi)$/.test(p) ? 'Hệ thống' : 'Thông tin';
     return [muc, t ? t[1] : hd];
 }
 function nkDoiTuong(dt, ten) {
@@ -8848,6 +8873,106 @@ function vthLuuTs() {
     try { ncl = vthNgay('vthNcl', 'Ngày chạy lại'); } catch (e) { return; }
     vthGui('/ve-thang-xe', 'PUT', { bien_so: VTH.mo.bien_so, tram: VTH.mo.tram, trang_thai: document.getElementById('vthTs').value, ngay_chay_lai: ncl,
         de_xuat: document.getElementById('vthDx').value.trim(), ghi_chu: document.getElementById('vthGcx').value.trim() });
+}
+
+// ================= KẸT XE, BẢO TRÌ, GIÁ DẦU GHI THẲNG CSDL (cổng 0.17, CSDL 0.20 – 28/12/2026, kế hoạch bỏ Google) =================
+// Mỗi phần có công tắc trên cổng: 'sheet' = vẫn dùng Google Sheet như cũ, 'csdl' = đọc / ghi CSDL. Cổng bản cũ (404) = 'sheet'.
+let VH_NGUON = null, VH_NGUON_LUC = 0, KX = { rows: [], xe: [], sua: null };
+
+/** 'sheet' | 'csdl'. Không hỏi được cổng thì báo lỗi, KHÔNG đoán: đoán sai là ghi vào nơi không còn dùng. */
+async function nguonPhan(phan) {
+    if (!VH_NGUON || Date.now() - VH_NGUON_LUC > 120000) {
+        const res = await csdlFetch('/van-hanh/nguon');
+        const j = await res.json().catch(() => ({}));
+        if (res.status === 404) VH_NGUON = {};
+        else if (res.ok && j.ok) VH_NGUON = j.nguon || {};
+        else throw new Error(j.message || `Cổng CSDL trên ATS 03 chưa trả lời (mã ${res.status}). Thử lại sau ít phút.`);
+        VH_NGUON_LUC = Date.now();
+    }
+    return VH_NGUON[phan] === 'csdl' ? 'csdl' : 'sheet';
+}
+const csdlPost = (path, body) => callCsdl(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+/** Mọi lệnh giá dầu đi qua đây: action và kết quả giống hệt Apps Script. */
+async function fuelApi(action, data) {
+    let nguon;
+    try { nguon = await nguonPhan('gia_dau'); }
+    catch (e) {
+        if (action !== 'fuel_prices') throw e;
+        const r = await callApi(action, data);          // cổng tắt: vẫn cho xem bảng giá trên Sheet, nói rõ
+        return r && r.ok ? Object.assign(r, { canhBao: 'Cổng CSDL chưa trả lời, đang xem bảng giá trên Google Sheet (có thể thiếu giá mới).' }) : r;
+    }
+    if (nguon !== 'csdl') return callApi(action, data);
+    return action === 'fuel_prices' ? callCsdl('/gia-dau') : csdlPost('/gia-dau', Object.assign({ action }, data));
+}
+
+/** Nhập báo cáo tuần TLG: vào CSDL khi công tắc bao_tri đã bật, không thì Google Sheet. */
+async function nhapBaoTri(item, dryRun) {
+    item.noi = await nguonPhan('bao_tri');
+    const body = { kind: 'maint', rows: item.parsed.rows, fileName: item.name, dryRun };
+    return item.noi === 'csdl' ? csdlPost('/bao-tri/nhap', body) : callApi('import_data', body);
+}
+
+// ---- Bù kẹt xe (trang Cập nhật dữ liệu) ----
+async function moKetXe() {
+    const box = document.getElementById('kxCard');
+    if (!box) return;
+    try {
+        if (await nguonPhan('ket_xe') !== 'csdl') { box.style.display = 'none'; return; }
+        box.style.display = 'block';
+        await taiKetXe();
+    } catch (e) { box.style.display = 'block'; kxBao(e.message, false); }
+}
+async function taiKetXe() {
+    const r = await callCsdl('/ket-xe');
+    if (!r.ok) { kxBao(r.message || 'Không tải được danh sách kẹt xe.', false); return; }
+    KX.rows = r.rows; KX.xe = r.xe || [];
+    veKetXe();
+}
+function kxBao(text, ok) {
+    const el = document.getElementById('kxMsg');
+    el.style.display = text ? 'block' : 'none';
+    el.className = 'imp-status ' + (ok ? 'ok' : 'err');
+    el.innerText = text || '';
+}
+function veKetXe() {
+    const sua = KX.rows.find(r => r.id === KX.sua), dmy = s => s.split('-').reverse().join('/');
+    const o = id => document.getElementById(id);
+    o('kxXe').innerHTML = '<option value="">Cả đội</option>' + KX.xe.map(b => `<option>${escapeHtml(b)}</option>`).join('');
+    o('kxNgay').value = sua ? sua.ngay : ''; o('kxXe').value = sua ? sua.bien_so : '';
+    o('kxDm').value = sua && sua.bu_l_100km != null ? sua.bu_l_100km : ''; o('kxLit').value = sua && sua.bu_lit != null ? sua.bu_lit : '';
+    o('kxGhiChu').value = sua ? sua.ghi_chu : '';
+    o('kxLuu').innerText = sua ? 'Lưu thay đổi' : 'Thêm ngày kẹt xe'; o('kxHuy').style.display = sua ? '' : 'none';
+    const so = v => v == null ? '' : String(v).replace('.', ',');
+    o('kxBody').innerHTML = KX.rows.map(r => `<tr><td>${dmy(r.ngay)}</td><td>${r.bien_so ? escapeHtml(r.bien_so) : 'Cả đội'}</td><td class="num">${so(r.bu_l_100km)}</td><td class="num">${so(r.bu_lit)}</td>`
+        + `<td>${escapeHtml(r.ghi_chu)}</td><td class="txt-muted">${escapeHtml(r.nguoi)}</td><td style="white-space:nowrap;"><button class="tool-btn" onclick="suaKetXe(${r.id})">Sửa</button> <button class="tool-btn" onclick="xoaKetXe(${r.id})">Xoá</button></td></tr>`).join('')
+        || '<tr><td colspan="7" class="txt-muted" style="text-align:center; padding:16px;">Chưa có ngày kẹt xe nào.</td></tr>';
+}
+function suaKetXe(id) { KX.sua = id; kxBao(''); veKetXe(); document.getElementById('kxNgay').focus(); }
+async function luuKetXe() {
+    const v = id => document.getElementById(id).value.trim(), nut = document.getElementById('kxLuu');
+    nut.disabled = true;
+    try {
+        const r = await csdlPost('/ket-xe', { id: KX.sua, ngay: v('kxNgay'), bien_so: v('kxXe'), bu_l_100km: v('kxDm'), bu_lit: v('kxLit'), ghi_chu: v('kxGhiChu') });
+        if (r.ok) { KX.sua = null; await taiKetXe(); }
+        await kxXong(r);
+    } catch (e) { kxBao(e.message, false); }
+    nut.disabled = false;
+}
+async function xoaKetXe(id) {
+    const x = KX.rows.find(r => r.id === id);
+    if (!x || !confirm(`Xoá dòng bù kẹt xe ngày ${x.ngay.split('-').reverse().join('/')} (${x.bien_so || 'cả đội'})?`)) return;
+    try {
+        const r = await callCsdl('/ket-xe/' + id, { method: 'DELETE' });
+        if (r.ok) { KX.sua = null; await taiKetXe(); }
+        await kxXong(r);
+    } catch (e) { kxBao(e.message, false); }
+}
+async function kxXong(r) {
+    if (!r.ok) { kxBao(r.message || 'Không ghi được.', false); return; }
+    const b = await callApi('trigger_build').catch(() => null);     // định mức bù đổi thì trang Báo cáo phải tính lại
+    kxBao(r.message + (b && b.ok ? ' Trang Báo cáo đang tính lại, khoảng vài phút.' : ' Trang Báo cáo sẽ đổi ở lần tính lại kế tiếp.'), true);
+    loadBuildStatus();
 }
 
     </script>
