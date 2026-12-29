@@ -164,6 +164,7 @@ button, input { font: inherit; color: inherit; }
   </form>
 </div>
 
+<script src="lib/dieu-do-cong.js?v=20261229"></script>
 <script>
 const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyFr6q3klsGiXSnUIgwR7N9d9imTek8RKVm4iq3pc63WqFURo9E7lhLgY574fAHV6QhCQ/exec";
 const SESSION_KEY = "alc_session_token";            // dùng chung với dashboard
@@ -176,7 +177,7 @@ const getToken = () => { try { return sessionStorage.getItem(SESSION_KEY) || loc
 const putToken = (t, keep) => { try { sessionStorage.setItem(SESSION_KEY, t); if (keep) localStorage.setItem(SESSION_KEY, t); } catch (e) {} };
 const dropToken = () => { try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {} };
 
-async function api(action, data) {
+async function gas(action, data) {
   let res;
   try {
     res = await fetch(GAS_API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -187,6 +188,10 @@ async function api(action, data) {
   return j;
 }
 
+const duongCong = dieuDoCong(gas);
+/** Việc của trang: qua cổng CSDL khi công tắc đã bật, không thì qua Apps Script như trước. */
+const api = async (action, data) => (await duongCong(action, data)) || gas(action, data);
+
 function showLogin(m) { $("login").classList.add("show"); $("lerr").textContent = m || ""; setTimeout(() => $("lid").focus(), 50); }
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -194,14 +199,14 @@ $("loginForm").addEventListener("submit", async e => {
   try {
     const r = await api("login", { id: $("lid").value.trim(), password: $("lpw").value, keep: $("lkeep").checked });
     if (!r.ok) { $("lerr").textContent = r.message || "Đăng nhập không thành công."; return; }
-    TOKEN = r.token; putToken(r.token, $("lkeep").checked);
+    duongCong.xoaVe(); TOKEN = r.token; putToken(r.token, $("lkeep").checked);
     $("lpw").value = ""; $("login").classList.remove("show");
     $("who").textContent = r.user ? (r.user.name || r.user.id) : "";
     refresh();
   } catch (err) { if (err.message !== "expired") $("lerr").textContent = err.message; }
   finally { $("lbtn").disabled = false; }
 });
-$("btnOut").addEventListener("click", async () => { try { await api("logout"); } catch (e) {} dropToken(); TOKEN = ""; showLogin(); });
+$("btnOut").addEventListener("click", async () => { try { await api("logout"); } catch (e) {} dropToken(); TOKEN = ""; duongCong.xoaVe(); showLogin(); });
 
 function say(text, kind) { const m = $("msg"); m.textContent = text; m.className = text ? "msg show " + (kind || "") : "msg"; }
 const busy = r => r && (r.status === "cho" || r.status === "dang_chay") && !r.treo;
