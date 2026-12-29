@@ -730,6 +730,23 @@ span.tx-sum-i { cursor: default; }
 .tx-pin { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 10px 14px; background: #EFF7FC; border-radius: 10px; }
 .tx-pin b { font-size: 24px; letter-spacing: 4px; font-variant-numeric: tabular-nums; }
 
+/* Kế toán › Kiểm lệnh kỳ lương (kiemlenh.js) */
+.kpi-grid.kl-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.kl-chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 11px 4px 5px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; font: inherit; font-size: 12.5px; color: var(--ink-2); }
+.kl-chip b { min-width: 22px; text-align: center; border-radius: 999px; padding: 1px 6px; background: var(--bad-bg); color: var(--bad); font-variant-numeric: tabular-nums; }
+.kl-chip.vat b { background: #F1F5F9; color: var(--ink-2); }
+.kl-chip:hover { border-color: var(--line-2); } .kl-chip.sel { border-color: var(--brand-700); background: var(--brand-50); color: var(--brand-700); }
+.kl-dau { font-size: 15px; font-weight: 700; } .kl-so { background: #D6DCE4; color: #1F1F1F; padding: 1px 7px; border-radius: 3px; font-size: 12px; margin-left: 2px; }
+.kl-mo { font-size: 12px; color: #555; margin: 2px 0 6px; } .kl-cuon { overflow-x: auto; }
+.kl-bang { width: 100%; min-width: 1120px; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; color: #1F1F1F; }
+.kl-bang th { background: #44546A; color: #fff; text-align: left; font-weight: 700; padding: 6px 7px; border: 1px solid #8496B0; position: static; font-size: 12.5px; text-transform: none; white-space: nowrap; }
+.kl-bang td { padding: 6px 7px; border: 1px solid #C9D1DC; vertical-align: top; line-height: 1.4; overflow-wrap: anywhere; color: #1F1F1F; }
+.kl-bang .sub { display: block; color: #7F7F7F; font-size: 12px; } .kl-bang .kl-dam { font-weight: 700; white-space: nowrap; } .kl-bang .kl-1d { white-space: nowrap; } .kl-bang .kl-nv { font-size: 12px; } .kl-bang .kl-sau { display: block; margin-top: 3px; }
+.kl-bang td.kl-t { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; } .kl-bang td.dx { color: #1F4E9C; } .kl-bang td.yc { color: #C00000; } .kl-bang td.ht { color: #548235; }
+.kl-cho { background: var(--warn-bg); color: #B45309; } .kl-chua { background: #FFEDD5; color: #C2410C; } .kl-xong { background: #F1F5F9; color: var(--ink-2); }
+@media (max-width: 900px) { .kpi-grid.kl-kpi { grid-template-columns: 1fr; } }
+
     </style>
 </head>
 <body>
@@ -826,6 +843,7 @@ span.tx-sum-i { cursor: default; }
                 </div>
                 <div class="acc-body">
                     <div class="sub-nav-item" onclick="switchTab('ketoan_qt', this)">Quyết toán dầu</div>
+                    <div class="sub-nav-item" onclick="switchTab('ketoan_kiemlenh', this)">Kiểm lệnh kỳ lương</div>
                     <div class="sub-nav-item" onclick="switchTab('cost_salary', this)">Lương tài xế</div>
                     <div class="sub-nav-item" onclick="switchTab('ketoan_vethang', this)">Cảnh báo hạn vé tháng VETC</div>
                 </div>
@@ -1309,6 +1327,7 @@ span.tx-sum-i { cursor: default; }
             <div id="panelNhatKy" class="cost-panel"><div id="nkRoot"></div></div>
             <div id="panelVetc" class="cost-panel"><div id="vtRoot"></div></div>
             <div id="panelVeThang" class="cost-panel"><div id="vthRoot"></div></div>
+            <div id="panelKiemLenh" class="cost-panel"><div id="klRoot"></div></div>
             <div id="panelCost" class="cost-panel">
                 <div class="card placeholder-card">
                     <div class="section-heading">Tính cost vận chuyển – đang chuẩn bị</div>
@@ -1755,6 +1774,7 @@ const TAB_META = {
     cost_calc: ["Chi phí vận hành", "Tính cost vận chuyển", "Ước tính chi phí một chuyến: dầu, lương, BOT, hao mòn và chi phí khác (đang chuẩn bị)."],
     bc_vetc: ["Báo cáo ATT · Kế toán", "VETC", "Chi phí thu phí đường bộ VETC theo tháng (vé lượt + vé tháng/quý), theo xe, theo trạm; khớp hoá đơn VETC. Dữ liệu từ lịch sử tài khoản VETC trong CSDL."],
     ketoan_vethang: ["Kế toán", "Cảnh báo HẠN VÉ THÁNG VETC", "Vé tháng các trạm VETC (XLHN, cầu Phú Mỹ…): Kế toán nhập vé, đổi trạng thái; robot gửi mail 8:00 các vé hết hạn và các xe nên cân nhắc mua vé tháng."],
+    ketoan_kiemlenh: ["Kế toán", "Kiểm lệnh kỳ lương", "Lệnh Leader sai logic của kỳ 26 – 25, xem và xuất Excel để đối chiếu, sửa trên Leader trước khi tính lương. Cont vắt qua kỳ sau để riêng, không tính là lỗi."],
     nhat_ky: ["Hệ thống", "Lịch sử thao tác", "Ai đã làm gì, lúc nào: đăng nhập, tài khoản, nhập dữ liệu, giá dầu, kế toán, điều độ, hồ sơ tài xế / phương tiện. Chỉ Quản trị viên."],
     info_drivers: ["Thông tin", "Danh sách tài xế", "Hồ sơ, giấy tờ và hạn GPLX / khám sức khoẻ của tài xế."],
     info_vehicles: ["Thông tin", "Danh sách phương tiện", "Đầu kéo, xe tải, rơ mooc: phân công tài xế, đội và định mức, giấy tờ và hạn."],
@@ -3040,7 +3060,7 @@ function switchTabImpl(tabName, el) {
         renderExecReport();
         return;
     }
-    const COST_TABS = { cost_salary: 'panelSalary', fuel_price: 'panelFuel', cost_calc: 'panelCost', info_drivers: 'panelDrivers', info_vehicles: 'panelVehicles', nhat_ky: 'panelNhatKy', bc_vetc: 'panelVetc', ketoan_vethang: 'panelVeThang' };
+    const COST_TABS = { cost_salary: 'panelSalary', fuel_price: 'panelFuel', cost_calc: 'panelCost', info_drivers: 'panelDrivers', info_vehicles: 'panelVehicles', nhat_ky: 'panelNhatKy', bc_vetc: 'panelVetc', ketoan_vethang: 'panelVeThang', ketoan_kiemlenh: 'panelKiemLenh' };
     document.getElementById('cost-content-wrapper').style.display = COST_TABS[tabName] ? 'block' : 'none';
     if (COST_TABS[tabName]) {
         ['report-content-wrapper', 'admin-content-wrapper', 'import-content-wrapper'].forEach(id => { document.getElementById(id).style.display = 'none'; });
@@ -3051,6 +3071,7 @@ function switchTabImpl(tabName, el) {
         if (tabName === 'info_vehicles') openPhuongTien();
         if (tabName === 'bc_vetc') openVetc();
         if (tabName === 'ketoan_vethang') openVeThang();
+        if (tabName === 'ketoan_kiemlenh') openKiemLenh();
         return;
     }
     document.getElementById('import-content-wrapper').style.display = tabName === 'data_import' ? 'block' : 'none';
@@ -6249,7 +6270,7 @@ QtXlsx.prototype.sheetXml = function (sh) {
     const cols = Object.keys(sh.widths).map(Number).sort((a, b) => a - b).map(c => `<col min="${c + 1}" max="${c + 1}" width="${sh.widths[c]}" customWidth="1"${hid.indexOf(c) >= 0 ? ' hidden="1"' : ''}/>`).join('');
     let pane = '';
     if (sh.freeze) { const [fr, fc] = sh.freeze; const tl = qtColName(fc) + (fr + 1); pane = `<pane${fc ? ` xSplit="${fc}"` : ''}${fr ? ` ySplit="${fr}"` : ''} topLeftCell="${tl}" activePane="${fr && fc ? 'bottomRight' : fr ? 'bottomLeft' : 'topRight'}" state="frozen"/>`; }
-    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"${sh.selected ? ' tabSelected="1"' : ''}${sh.zoom ? ` zoomScale="${sh.zoom}"` : ''}>${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${rowsXml}</sheetData>${sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>${sh.landscape ? '<pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/>' : ''}</worksheet>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${sh.fit ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : ''}<sheetViews><sheetView workbookViewId="0"${sh.selected ? ' tabSelected="1"' : ''}${sh.zoom ? ` zoomScale="${sh.zoom}"` : ''}>${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${rowsXml}</sheetData>${sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>${sh.landscape ? '<pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/>' : ''}</worksheet>`;
 };
 QtXlsx.prototype.build = function () {
     const enc = new TextEncoder(), files = [];
@@ -6258,7 +6279,7 @@ QtXlsx.prototype.build = function () {
     add('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${S.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`);
     add('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>`);
     const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-    add('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Quyết toán dầu</dc:title><dc:creator>ATT Web – ALC</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created></cp:coreProperties>`);
+    add('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${qtXml(this.title || 'Quyết toán dầu')}</dc:title><dc:creator>ATT Web – ALC</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created></cp:coreProperties>`);
     add('docProps/app.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>ATT Web</Application></Properties>`);
     const active = Math.max(0, S.findIndex(s => s.selected));
     add('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="${active}" firstSheet="0"/></bookViews><sheets>${S.map((s, i) => `<sheet name="${qtXml(s.name)}" sheetId="${i + 1}"${s.hidden ? ' state="hidden"' : ''} r:id="rId${i + 1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
@@ -7980,9 +8001,12 @@ function nkDichCong(hd) {
         [/^\/gia-dau$/, 'Sửa giá dầu'],
         [/^\/ket-xe/, m === 'DELETE' ? 'Xoá ngày bù kẹt xe' : 'Lưu ngày bù kẹt xe'],
         [/^\/bao-tri\/nhap$/, 'Nhập báo cáo tuần TLG'],
+        [/^\/dieu-do\/kiem-tra$/, 'Nhờ robot dò điều độ'],
+        [/^\/dieu-do\/ghi-neo$/, 'Gửi file Ghi neo SPVB'],
+        [/^\/dieu-do\/ghi-neo\/[^/]+\/tep$/, 'Tải file Ghi neo đã điền'],
     ];
     const t = bang.find(b => b[0].test(p));
-    const muc = /^\/gia-dau/.test(p) ? 'Giá dầu' : /^\/(ket-xe|bao-tri)/.test(p) ? 'Nhập dữ liệu' : /^\/chinh-sach-xe/.test(p) ? 'Kế toán' : /^\/(nhat-ky|toi)$/.test(p) ? 'Hệ thống' : 'Thông tin';
+    const muc = /^\/gia-dau/.test(p) ? 'Giá dầu' : /^\/dieu-do/.test(p) ? 'Điều độ' : /^\/(ket-xe|bao-tri)/.test(p) ? 'Nhập dữ liệu' : /^\/chinh-sach-xe/.test(p) ? 'Kế toán' : /^\/(nhat-ky|toi)$/.test(p) ? 'Hệ thống' : 'Thông tin';
     return [muc, t ? t[1] : hd];
 }
 function nkDoiTuong(dt, ten) {
@@ -9008,6 +9032,111 @@ async function kxXong(r) {
     const b = await callApi('trigger_build').catch(() => null);     // định mức bù đổi thì trang Báo cáo phải tính lại
     kxBao(r.message + (b && b.ok ? ' Trang Báo cáo đang tính lại, khoảng vài phút.' : ' Trang Báo cáo sẽ đổi ở lần tính lại kế tiếp.'), true);
     loadBuildStatus();
+}
+
+// =====================================================================
+//  KẾ TOÁN › KIỂM LỆNH KỲ LƯƠNG (29/12/2026)
+//  Lệnh Leader sai logic của kỳ 26 tháng trước – 25, để kế toán xem và xuất Excel trước khi tính lương.
+//  Số liệu: cổng CSDL GET /kiem-lenh (cong_api_kiem_lenh.py). Quy tắc dùng chung với Cảnh báo điều độ, không có quy tắc riêng ở đây.
+//  Dùng lại hàm chung của taixe.js (txEsc, txBoDau, txLuuFile) và QtXlsx của ketoan.js.
+// =====================================================================
+let KL = { d: null, ky: '', ma: '', q: '', busy: false, loi: '' };
+const KL_TT = { cho: ['Chờ thêm ngày', 'kl-cho'], khac: ['Nối bằng reuse / map', 'kl-xong'], chua_ht: ['Lệnh nối chưa HT', 'kl-chua'], da_ht: ['Đã nối ở kỳ sau', 'kl-xong'] };
+const klTenKy = ky => { const [y, m] = ky.split('-').map(Number), t = m === 1 ? [12, y - 1] : [m - 1, y]; return `Kỳ ${m}/${y} (26/${t[0]}${t[1] !== y ? '/' + t[1] : ''} – 25/${m})`; };
+const klNgan = v => v ? txEsc(v.slice(0, 5) + ' ' + v.slice(11)) : '';
+const klNoiDung = r => `${r.khach} · ${r.loai} · ${r.di} → ${r.den}`;
+
+async function openKiemLenh(force) {
+    if (!document.getElementById('klRoot')) return;
+    if (KL.d && !force) { klVe(); return; }
+    if (KL.busy) return;
+    KL.busy = true; KL.loi = ''; klVe();
+    try {
+        const r = await callCsdl('/kiem-lenh' + (KL.ky ? '?ky=' + encodeURIComponent(KL.ky) : ''));
+        if (!r || !r.ok) throw new Error((r && r.message) || 'Không đọc được dữ liệu.');
+        KL.d = r; KL.ky = r.ky; KL.ma = '';
+    } catch (e) { KL.loi = e.message; KL.d = null; }
+    KL.busy = false; klVe();
+}
+function klDoiKy(ky) { KL.ky = ky; KL.d = null; openKiemLenh(true); }
+
+function klVe() {
+    const root = document.getElementById('klRoot'), d = KL.d;
+    if (!d) {
+        root.innerHTML = `<div class="card"><div class="${KL.loi ? 'qt-msg err' : 'chart-note'}" style="margin:0;">${KL.loi ? txEsc(KL.loi) : 'Đang rà lệnh của kỳ, chờ vài giây…'}</div>
+            ${KL.loi ? '<button class="tool-btn" style="margin-top:10px;" onclick="KL.ky=\'\';openKiemLenh(true)">Thử lại</button>' : ''}</div>`;
+        return;
+    }
+    const dem = t => d.vat_ky.filter(v => t.includes(v.tinh_trang)).length, cho = dem(['cho', 'chua_ht']);
+    const o = (ten, n, sub, st) => `<div class="kpi-card ${st}"><div class="kpi-title">${ten}</div><div class="kpi-val">${n}<small>dòng</small></div><div class="kpi-sub">${sub}</div></div>`;
+    root.innerHTML = `
+      ${d.het_ky ? '' : `<div class="qt-msg warn">Kỳ này chưa hết (tới ${txEsc(d.den)}). Số bên dưới là tạm, tính tới lúc nhập Leader ${txEsc(d.luc_ht)}.</div>`}
+      <div class="kpi-grid kl-kpi">
+        ${o('Lệnh sai, cần kiểm', d.dong.length, `trong ${d.so_dong.toLocaleString('vi-VN')} dòng lệnh đã HT`, d.dong.length ? 'st-bad' : 'st-good')}
+        ${o('Vắt kỳ, còn chờ', cho, 'lệnh nối tiếp chưa có hoặc chưa HT', cho ? 'st-warn' : '')}
+        ${o('Vắt kỳ, đã đủ chặng', d.vat_ky.length - cho, 'chặng sau nằm ở kỳ sau, không phải lỗi', '')}
+      </div>
+      <div class="card">
+        <div class="qt-toolbar">
+          <div class="qt-tb-left tx-loc" style="margin:0;">
+            <select class="qt-in" id="klKy" aria-label="Kỳ lương" onchange="klDoiKy(this.value)">${d.ds_ky.map(k => `<option value="${k}" ${k === d.ky ? 'selected' : ''}>${klTenKy(k)}</option>`).join('')}</select>
+            <input class="qt-in" style="width:240px" placeholder="Tìm số lệnh, cont, xe, khách…" value="${txEsc(KL.q)}" oninput="KL.q=this.value;klVeBang()">
+          </div>
+          <div class="qt-tb-right"><button class="tool-btn" onclick="openKiemLenh(true)">Tải lại</button> <button class="alc-btn-primary" onclick="klXuatExcel()">Xuất Excel</button></div>
+        </div>
+        <div class="kl-chips" id="klChips"></div>
+        <div class="chart-note" style="margin:8px 0 0;">Leader nhập lúc ${txEsc(d.luc_ht)}${d.luc_dx ? `, Sổ điều độ lúc ${txEsc(d.luc_dx)}` : ''}. Lệnh sửa trên Leader hôm nay thì sáng mai (sau 7:00) mới hết ở đây.
+          Trang này không so với cổng cảng, phần đó xem ở Cảnh báo điều độ.</div>
+      </div>
+      <div id="klBang"></div>`;
+    klVeBang();
+}
+
+function klVeBang() {
+    const d = KL.d, q = txBoDau(KL.q.trim()), hop = r => !q || txBoDau([r.so_lenh, r.lenh_sau, r.cont, r.xe, r.mooc, r.nv, r.nv_ht, r.loi, klNoiDung(r)].join(' ')).includes(q);
+    const nut = (ma, ten, so, tip) => `<button type="button" class="kl-chip ${KL.ma === ma ? 'sel' : ''} ${ma === 'VAT' ? 'vat' : ''}" title="${txEsc(tip)}" onclick="KL.ma=KL.ma==='${ma}'?'':'${ma}';klVeBang()"><b>${so}</b>${txEsc(ten)}</button>`;
+    document.getElementById('klChips').innerHTML = d.nhom.map(n => nut(n.ma, `${n.ma} ${n.ten}`, n.so, n.giai_thich)).join('') + (d.vat_ky.length ? nut('VAT', 'Vắt kỳ', d.vat_ky.length, 'Chặng nối tiếp nằm ngoài kỳ, không tính là lỗi') : '');
+    // Bảng giữ đúng 11 cột, thứ tự và màu của Cảnh báo điều độ (canh_bao_dieu_do.py › html_email, dieu-do.html). Đổi ở đó thì đổi ở đây.
+    const gio = (v, c) => `<td class="kl-t ${c}" title="${txEsc(v)}">${klNgan(v)}</td>`;
+    const khoi = (ma, ten, mo_ta, so, ds, cot, loi) => !ds.length ? '' : `<div class="card kl-khoi">
+        <div class="kl-dau">${ma ? ma + ' · ' : ''}${txEsc(ten)} <span class="kl-so">${ds.length}${ds.length !== so ? ' / ' + so : ''}</span></div>
+        <div class="kl-mo">${txEsc(mo_ta)}</div>
+        <div class="kl-cuon"><table class="kl-bang"><colgroup><col style="width:62px"><col style="width:90px"><col style="width:68px"><col style="width:114px"><col style="width:20%"><col><col style="width:88px"><col style="width:88px"><col style="width:88px"><col style="width:100px"><col style="width:108px"></colgroup>
+        <thead><tr><th>Số lệnh</th><th>Số xe</th><th>Số mooc</th><th>Số cont</th><th>Nội dung lệnh</th><th>${cot}</th><th>Ngày ĐX</th><th>YC HT</th><th>Ngày HT</th><th>NV tạo lệnh</th><th>NV hoàn thành</th></tr></thead>
+        <tbody>${ds.map(r => `<tr><td class="kl-dam">${txEsc(r.so_lenh)}</td><td class="kl-1d">${txEsc(r.xe) || '–'}</td><td class="kl-1d">${txEsc(r.mooc) || '–'}</td><td class="kl-dam">${txEsc(r.cont) || '–'}</td>
+            <td><b>${txEsc(r.khach)}</b> · ${txEsc(r.loai)}<span class="sub">${txEsc(r.di)} → ${txEsc(r.den)}</span></td><td>${loi(r)}</td>
+            ${gio(r.dx, 'dx')}${gio(r.yc, 'yc')}${gio(r.ht, 'ht')}<td class="kl-nv">${txEsc(r.nv)}</td><td class="kl-nv">${txEsc(r.nv_ht)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    const html = d.nhom.filter(n => !KL.ma || KL.ma === n.ma).map(n => khoi(n.ma, n.ten, n.giai_thich, n.so, d.dong.filter(r => r.ma === n.ma && hop(r)), 'Lỗi', r => txEsc(r.loi))).join('')
+        + (!KL.ma || KL.ma === 'VAT' ? khoi('', 'Vắt kỳ, không tính là lỗi', 'Cont lên trong kỳ này, chặng nối tiếp hoàn thành sau ngày 25. Dòng "Chờ thêm ngày" và "Lệnh nối chưa HT" xem lại trước khi chốt lương.',
+            d.vat_ky.length, d.vat_ky.filter(hop), 'Chặng nối tiếp', r => `<span class="badge ${KL_TT[r.tinh_trang][1]}">${KL_TT[r.tinh_trang][0]}</span><span class="kl-sau">${txEsc(r.loi)}</span>`) : '');
+    document.getElementById('klBang').innerHTML = html || `<div class="card"><div class="chart-note" style="margin:0;">${q || KL.ma ? 'Không có dòng nào khớp.' : 'Kỳ này không có lệnh sai logic.'}</div></div>`;
+}
+
+/** Luôn xuất đủ cả kỳ, không theo ô tìm và nút lọc đang bấm, để file gửi đi không bị thiếu dòng. */
+async function klXuatExcel() {
+    const d = KL.d, x = new QtXlsx(); if (!d) return;
+    x.title = 'Kiểm lệnh kỳ lương';
+    const H = x.style({ b: true, fill: 'DCEFF9', border: 'thin', wrap: true, v: 'center', h: 'center' }), HV = x.style({ b: true, fill: 'FFF2CC', border: 'thin', wrap: true, v: 'center', h: 'center' });
+    const C = x.style({ border: 'thin', wrap: true, v: 'top' }), N = x.style({ border: 'thin', v: 'top', h: 'center', fmt: 'dd/mm/yyyy hh:mm' }), V = x.style({ border: 'thin', wrap: true, v: 'top', fill: 'FFFBEB' });
+    const T = x.style({ b: true, sz: 13 }), G = x.style({ i: true, color: '64748B' });
+    const gio = v => { const m = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)$/.exec(v || ''); return m ? Date.UTC(+m[3], m[2] - 1, +m[1], +m[4], +m[5]) / 86400000 + 25569 : ''; };
+    const ten = Object.fromEntries(d.nhom.map(n => [n.ma, n.ten]));
+    const chung = loi => [['Số lệnh', 10, r => /^\d+$/.test(r.so_lenh) ? Number(r.so_lenh) : r.so_lenh], ['Số xe', 12, r => r.xe], ['Số mooc', 9, r => r.mooc], ['Số cont', 15, r => r.cont], ['Nội dung lệnh', 42, klNoiDung],
+        [loi, 56, r => r.loi], ['Ngày ĐX', 16, r => gio(r.dx), N], ['YC HT', 16, r => gio(r.yc), N], ['Ngày HT', 16, r => gio(r.ht), N], ['NV tạo lệnh', 16, r => r.nv], ['NV hoàn thành', 16, r => r.nv_ht]];
+    const sheet = (tenSheet, tieuDe, ghi, cot, ds, chon) => {
+        const sh = x.addSheet(tenSheet, { freeze: [3, 0], selected: chon, landscape: true, fit: true });
+        x.set(sh, 1, 0, tieuDe, T); x.set(sh, 2, 0, ghi, G);
+        [['STT', 5, (r, i) => i + 1], ...cot].forEach((c, k) => {
+            x.set(sh, 3, k, c[0], c[3] === V ? HV : H); sh.widths[k] = c[1];
+            ds.forEach((r, i) => x.set(sh, i + 4, k, c[2](r, i), c[3] || C));
+        });
+    };
+    const ky = `Kỳ ${d.ky.slice(5)}/${d.ky.slice(0, 4)} (${d.tu} – ${d.den})`, nguon = `Dữ liệu Leader lúc ${d.luc_ht}, ${d.so_dong.toLocaleString('vi-VN')} dòng lệnh đã hoàn thành trong kỳ.`;
+    sheet('Lệnh cần kiểm', `Lệnh Leader sai logic – ${ky}: ${d.dong.length} dòng`, nguon + ' Ghi kết quả xử lý vào cột màu vàng.',
+        [['Vấn đề', 20, r => `${r.ma} ${ten[r.ma]}`], ...chung('Lỗi'), ['Kết quả xử lý', 26, () => '', V]], d.dong, true);
+    if (d.vat_ky.length) sheet('Vắt kỳ (để biết)', `Cont vắt qua kỳ sau – ${ky}: ${d.vat_ky.length} dòng, không tính là lỗi`, nguon,
+        [['Tình trạng', 20, r => KL_TT[r.tinh_trang][0]], ...chung('Chặng nối tiếp')], d.vat_ky);
+    txLuuFile(new Blob([await x.buildAsync()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Kiem_lenh_ky_${d.ky.slice(5)}_${d.ky.slice(0, 4)}.xlsx`);
 }
 
     </script>
