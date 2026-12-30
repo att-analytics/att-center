@@ -1365,6 +1365,7 @@ span.tx-sum-i { cursor: default; }
             <div id="change-pw-card" class="card alc-user-form" style="display:none; box-shadow: inset 3px 0 0 #0AA2E8;">
                 <div class="section-heading" style="margin-bottom:12px;">Đổi mật khẩu: <span id="change-pw-target-id" style="color:#0B6FA4;"></span></div>
                 <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:12px; align-items:end;">
+                    <div id="change-pw-old-box" style="display:none;"><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Mật khẩu đang dùng *</label><input id="change-pw-old" type="password" autocomplete="current-password"></div>
                     <div><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Mật khẩu mới *</label><input id="change-pw-new1" type="password" placeholder="Tối thiểu 8 ký tự" autocomplete="new-password"></div>
                     <div><label style="font-size:11px; font-weight:600; color:#64748B; display:block; margin-bottom:4px;">Xác nhận mật khẩu *</label><input id="change-pw-new2" type="password" autocomplete="new-password"></div>
                     <button class="alc-btn-primary" onclick="confirmChangeAlcPassword()">Lưu</button>
@@ -1740,6 +1741,7 @@ function parseImportAoa(aoa) {
 if (typeof module !== 'undefined') module.exports = { parseImportAoa, parseMaintReport, detectImportKind, impNum, impParseDate, impDuration, impPercent };
 
 const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyFr6q3klsGiXSnUIgwR7N9d9imTek8RKVm4iq3pc63WqFURo9E7lhLgY574fAHV6QhCQ/exec";
+const DANG_NHAP_CONG = "https://ats03.taila93897.ts.net";   // rỗng = đăng nhập qua Apps Script như cũ
 const OFFLINE_INITIAL_PAYLOAD = null;
 
 const STANDARD_CMD_LIST = [
@@ -2197,7 +2199,93 @@ const storeToken = (token, keep) => {
         if (keep) localStorage.setItem(SESSION_KEY, token); else localStorage.removeItem(SESSION_KEY);
     } catch (e) {}
 };
-const clearToken = () => { try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {} };
+const clearToken = () => { try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {} congTokenLuu(""); };
+
+// ===== ĐĂNG NHẬP TẠI CỔNG ATT (30/12/2026, cổng 0.22, Code.gs 2.48) =====
+// Mật khẩu kiểm tại cổng (CSDL là bản chính); cổng trả mã phiên + vé. Vé vừa cấp đổi lấy phiên Apps Script (login_ve) để tải Báo cáo.
+// Cổng không trả lời (mất mạng, máy tắt, lỗi 5xx) thì đăng nhập qua Apps Script như cũ. Đổi mật khẩu / tạo / xoá ghi cổng trước, rồi chép sang Apps Script.
+const CONG_TOKEN_KEY = "att_cong_token";
+function congTokenDoc() { try { return sessionStorage.getItem(CONG_TOKEN_KEY) || localStorage.getItem(CONG_TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function congTokenLuu(token, keep) {
+    try {
+        sessionStorage.removeItem(CONG_TOKEN_KEY); localStorage.removeItem(CONG_TOKEN_KEY);
+        if (token) (keep ? localStorage : sessionStorage).setItem(CONG_TOKEN_KEY, token);
+    } catch (e) {}
+}
+/** Gọi cổng không cần vé. Trả JSON {ok,...}; null = cổng không dùng được (mất mạng, quá 10 giây, lỗi máy chủ). */
+async function congGoi(path, body) {
+    const ngat = new AbortController(), hen = setTimeout(() => ngat.abort(), 10000);
+    try {
+        const res = await fetch(DANG_NHAP_CONG + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ngat.signal });
+        if (res.status >= 500 || res.status === 404) return null;
+        const j = await res.json();
+        return j && typeof j.ok === "boolean" ? j : null;
+    } catch (e) { return null; } finally { clearTimeout(hen); }
+}
+/** Đăng nhập: trả cùng dạng phản hồi "login" của Apps Script. */
+async function dangNhap(id, password, keep) {
+    const cu = () => callApi("login", { id, password, keep });
+    if (!DANG_NHAP_CONG) return cu();
+    const c = await congGoi("/dang-nhap", { id, mat_khau: password, giu: keep });
+    if (!c) return cu();
+    if (!c.ok) return c;
+    const r = await callApi("login_ve", { ve: c.ve, keep });
+    if (!r || !r.ok) { congGoi("/dang-xuat", { token: c.token }); return cu(); }   // cổng bản cũ / lệch giờ: vẫn vào được bằng đường cũ
+    congTokenLuu(c.token, keep);
+    CSDL_VE = { url: DANG_NHAP_CONG, ve: c.ve, het_han: c.ve_het_han, id: r.user && r.user.id };
+    try { sessionStorage.setItem(CSDL_VE_KEY, JSON.stringify(CSDL_VE)); } catch (e) {}
+    return r;
+}
+/** Cổng đã ghi xong: chép sang Apps Script để hai nơi cùng mật khẩu (đường quay lại vẫn dùng được). */
+async function chepAppsScript(action, data, nhac) {
+    let r = null;
+    try { r = await callApi(action, data); } catch (e) { r = { ok: false, message: e.message }; }
+    return r && r.ok ? r : { ok: false, congXong: true, message: `${nhac} Lỗi: ${(r && r.message) || "không rõ"}` };
+}
+async function tkDoiMatKhau(id, moi, matKhauCu) {
+    if (!DANG_NHAP_CONG) return callApi("change_password", { id, password: moi });
+    const chep = () => chepAppsScript("change_password", { id, password: moi }, "Mật khẩu mới đã dùng được, nhưng chưa chép sang phần dữ liệu Báo cáo. Bấm Lưu lại một lần nữa.");
+    const meId = String((CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.id) || "");
+    if (id.toLowerCase() !== meId.toLowerCase()) {
+        const u = CLOUD_ACCOUNTS.find(x => String(x.id).toLowerCase() === id.toLowerCase());
+        if (!u) return { ok: false, message: "Không tìm thấy tài khoản." };
+        const r = await callCsdl("/tai-khoan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ten: u.name, vai_tro: u.role, mat_khau: moi }) });
+        return r && r.ok ? chep() : r;
+    }
+    const matMang = { ok: false, message: "Không kết nối được máy chủ ATT, mật khẩu chưa đổi. Thử lại sau." };
+    const keep = isKeepSession();
+    let p = await congGoi("/dang-nhap", { id, mat_khau: matKhauCu, giu: keep });
+    if (!p) return matMang;
+    if (!p.ok) {
+        // lần trước cổng đã đổi mà chưa chép xong: ô "đang dùng" vẫn là mật khẩu cũ
+        const da = TK_CHO_CHEP === id ? await congGoi("/dang-nhap", { id, mat_khau: moi, giu: keep }) : null;
+        if (!da || !da.ok) return /không chính xác/.test(p.message || "") ? { ok: false, message: "Mật khẩu đang dùng không đúng." } : p;
+        congTokenLuu(da.token, keep);
+    } else {
+        const r = await congGoi("/doi-mat-khau", { token: p.token, mat_khau_cu: matKhauCu, mat_khau_moi: moi });
+        if (!r || !r.ok) { congGoi("/dang-xuat", { token: p.token }); return r || matMang; }
+        congTokenLuu(p.token, keep);   // cổng đã huỷ mọi phiên khác của tài khoản này
+    }
+    const k = await chep();
+    TK_CHO_CHEP = k.ok ? "" : id;
+    return k;
+}
+let TK_CHO_CHEP = "";
+async function tkTao(user) {
+    if (!DANG_NHAP_CONG) return callApi("add_user", { user });
+    const r = await callCsdl("/tai-khoan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: user.id, ten: user.name, vai_tro: user.role, mat_khau: user.password, moi: true }) });
+    if (!r || !r.ok) return r;
+    const k = await chepAppsScript("add_user", { user }, "Chưa tạo được tài khoản, thử lại.");
+    if (!k.ok) await callCsdl("/tai-khoan/" + encodeURIComponent(user.id.toLowerCase()), { method: "DELETE" }).catch(() => {});   // không để tài khoản chỉ có một nơi
+    return k;
+}
+async function tkXoa(id) {
+    if (!DANG_NHAP_CONG) return callApi("delete_user", { id });
+    const res = await csdlFetch("/tai-khoan/" + encodeURIComponent(id.toLowerCase()), { method: "DELETE" });
+    const r = await res.json().catch(() => ({ ok: false, message: "Cổng CSDL trả lời lạ (mã " + res.status + ")." }));
+    if (!r.ok && res.status !== 404) return r;
+    return chepAppsScript("delete_user", { id }, "Tài khoản đã khoá ở máy chủ ATT, nhưng chưa xoá khỏi phần dữ liệu Báo cáo. Bấm Xóa lại một lần nữa.");
+}
 
 async function callApi(action, data) {
     let res;
@@ -2238,6 +2326,17 @@ async function csdlVe(force) {
     if (!force && CSDL_VE && CSDL_VE.het_han - Date.now() > 5 * 60 * 1000) return CSDL_VE;
     if (CSDL_VE_DANG) return CSDL_VE_DANG;
     CSDL_VE_DANG = (async () => {
+        // 30/12: có phiên cổng thì làm mới vé thẳng tại cổng; phiên cổng hết hạn hoặc cổng lỗi thì xin qua Apps Script như cũ
+        const ma = DANG_NHAP_CONG && congTokenDoc();
+        if (ma) {
+            const c = await congGoi("/phien", { token: ma });
+            if (c && c.ok) {
+                CSDL_VE = { url: DANG_NHAP_CONG, ve: c.ve, het_han: c.ve_het_han, id: CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.id };
+                try { sessionStorage.setItem(CSDL_VE_KEY, JSON.stringify(CSDL_VE)); } catch (e) {}
+                return CSDL_VE;
+            }
+            if (c && c.expired) congTokenLuu("");
+        }
         const r = await callApi("csdl_ve");
         if (!r || !r.ok) { csdlVeXoa(); const e = new Error((r && r.message) || "Không lấy được vé CSDL."); e.chuaCai = !!(r && r.chua_cai); throw e; }
         CSDL_VE = { url: r.url, ve: r.ve, het_han: r.het_han, id: CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.id };
@@ -2403,7 +2502,7 @@ async function handleAlcLogin() {
     btn.innerText = "Đang đăng nhập…";
     errBox.style.display = "none";
     try {
-        const apiRes = await callApi("login", { id: inputId, password: inputPw, keep: keepLogin });
+        const apiRes = await dangNhap(inputId, inputPw, keepLogin);
         if (apiRes && apiRes.ok && apiRes.token) {
             CURRENT_TOKEN = apiRes.token;
             storeToken(apiRes.token, keepLogin);
@@ -2425,6 +2524,8 @@ async function handleAlcLogin() {
 }
 
 async function handleAlcLogout() {
+    const maCong = DANG_NHAP_CONG && congTokenDoc();
+    if (maCong) await congGoi("/dang-xuat", { token: maCong });
     try { if (CURRENT_TOKEN) await callApi("logout"); } catch (e) {}
     csdlVeXoa();
     clearToken();
@@ -2512,6 +2613,9 @@ function openChangePasswordBox(userId) {
     document.getElementById("change-pw-target-id").innerText = userId;
     document.getElementById("change-pw-new1").value = "";
     document.getElementById("change-pw-new2").value = "";
+    document.getElementById("change-pw-old").value = "";
+    const cuaMinh = String(userId || '').toLowerCase() === String(CURRENT_SESSION_AUTH?.id || '').toLowerCase();
+    document.getElementById("change-pw-old-box").style.display = DANG_NHAP_CONG && cuaMinh ? "" : "none";
     document.getElementById("change-pw-card").style.display = "block";
 }
 
@@ -2525,7 +2629,9 @@ async function confirmChangeAlcPassword() {
     const pw2 = document.getElementById("change-pw-new2").value;
     if (pw1.length < 8) { showAccountMsg({ ok: false, message: "Mật khẩu phải có ít nhất 8 ký tự." }); return; }
     if (pw1 !== pw2) { showAccountMsg({ ok: false, message: "Hai lần nhập mật khẩu không khớp." }); return; }
-    const res = await callApi("change_password", { id: TARGET_CHANGE_PW_ID || CURRENT_SESSION_AUTH?.id, password: pw1 });
+    const pwCu = document.getElementById("change-pw-old").value, idDoi = String(TARGET_CHANGE_PW_ID || CURRENT_SESSION_AUTH?.id || '');
+    if (document.getElementById("change-pw-old-box").style.display !== "none" && !pwCu) { showAccountMsg({ ok: false, message: "Nhập mật khẩu đang dùng." }); return; }
+    const res = await tkDoiMatKhau(idDoi, pw1, pwCu).catch(e => ({ ok: false, message: e.message }));
     if (res?.ok) {
         if (Array.isArray(res.accounts)) CLOUD_ACCOUNTS = res.accounts;
         closeChangePasswordBox();
@@ -2540,7 +2646,7 @@ async function addAlcUser() {
     const name = document.getElementById("new-user-name").value.trim() || "Nhân sự ALC";
     const role = document.getElementById("new-user-role").value;
     if (!id || !pw) { showAccountMsg({ ok: false, message: "Vui lòng nhập đủ ID và mật khẩu." }); return; }
-    const res = await callApi("add_user", { user: { id, password: pw, name, role } });
+    const res = await tkTao({ id, password: pw, name, role }).catch(e => ({ ok: false, message: e.message }));
     if (res?.ok) {
         CLOUD_ACCOUNTS = res.accounts || CLOUD_ACCOUNTS;
         ["new-user-id", "new-user-pw", "new-user-name"].forEach(i => document.getElementById(i).value = "");
@@ -2551,7 +2657,7 @@ async function addAlcUser() {
 
 async function deleteAlcUser(id) {
     if (!confirm(`Xóa tài khoản "${id}"?`)) return;
-    const res = await callApi("delete_user", { id });
+    const res = await tkXoa(id).catch(e => ({ ok: false, message: e.message }));
     if (res?.ok) { CLOUD_ACCOUNTS = res.accounts || CLOUD_ACCOUNTS; renderUserTable(); }
     showAccountMsg(res);
 }
@@ -7893,6 +7999,7 @@ const NK_TRUONG = { ho_ten: 'họ tên', ma_nv: 'mã NV', vai_tro: 'vai trò', t
     bh_vc_so: 'số BH thân vỏ', bh_vc_het_han: 'hạn BH thân vỏ', phu_hieu_so: 'số phù hiệu', phu_hieu_het_han: 'hạn phù hiệu', ma_tx_phu_trach: 'tài xế phụ trách',
     phu_xe: 'phụ xe', ghi_chu_ky_thuat: 'ghi chú kỹ thuật', bien_so: 'biển số', tai_trong_kg: 'tải trọng', trong_luong_kg: 'trọng lượng', xuat_xu: 'xuất xứ', nien_han: 'niên hạn' };
 const NK_APP = { dang_nhap: 'Đăng nhập app', dang_nhap_sai: 'Nhập sai PIN app', doi_pin: 'Đổi PIN app', doi_pin_sai: 'Đổi PIN app, sai PIN cũ', cap_pin: 'Cấp PIN app', khoa: 'Khoá tài khoản app', mo: 'Mở khoá tài khoản app' };
+const NK_TK = { dang_nhap: 'Đăng nhập web', dang_nhap_sai: 'Sai tài khoản hoặc mật khẩu', dang_xuat: 'Đăng xuất', doi_mat_khau: 'Đổi mật khẩu của mình', tao: 'Tạo tài khoản', sua: 'Sửa tài khoản', xoa: 'Xoá tài khoản' };
 const NK_NHOM_TEP = Object.assign({ chan_dung: 'chân dung', cccd_truoc: 'CCCD mặt trước', cccd_sau: 'CCCD mặt sau', gplx_truoc: 'GPLX mặt trước', gplx_sau: 'GPLX mặt sau', ksk: 'giấy khám SK' },
     { anh_xe: 'ảnh xe', dang_kiem: 'đăng kiểm', cavet: 'cà vẹt', bh_tnds: 'BH TNDS', bh_vc: 'BH thân vỏ', phu_hieu: 'phù hiệu', khac: 'giấy tờ khác' });
 
@@ -7911,6 +8018,10 @@ function nkDichCong(hd) {
         [/^\/tep\/\d+$/, m === 'DELETE' ? 'Ẩn ảnh' : 'Xem ảnh'],
         [/^\/chinh-sach-xe$/, 'Quyết toán đọc định mức'],
         [/^\/nhat-ky$/, 'Xem lịch sử thao tác'],
+        [/^\/dang-nhap$/, 'Đăng nhập'],
+        [/^\/dang-xuat$/, 'Đăng xuất'],
+        [/^\/doi-mat-khau$/, 'Đổi mật khẩu'],
+        [/^\/tai-khoan/, m === 'DELETE' ? 'Xoá tài khoản' : xem ? 'Xem tài khoản' : 'Tạo / sửa tài khoản'],
         [/^\/tx\//, 'Tài khoản app tài xế'],
         [/^\/toi$/, 'Kiểm tra kết nối CSDL'],
         [/^\/gia-dau$/, 'Sửa giá dầu'],
@@ -7921,7 +8032,7 @@ function nkDichCong(hd) {
         [/^\/dieu-do\/ghi-neo\/[^/]+\/tep$/, 'Tải file Ghi neo đã điền'],
     ];
     const t = bang.find(b => b[0].test(p));
-    const muc = /^\/gia-dau/.test(p) ? 'Giá dầu' : /^\/dieu-do/.test(p) ? 'Điều độ' : /^\/(ket-xe|bao-tri)/.test(p) ? 'Nhập dữ liệu' : /^\/chinh-sach-xe/.test(p) ? 'Kế toán' : /^\/(nhat-ky|toi)$/.test(p) ? 'Hệ thống' : 'Thông tin';
+    const muc = /^\/(dang-nhap|dang-xuat|doi-mat-khau|tai-khoan)/.test(p) ? 'Tài khoản' : /^\/gia-dau/.test(p) ? 'Giá dầu' : /^\/dieu-do/.test(p) ? 'Điều độ' : /^\/(ket-xe|bao-tri)/.test(p) ? 'Nhập dữ liệu' : /^\/chinh-sach-xe/.test(p) ? 'Kế toán' : /^\/(nhat-ky|toi)$/.test(p) ? 'Hệ thống' : 'Thông tin';
     return [muc, t ? t[1] : hd];
 }
 function nkDoiTuong(dt, ten) {
@@ -7934,6 +8045,7 @@ function nkDoiTuong(dt, ten) {
 }
 function nkChiTietCong(c, r) {
     if (!c || typeof c !== 'object') return c ? String(c) : '';
+    if (c.tai_khoan) return NK_TK[c.tai_khoan] ? NK_TK[c.tai_khoan] + (c.id ? ' ' + c.id : '') + (c.doi_mat_khau && c.tai_khoan === 'sua' ? ' · đặt lại mật khẩu' : '') : c.tai_khoan;
     if (c.app) return NK_APP[c.app] || c.app;
     if (c.truong) return 'Sửa: ' + c.truong.map(f => NK_TRUONG[f] || f).join(', ');
     if ('phan_cong' in c) return c.phan_cong ? `Giao cho ${(r && r.ten_phan_cong) || c.phan_cong} từ ${txDmy(c.tu_ngay)}` : `Bỏ phân công từ ${txDmy(c.tu_ngay)}`;
