@@ -1231,7 +1231,7 @@ span.tx-sum-i { cursor: default; }
                 </div>
                 <div class="table-scroll-box" style="max-height:340px;">
                     <table>
-                        <thead><tr><th>Thời điểm</th><th>Người nhập</th><th>Loại</th><th>Tên file</th><th class="num">Dòng đã ghi</th><th class="num">Trùng (bỏ qua)</th><th>Khoảng ngày</th><th>Trạng thái</th></tr></thead>
+                        <thead><tr><th>Thời điểm</th><th>Người nhập</th><th>Loại</th><th>Tên file</th><th class="num" id="importLogMoi">Dòng đã ghi</th><th class="num" id="importLogTrung">Trùng (bỏ qua)</th><th>Khoảng ngày</th><th>Trạng thái</th></tr></thead>
                         <tbody id="importLogBody"><tr><td colspan="8" class="txt-muted" style="text-align:center; padding:16px;">Chưa tải lịch sử.</td></tr></tbody>
                     </table>
                 </div>
@@ -2904,10 +2904,17 @@ function importOptsPayload(item) {
     if (!o) return {};
     return { replaceRange: !!o.replace, replaceFrom: o.from ? 'D:' + o.from : '', replaceTo: o.to ? 'D:' + o.to : '' };
 }
+/** Đối chiếu (xem) hoặc ghi 1 file. Công tắc nhap_sheet = csdl: chỉ CSDL; còn 'sheet': Google Sheet trước, CSDL ghi kèm ở ghiImportCsdl. */
+async function guiNhap(item, xem) {
+    if (item.parsed.kind === 'maint') return nhapBaoTri(item, xem);
+    item.noi = await nguonPhan('nhap_sheet');
+    if (item.noi === 'csdl') return nhapCsdl(item, xem);
+    return callApi('import_data', Object.assign({ kind: item.parsed.kind, rows: item.parsed.rows, fileName: item.name, dryRun: xem }, importOptsPayload(item)));
+}
 async function checkImportItem(item) {
     item.state = 'checking'; item.message = 'Đang đối chiếu…';
     renderImportFiles();
-    const res = item.parsed.kind === 'maint' ? await nhapBaoTri(item, true) : await callApi('import_data', Object.assign({ kind: item.parsed.kind, rows: item.parsed.rows, fileName: item.name, dryRun: true }, importOptsPayload(item)));
+    const res = await guiNhap(item, true);
     item.result = res;
     item.state = res && res.ok ? ((res.added > 0 || res.updated > 0 || res.removed > 0) ? 'ready' : 'nothing') : 'error';
     item.message = res && res.ok ? '' : ((res && res.message) || 'Lỗi khi đối chiếu.');
@@ -2926,11 +2933,11 @@ async function commitImport(idx) {
     item.state = 'writing'; item.message = item.noi === 'csdl' ? 'Đang ghi vào CSDL…' : 'Đang ghi vào Google Sheet…';
     renderImportFiles();
     try {
-        const res = item.parsed.kind === 'maint' ? await nhapBaoTri(item, false) : await callApi('import_data', Object.assign({ kind: item.parsed.kind, rows: item.parsed.rows, fileName: item.name, dryRun: false }, importOptsPayload(item)));
+        const res = await guiNhap(item, false);
         item.result = res;
         item.state = res && res.ok ? 'done' : 'error';
         item.message = (res && res.message) || '';
-        if (item.state === 'done' && item.noi === 'csdl') res.build = await callApi('trigger_build').catch(() => null);
+        if (item.state === 'done' && item.noi === 'csdl' && res.luot !== null) res.build = await callApi('trigger_build').catch(() => null);
     } catch (e) {
         item.state = 'error'; item.message = e.message;
     }
@@ -2943,7 +2950,7 @@ async function commitImport(idx) {
 /** 24/12: ghi cùng file vào CSDL ATT (cổng ATS 03). Sheet đã ghi xong trước đó; CSDL lỗi thì hiện nút ghi lại. */
 async function ghiImportCsdl(item, opts) {
     const p = item.parsed;
-    if (!p || p.kind === 'maint' || (item.csdl && item.csdl.state === 'writing')) return;   // Bảo trì PT: nhapBaoTri đã ghi đúng nơi
+    if (!p || p.kind === 'maint' || item.noi === 'csdl' || (item.csdl && item.csdl.state === 'writing')) return;   // Bảo trì PT: nhapBaoTri đã ghi đúng nơi
     const o = item.opts || {};
     const khoang = p.kind === 'dibee_ngoai' ? { tu: p.rangeFrom, den: p.rangeTo } : p.kind === 'leader' ? { thay: !!o.replace, tu: o.from, den: o.to } : {};
     item.csdl = { state: 'writing', message: 'Đang ghi vào CSDL…' };
@@ -2960,7 +2967,7 @@ async function ghiImportCsdl(item, opts) {
 }
 function importCsdlHtml(it, idx) {
     const c = it.csdl, nut = (chu, ep) => ` <button class="tool-btn" onclick="ghiImportCsdl(IMPORT_FILES[${idx}], { lai: true, ep: ${ep} })">${chu}</button>`;
-    if (!c) return it.state === 'nothing' && it.parsed.kind !== 'maint' ? `<div class="imp-actions">${nut('Ghi lại vào CSDL', false)}</div>` : '';
+    if (!c) return it.state === 'nothing' && it.parsed.kind !== 'maint' && it.noi !== 'csdl' ? `<div class="imp-actions">${nut('Ghi lại vào CSDL', false)}</div>` : '';
     if (c.state === 'writing') return `<div class="imp-status info">${escapeHtml(c.message)}</div>`;
     if (c.state === 'done') return `<div class="imp-status ok">${escapeHtml(c.message)}</div>`;
     if (c.state === 'confirm') return `<div class="imp-status warn">${escapeHtml(c.message)}${nut('Đúng, vẫn ghi vào CSDL', true)}</div>`;
@@ -2991,28 +2998,28 @@ function renderImportFiles() {
         if (it.opts && it.state !== 'done') {
             stats += `<div class="imp-replace"><label><input type="checkbox" ${it.opts.replace ? 'checked' : ''} onchange="changeImportOpts(${idx}, 'replace', this.checked)"> <b>Thay thế toàn bộ lệnh trong khoảng Ngày HT</b></label>`
                 + `<span>từ <input type="date" value="${it.opts.from}" ${it.opts.replace ? '' : 'disabled'} onchange="changeImportOpts(${idx}, 'from', this.value)"> đến <input type="date" value="${it.opts.to}" ${it.opts.replace ? '' : 'disabled'} onchange="changeImportOpts(${idx}, 'to', this.value)"></span>`
-                + `<div class="imp-replace-note">Đặt đúng khoảng "Ngày hoàn thành" đã chọn khi xuất file. Lệnh trong khoảng này mà không còn trong file (đã xoá, hoặc đổi cont / xe / mooc / ngày HT / tuyến / loại lệnh / R/H trên Leader) sẽ được gỡ khỏi sheet và lưu bản sao; bấm Hoàn tác để khôi phục. File phải xuất đủ mọi lệnh trong khoảng (không lọc khách hàng / xe).</div></div>`;
+                + `<div class="imp-replace-note">Đặt đúng khoảng "Ngày hoàn thành" đã chọn khi xuất file. Lệnh trong khoảng này mà không còn trong file (đã xoá, hoặc đổi cont / xe / mooc / ngày HT / tuyến / loại lệnh / R/H trên Leader) sẽ được gỡ và lưu bản sao; bấm Hoàn tác để khôi phục. File phải xuất đủ mọi lệnh trong khoảng (không lọc khách hàng / xe).</div></div>`;
         }
         if (it.state === 'reading' || it.state === 'checking' || it.state === 'writing') status = `<div class="imp-status info">${escapeHtml(it.message)}</div>`;
         else if (it.state === 'error') status = `<div class="imp-status err">${escapeHtml(it.message)}</div>`;
         else if (r) {
-            const unk = (r.unknownPlates || []).length ? ` Biển số chưa có trong Data box: ${r.unknownPlates.slice(0, 8).map(escapeHtml).join(', ')}${r.unknownPlates.length > 8 ? '…' : ''}.` : '';
+            const unk = (r.unknownPlates || []).length ? ` Biển số chưa có trong ${it.noi === 'csdl' ? 'Danh sách phương tiện' : 'Data box'}: ${r.unknownPlates.slice(0, 8).map(escapeHtml).join(', ')}${r.unknownPlates.length > 8 ? '…' : ''}.` : '';
             const isUpsert = p.kind === 'leader';
             if (it.state === 'ready') {
                 const what = p.kind === 'dibee_ngoai'
-                    ? `Khoảng ${escapeHtml(r.replaceFrom)} → ${escapeHtml(r.replaceTo)}: sheet '${IMPORT_KINDS[p.kind].sheet}' đang có <b>${formatNum(r.inRangeBefore)}</b> giao dịch · <b>${formatNum(r.added)}</b> giao dịch mới${r.removed ? ` · gỡ <b class="txt-bad">${formatNum(r.removed)}</b> giao dịch đã sửa / xoá trên Dibee` : ''} · ${formatNum(r.unchanged)} giao dịch không đổi`
+                    ? `Khoảng ${escapeHtml(r.replaceFrom)} → ${escapeHtml(r.replaceTo)}: ${it.noi === 'csdl' ? 'CSDL' : `sheet '${IMPORT_KINDS[p.kind].sheet}'`} đang có <b>${formatNum(r.inRangeBefore)}</b> giao dịch · <b>${formatNum(r.added)}</b> giao dịch mới${r.removed ? ` · gỡ <b class="txt-bad">${formatNum(r.removed)}</b> giao dịch đã sửa / xoá trên Dibee` : ''} · ${formatNum(r.unchanged)} giao dịch không đổi`
                     : p.kind === 'maint'
                     ? `<b>${formatNum(r.added)}</b> dòng mới${r.updated ? ` · <b>${formatNum(r.updated)}</b> dòng sẽ được cập nhật` : ''}${r.duplicates ? ` · <b>${formatNum(r.duplicates)}</b> dòng không đổi` : ''} sẽ ghi vào ${it.noi === 'csdl' ? 'CSDL' : "sheet 'Bảo trì PT'"}`
                     : isUpsert
                     ? `<b>${formatNum(r.added)}</b> dòng lệnh mới sẽ được thêm${r.updated ? ` · <b>${formatNum(r.updated)}</b> dòng lệnh đã có sẽ được cập nhật (có thay đổi)` : ''}${r.duplicates ? ` · <b>${formatNum(r.duplicates)}</b> dòng không đổi` : ''}`
-                      + (r.replace ? ` · khoảng ${escapeHtml(r.replaceFrom)} → ${escapeHtml(r.replaceTo)}: sheet đang có <b>${formatNum(r.inRangeBefore)}</b> lệnh${r.removed ? `, sẽ gỡ <b class="txt-bad">${formatNum(r.removed)}</b> dòng: <b class="txt-bad">${formatNum(r.removedDeleted ?? r.removed)}</b> lệnh đã xoá trên Leader${r.removedChanged ? ` · <b>${formatNum(r.removedChanged)}</b> dòng đổi thông tin (cont, xe, mooc, ngày HT, tuyến… – ghi lại bằng dòng mới)` : ''}` : ', không có lệnh nào phải gỡ'}` : '')
-                    : `<b>${formatNum(r.added)}</b> dòng mới sẽ được ghi vào '${IMPORT_KINDS[p.kind].sheet}' (từ dòng ${formatNum(r.startRow)})${r.duplicates ? ` · <b>${formatNum(r.duplicates)}</b> dòng đã có, sẽ bỏ qua` : ''}`;
+                      + (r.replace ? ` · khoảng ${escapeHtml(r.replaceFrom)} → ${escapeHtml(r.replaceTo)}: ${it.noi === 'csdl' ? 'CSDL' : 'sheet'} đang có <b>${formatNum(r.inRangeBefore)}</b> lệnh${r.removed ? `, sẽ gỡ <b class="txt-bad">${formatNum(r.removed)}</b> dòng: <b class="txt-bad">${formatNum(r.removedDeleted ?? r.removed)}</b> lệnh đã xoá trên Leader${r.removedChanged ? ` · <b>${formatNum(r.removedChanged)}</b> dòng đổi thông tin (cont, xe, mooc, ngày HT, tuyến… – ghi lại bằng dòng mới)` : ''}` : ', không có lệnh nào phải gỡ'}` : '')
+                    : `<b>${formatNum(r.added)}</b> dòng mới sẽ được ghi vào ${it.noi === 'csdl' ? 'CSDL' : `'${IMPORT_KINDS[p.kind].sheet}' (từ dòng ${formatNum(r.startRow)})`}${r.duplicates ? ` · <b>${formatNum(r.duplicates)}</b> dòng đã có, sẽ bỏ qua` : ''}`;
                 const rmList = (r.removedList || []).length ? `<details class="imp-removed" ${r.removedDeleted ? 'open' : ''}><summary>Xem ${formatNum(r.removed)} dòng sẽ bị gỡ</summary><table><thead><tr><th>Nhóm</th><th>Số lệnh</th><th>Ngày HT</th><th>Loại lệnh</th><th>R/H</th><th>Khách hàng</th><th>Xe</th><th>Cont 1</th></tr></thead><tbody>${r.removedList.map(x => `<tr><td class="${x.still ? 'txt-muted' : 'txt-bad'}">${x.still === undefined ? '' : (x.still ? 'Đổi thông tin' : 'Đã xoá trên Leader')}</td><td>${escapeHtml(String(x.sl))}</td><td>${escapeHtml(x.ht)}</td><td>${escapeHtml(String(x.ll))}</td><td>${escapeHtml(String(x.rh))}</td><td>${escapeHtml(String(x.kh))}</td><td>${escapeHtml(String(x.bs))}</td><td>${escapeHtml(String(x.c1 || ''))}</td></tr>`).join('')}</tbody></table>${r.removed > r.removedList.length ? `<div class="txt-muted">… và ${formatNum(r.removed - r.removedList.length)} lệnh khác</div>` : ''}</details>` : '';
                 const tm = r.timing ? `<div class="txt-muted" style="font-size:11.5px;margin-top:4px;">⏱ Máy chủ đối chiếu trong ${formatNum(r.seconds)} giây · đọc ${formatNum(r.timing.rowsRead)} dòng ${r.timing.mode === 'range' ? `trong khoảng (${r.timing.blocks} đoạn)` : 'của cả sheet'} · đọc cột ngày ${formatNum(r.timing.readDates)} ms · đọc dòng ${formatNum(r.timing.readRows)} ms</div>` : '';
                 status = `<div class="imp-status ${unk || r.removed ? 'warn' : 'info'}">${what}.${unk}${tm}</div>${rmList}`;
                 const btnText = `Ghi vào ${it.noi === 'csdl' ? 'CSDL' : 'Google Sheet'} (${formatNum(r.added)} mới${r.updated ? ', ' + formatNum(r.updated) + ' cập nhật' : ''}${r.removed ? ', gỡ ' + formatNum(r.removed) : ''})`;
                 actions = `<div class="imp-actions"><button class="alc-btn-primary" onclick="commitImport(${idx})">${btnText}</button><button class="tool-btn" onclick="removeImportFile(${idx})">Bỏ file này</button></div>`;
-            } else if (it.state === 'nothing') status = `<div class="imp-status ok">${isUpsert ? `Không có lệnh mới hay thay đổi (${formatNum(r.duplicates)} dòng đã có, giống hệt).` : `Tất cả ${formatNum(r.duplicates)} dòng đã có trong sheet, không cần ghi thêm.`}</div>`;
+            } else if (it.state === 'nothing') status = `<div class="imp-status ok">${isUpsert ? `Không có lệnh mới hay thay đổi (${formatNum(r.duplicates)} dòng đã có, giống hệt).` : `Tất cả ${formatNum(r.duplicates)} dòng đã có trong ${it.noi === 'csdl' ? 'CSDL' : 'sheet'}, không cần ghi thêm.`}</div>`;
             else if (it.state === 'done') status = `<div class="imp-status ok">${escapeHtml(r.message || 'Đã ghi.')} ${escapeHtml(r.build?.message || '')}</div>`;
         }
         return `<div class="imp-file"><div class="imp-head"><span class="imp-name">${escapeHtml(it.name)}</span>${kindLabel ? `<span class="badge bg-blue">${escapeHtml(kindLabel)}</span>` : ''}</div>${stats}${status}${importCsdlHtml(it, idx)}${actions}</div>`;
@@ -3022,7 +3029,11 @@ function renderImportFiles() {
 async function loadImportLog() {
     const body = document.getElementById('importLogBody');
     try {
-        const res = await callApi('import_log');
+        const csdl = await nguonPhan('nhap_sheet').catch(() => 'sheet') === 'csdl';
+        document.getElementById('importLogMoi').innerText = csdl ? 'Số dòng sau khi ghi' : 'Dòng đã ghi';
+        document.getElementById('importLogTrung').innerText = csdl ? 'Trước khi ghi' : 'Trùng (bỏ qua)';
+        const res = csdl ? await callCsdl('/nhap/nhat-ky') : await callApi('import_log');
+        if (csdl && res.ok) res.log = res.log.map(l => ({ at: l.luc, by: l.nguoi, kind: IMPORT_KINDS[l.loai].label, file: l.file, added: l.moi, dup: l.cu, from: l.tu, to: l.den, status: l.trang_thai }));
         if (!res?.ok) { body.innerHTML = `<tr><td colspan="8" class="txt-bad" style="padding:12px;">${escapeHtml(res?.message || 'Không tải được lịch sử.')}</td></tr>`; return; }
         body.innerHTML = res.log.length ? res.log.map(l => `<tr><td style="white-space:nowrap;">${escapeHtml(l.at)}</td><td>${escapeHtml(l.by)}</td><td>${escapeHtml(l.kind)}</td><td>${escapeHtml(l.file)}</td><td class="num">${formatNum(l.added)}${l.updated ? `<span class="chg txt-muted">+${formatNum(l.updated)} cập nhật</span>` : ''}${l.removed ? `<span class="chg txt-bad">−${formatNum(l.removed)} gỡ</span>` : ''}</td><td class="num txt-muted">${formatNum(l.dup)}</td><td style="white-space:nowrap;">${escapeHtml(l.from)} → ${escapeHtml(l.to)}</td><td class="${String(l.status).startsWith('Đã ghi') ? 'txt-good' : 'txt-muted'}">${escapeHtml(l.status)}</td></tr>`).join('')
             : '<tr><td colspan="8" class="txt-muted" style="text-align:center; padding:16px;">Chưa có lần nhập nào.</td></tr>';
@@ -3072,7 +3083,20 @@ async function triggerBuildNow() {
     }
 }
 
+/** Công tắc nhap_sheet = csdl: hoàn tác lượt nhập từ web gần nhất. Lượt robot ghi thì không hoàn tác ở đây. */
+async function hoanTacCsdl() {
+    const nk = await callCsdl('/nhap/nhat-ky');
+    const l = nk.ok && nk.log.find(x => x.hoan_tac_duoc);
+    if (!l) { alert(nk.ok ? 'Không có lần nhập nào từ web để hoàn tác.' : nk.message); return; }
+    if (!confirm(`Hoàn tác file ${l.file} (${IMPORT_KINDS[l.loai].label}), nhập lúc ${l.luc}?`)) return;
+    const r = await csdlPost('/nhap/hoan-tac', { loai: l.loai, file: l.file });
+    if (r.ok) { await callApi('trigger_build').catch(() => null); loadBuildStatus(); }
+    alert(r.message || (r.ok ? 'Đã hoàn tác.' : 'Không hoàn tác được.'));
+    loadImportLog();
+}
 async function undoLastImport() {
+    try { if (await nguonPhan('nhap_sheet') === 'csdl') { await hoanTacCsdl(); return; } }
+    catch (e) { alert(e.message); return; }
     if (!confirm('Xoá toàn bộ các dòng của LẦN NHẬP GẦN NHẤT khỏi Google Sheet?')) return;
     const res = await callApi('import_undo_last');
     let them = '';
@@ -9059,6 +9083,23 @@ async function fuelApi(action, data) {
     }
     if (nguon !== 'csdl') return callApi(action, data);
     return action === 'fuel_prices' ? callCsdl('/gia-dau') : csdlPost('/gia-dau', Object.assign({ action }, data));
+}
+
+/** 30/12/2026 (cổng 0.24): đối chiếu hoặc ghi 1 file GPS / Dibee / Leader thẳng CSDL, trả về cùng dạng Apps Script để màn hình dùng chung. */
+async function nhapCsdl(item, xem) {
+    const p = item.parsed, o = item.opts || {}, vn = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '';
+    const khoang = p.kind === 'dibee_ngoai' ? { tu: p.rangeFrom, den: p.rangeTo } : p.kind === 'leader' ? { thay: !!o.replace, tu: o.from, den: o.to } : {};
+    const gui = ep => csdlPost('/nhap/' + p.kind, Object.assign({ file: item.name, rows: p.rows, xem, ep }, khoang));
+    let r = await gui(false);
+    if (r.can_xac_nhan) {
+        if (!confirm(r.message + ' Vẫn ghi?')) return { ok: false, message: 'Đã dừng, chưa ghi gì vào CSDL.' };
+        r = await gui(true);
+    }
+    if (!r.ok) return r;
+    const go = r.ds_go || [], xoa = go.filter(x => !x.still).length;
+    return { ok: true, added: r.them, updated: r.cap_nhat, removed: r.go, duplicates: r.giu, unchanged: r.giu, message: r.message, luot: r.luot, unknownPlates: r.xe_la,
+        removedList: go.slice(0, 300), removedDeleted: p.kind === 'leader' ? xoa : undefined, removedChanged: go.length - xoa,
+        replace: !!khoang.tu && khoang.thay !== false, replaceFrom: vn(khoang.tu), replaceTo: vn(khoang.den), inRangeBefore: r.so_trong };
 }
 
 /** Nhập báo cáo tuần TLG: vào CSDL khi công tắc bao_tri đã bật, không thì Google Sheet. */
