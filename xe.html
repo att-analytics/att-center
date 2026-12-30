@@ -68,7 +68,7 @@ dd.trong { color:transparent; }
 <script>
 // Trang lệnh của xe – mỗi xe 1 link cố định: xe.html?t=<MÃ LINK> (sheet DM_XE của file KHXH).
 // Dữ liệu: Apps Script KHXH ?t=<mã>&json=1. Lệnh hiện 3 ngày; lệnh bị thu hồi / đổi xe tự biến mất.
-var API = 'https://script.google.com/macros/s/AKfycbzceIo0zYa_-EpuEPalwUCevxch-B2E_V28dC5DbY57tulAC0Qxjfx0Rvwxxro8qZ8N/exec';
+var API = 'https://script.google.com/macros/s/AKfycbz2UzGnvu_Clc5F3yDB1spkVFJEyk5baZ_KdEfMjvGgCj6e8frmEfTi7NYav8mgWQSC/exec';
 var q = new URLSearchParams(location.search), token = q.get('t') || '';
 try { if (token) localStorage.setItem('att_xe_t', token); else token = localStorage.getItem('att_xe_t') || ''; } catch (e) {}
 var $ = function (id) { return document.getElementById(id); };
