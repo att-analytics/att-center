@@ -157,7 +157,7 @@ button:disabled { background:#E9EDF2; color:#5B6B7F; cursor:default; }
 // 1) Link riêng của xe app.html?t=<MÃ LINK> (sheet DM_XE), dùng chung API với xe.html.
 // 2) Đăng nhập SĐT + PIN: cổng ATS 03 giữ tài khoản và cấp vé, Apps Script kiểm vé rồi trả lệnh của xe đang phân cho tài xế.
 //    Tự bật khi Apps Script báo đã sẵn sàng (?cau_hinh); chưa bật thì app chạy như cũ. Máy đang dùng link riêng muốn chuyển sang đăng nhập: mở app.html?dn=1.
-var API = 'https://script.google.com/macros/s/AKfycbzceIo0zYa_-EpuEPalwUCevxch-B2E_V28dC5DbY57tulAC0Qxjfx0Rvwxxro8qZ8N/exec';
+var API = 'https://script.google.com/macros/s/AKfycbz2UzGnvu_Clc5F3yDB1spkVFJEyk5baZ_KdEfMjvGgCj6e8frmEfTi7NYav8mgWQSC/exec';
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var DA_CAI = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 // iPhone: app ngoài màn hình không dùng chung bộ nhớ với Safari nên phải giữ mã xe trong link đã lưu → không khai manifest (manifest sẽ mở link trống).
