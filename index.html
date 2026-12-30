@@ -2222,6 +2222,52 @@ async function congGoi(path, body) {
         return j && typeof j.ok === "boolean" ? j : null;
     } catch (e) { return null; } finally { clearTimeout(hen); }
 }
+// ----- Gói Báo cáo tải thẳng từ ATS 03 (cổng 0.23, Code.gs 2.49) -----
+/** Tải gói từ cổng. co = phiên bản đang giữ. Trả {version, unchanged} | {version, payload_gz: Uint8Array}; null = cổng không có / không dùng được. */
+async function taiGoiCong(v, co) {
+    const ngat = new AbortController(), hen = setTimeout(() => ngat.abort(), 60000);
+    try {
+        const res = await fetch(v.url + "/bao-cao/goi?co=" + encodeURIComponent(co || ""), { headers: { Authorization: "Bearer " + v.ve }, cache: "no-store", signal: ngat.signal });
+        if (!res.ok) return null;
+        if (/json/.test(res.headers.get("Content-Type") || "")) { const j = await res.json(); return j && j.khong_doi ? { version: j.phien_ban, unchanged: true } : null; }
+        const version = res.headers.get("X-Phien-Ban") || "", gz = new Uint8Array(await res.arrayBuffer());
+        return version && gz.length > 2 && gz[0] === 0x1f && gz[1] === 0x8b ? { version, payload_gz: gz } : null;
+    } catch (e) { return null; } finally { clearTimeout(hen); }
+}
+function congVeNho(c, id) {
+    CSDL_VE = { url: DANG_NHAP_CONG, ve: c.ve, het_han: c.ve_het_han, id };
+    try { sessionStorage.setItem(CSDL_VE_KEY, JSON.stringify(CSDL_VE)); } catch (e) {}
+    return CSDL_VE;
+}
+/** Phiên Apps Script mở ở nền, chỉ cho các phần còn ở Apps Script (nhập dữ liệu, dựng lại, lịch sử thao tác). callApi tự chờ. */
+let AS_DANG_MO = null;
+function moPhienAppsScript(ve, keep) {
+    const p = (async () => {
+        try {
+            const r = await callApiTho("login_ve", { ve, keep, khong_goi: true });
+            if (r && r.ok && r.token) { CURRENT_TOKEN = r.token; storeToken(r.token, keep); }
+            return r;
+        } catch (e) { return null; } finally { if (AS_DANG_MO === p) AS_DANG_MO = null; }
+    })();
+    AS_DANG_MO = p;
+    return p;
+}
+/** Quản trị viên: danh sách tài khoản lấy từ cổng. */
+async function taiTaiKhoan() {
+    if (!CURRENT_SESSION_AUTH || CURRENT_SESSION_AUTH.role !== "Admin") return;
+    try { const r = await callCsdl("/tai-khoan"); if (r && r.ok) { CLOUD_ACCOUNTS = r.accounts; renderUserTable(); } } catch (e) {}
+}
+/** Mở lại trang khi còn phiên cổng: trả như fetch_payload; null = dùng đường Apps Script; {expired} = phiên cổng đã hết. */
+async function moLaiTuCong(co) {
+    const ma = DANG_NHAP_CONG && congTokenDoc();
+    if (!ma) return null;
+    const c = await congGoi("/phien", { token: ma });
+    if (!c) return null;
+    if (!c.ok) { if (!c.expired) return null; congTokenLuu(""); return { expired: true }; }
+    const g = await taiGoiCong(congVeNho(c, c.user.id), co);
+    return g ? Object.assign({ ok: true, user: c.user, tuCong: true }, g) : null;
+}
+
 /** Đăng nhập: trả cùng dạng phản hồi "login" của Apps Script. */
 async function dangNhap(id, password, keep) {
     const cu = () => callApi("login", { id, password, keep });
@@ -2229,12 +2275,20 @@ async function dangNhap(id, password, keep) {
     const c = await congGoi("/dang-nhap", { id, mat_khau: password, giu: keep });
     if (!c) return cu();
     if (!c.ok) return c;
-    const r = await callApi("login_ve", { ve: c.ve, keep });
+    const goi = taiGoiCong({ url: DANG_NHAP_CONG, ve: c.ve }, ""), phien = moPhienAppsScript(c.ve, keep);
+    const g = await goi;
+    if (g) {
+        congTokenLuu(c.token, keep);
+        congVeNho(c, c.user.id);
+        return Object.assign({ ok: true, user: c.user, tuCong: true }, g);
+    }
+    // cổng chưa có gói Báo cáo: lấy gói ở Apps Script
+    let r = await phien;
+    if (r && r.ok) r = await callApi("fetch_payload").catch(() => null);
     if (!r || !r.ok) { congGoi("/dang-xuat", { token: c.token }); return cu(); }   // cổng bản cũ / lệch giờ: vẫn vào được bằng đường cũ
     congTokenLuu(c.token, keep);
-    CSDL_VE = { url: DANG_NHAP_CONG, ve: c.ve, het_han: c.ve_het_han, id: r.user && r.user.id };
-    try { sessionStorage.setItem(CSDL_VE_KEY, JSON.stringify(CSDL_VE)); } catch (e) {}
-    return r;
+    congVeNho(c, r.user && r.user.id);
+    return Object.assign({ token: CURRENT_TOKEN }, r);
 }
 /** Cổng đã ghi xong: chép sang Apps Script để hai nơi cùng mật khẩu (đường quay lại vẫn dùng được). */
 async function chepAppsScript(action, data, nhac) {
@@ -2288,6 +2342,10 @@ async function tkXoa(id) {
 }
 
 async function callApi(action, data) {
+    if (AS_DANG_MO && action !== "login") await AS_DANG_MO;
+    return callApiTho(action, data);
+}
+async function callApiTho(action, data) {
     let res;
     try {
         res = await fetch(GAS_API_URL, {
@@ -2300,6 +2358,9 @@ async function callApi(action, data) {
         throw new Error('Máy chủ (Apps Script) không trả lời: có thể do mất mạng hoặc xử lý quá giới hạn 6 phút. Admin xem chi tiết tại Apps Script → Lần thực thi (Executions).');
     }
     const json = await res.json();
+    if (json && json.expired && congTokenDoc()) {   // vẫn đang đăng nhập ở cổng: chỉ phần còn ở Apps Script là chưa mở được
+        return Object.assign(json, { message: "Phần này cần đăng nhập lại: bấm Đăng xuất rồi đăng nhập." });
+    }
     if (json && json.expired) { clearToken(); idbClear(); setLoginResumeState(false); showLoginOverlay("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại."); }
     return json;
 }
@@ -2331,9 +2392,7 @@ async function csdlVe(force) {
         if (ma) {
             const c = await congGoi("/phien", { token: ma });
             if (c && c.ok) {
-                CSDL_VE = { url: DANG_NHAP_CONG, ve: c.ve, het_han: c.ve_het_han, id: CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.id };
-                try { sessionStorage.setItem(CSDL_VE_KEY, JSON.stringify(CSDL_VE)); } catch (e) {}
-                return CSDL_VE;
+                return congVeNho(c, CURRENT_SESSION_AUTH && CURRENT_SESSION_AUTH.id);
             }
             if (c && c.expired) congTokenLuu("");
         }
@@ -2445,9 +2504,14 @@ async function idbClear() {
     try { const db = await idbOpen(); await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').clear(); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) { }
 }
 let PAKO_PROMISE = null;
-async function gunzipBase64(b64) {
-    const bin = atob(b64), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+/** goi = Uint8Array (cổng ATT) hoặc chuỗi base64 (Apps Script). */
+async function gunzipGoi(goi) {
+    let bytes = goi;
+    if (typeof goi === 'string') {
+        const bin = atob(goi);
+        bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    }
     if (typeof DecompressionStream !== 'undefined') {
         return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     }
@@ -2456,18 +2520,20 @@ async function gunzipBase64(b64) {
     await PAKO_PROMISE;
     return window.pako.ungzip(bytes, { to: 'string' });
 }
-const isKeepSession = () => { try { return !!localStorage.getItem(SESSION_KEY); } catch (e) { return false; } };
+const goiKb = goi => Math.round((typeof goi === "string" ? goi.length * 0.75 : goi.length) / 1024);
+const isKeepSession = () => { try { return !!(localStorage.getItem(SESSION_KEY) || localStorage.getItem(CONG_TOKEN_KEY)); } catch (e) { return false; } };
 let CURRENT_PAYLOAD_VERSION = '';
 
 /** Nhận phản hồi đăng nhập / tải dữ liệu: giải nén, lưu bộ đệm (khi duy trì đăng nhập) rồi vẽ lại. */
 async function applySessionResponse(apiRes) {
     CURRENT_SESSION_AUTH = apiRes.user;
     if (Array.isArray(apiRes.accounts)) CLOUD_ACCOUNTS = apiRes.accounts;
+    if (apiRes.tuCong) setTimeout(taiTaiKhoan, 0);
     if (apiRes.unchanged) { applyUserPermissions(CURRENT_SESSION_AUTH); return false; }
     let payload = apiRes.payload || {};
     if (apiRes.payload_gz) {
         const t = perfNow();
-        payload = JSON.parse(await gunzipBase64(apiRes.payload_gz));
+        payload = JSON.parse(await gunzipGoi(apiRes.payload_gz));
         perfStep('Giải nén dữ liệu mới', perfNow() - t);
         if (isKeepSession()) idbSet(PAYLOAD_CACHE_KEY, { version: apiRes.version, gz: apiRes.payload_gz, user: apiRes.user, savedAt: Date.now() });
     }
@@ -2503,9 +2569,8 @@ async function handleAlcLogin() {
     errBox.style.display = "none";
     try {
         const apiRes = await dangNhap(inputId, inputPw, keepLogin);
-        if (apiRes && apiRes.ok && apiRes.token) {
-            CURRENT_TOKEN = apiRes.token;
-            storeToken(apiRes.token, keepLogin);
+        if (apiRes && apiRes.ok && (apiRes.token || apiRes.tuCong)) {
+            if (apiRes.token) { CURRENT_TOKEN = apiRes.token; storeToken(apiRes.token, keepLogin); }
             pwEl.value = "";
             btn.innerText = "Đang tải dữ liệu…";
             await applySessionResponse(apiRes);
@@ -2674,7 +2739,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         return;
     }
     const token = getStoredToken();
-    if (!token) return;
+    if (!token && !(DANG_NHAP_CONG && congTokenDoc())) return;
     CURRENT_TOKEN = token;
     setLoginResumeState(true, 'Đang mở lại phiên đăng nhập…');
     // 1) Có bản đệm trên máy (đã chọn "Duy trì đăng nhập"): hiện ngay, rồi kiểm tra bản mới ở nền
@@ -2684,8 +2749,8 @@ window.addEventListener("DOMContentLoaded", async () => {
         try {
             CURRENT_SESSION_AUTH = cached.user || CURRENT_SESSION_AUTH;
             let t = perfNow();
-            const cp = JSON.parse(await gunzipBase64(cached.gz));
-            perfStep('Giải nén dữ liệu lưu trên máy', perfNow() - t, `${formatNum(Math.round(cached.gz.length * 0.75 / 1024))} KB nén`);
+            const cp = JSON.parse(await gunzipGoi(cached.gz));
+            perfStep('Giải nén dữ liệu lưu trên máy', perfNow() - t, `${formatNum(goiKb(cached.gz))} KB nén`);
             t = perfNow();
             hydrateDashboardPayload(cp);
             perfStep('Vẽ báo cáo (từ dữ liệu trên máy)', perfNow() - t);
@@ -2698,10 +2763,12 @@ window.addEventListener("DOMContentLoaded", async () => {
     // 2) Hỏi máy chủ: phiên còn hạn không, có dữ liệu mới không (chỉ tải khi khác phiên bản)
     try {
         const tApi = perfNow();
-        const apiRes = await callApi("fetch_payload", { have: cached ? cached.version : '' });
+        let apiRes = await moLaiTuCong(cached ? cached.version : '');
+        if (!apiRes || (apiRes.expired && token)) apiRes = await callApi("fetch_payload", { have: cached ? cached.version : '' });
+        else if (apiRes.expired) { clearToken(); idbClear(); setLoginResumeState(false); showLoginOverlay("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại."); }
         if (apiRes?.ok) {
             perfStep(apiRes.unchanged ? 'Hỏi máy chủ: có dữ liệu mới không' : 'Tải dữ liệu từ máy chủ', perfNow() - tApi,
-                (apiRes.serverMs != null ? `Apps Script xử lý ${formatNum(apiRes.serverMs)} ms` : '') + (apiRes.payload_gz ? ` · ${formatNum(Math.round(apiRes.payload_gz.length * 0.75 / 1024))} KB nén` : (apiRes.unchanged ? ' · không đổi' : '')));
+                (apiRes.serverMs != null ? `Apps Script xử lý ${formatNum(apiRes.serverMs)} ms` : '') + (apiRes.payload_gz ? ` · ${formatNum(goiKb(apiRes.payload_gz))} KB nén` : (apiRes.unchanged ? ' · không đổi' : '')));
             const changed = await applySessionResponse(apiRes);
             if (!cached) perfStep('Dùng được (tải từ máy chủ)', perfNow());
             document.getElementById("alc-login-overlay").style.display = "none";
