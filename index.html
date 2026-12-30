@@ -4423,9 +4423,10 @@ function renderNormTab(rows, selP, prevRows, prevLabel) {
     setKpi(2, valUnit(fmtMoneyShort(cost), 'đ'), `= lít vượt × giá dầu bình quân của từng kỳ`);
     setKpiDelta(2, cost, pCost, false, prevLabel); setKpiStatus(2, cost > 0 ? 'bad' : 'good');
     const nDot = prices.reduce((a, p) => a + (p.dot || []).length, 0);
-    setKpi(3, valUnit(formatNum(avgPrice), 'đ/lít'), prices.length === 1
-        ? `${nDot} đợt giá${prices[0].tram ? ' (' + prices[0].tram + ')' : ''}: ` + prices[0].dot.map(d => `${formatNum(d.gia)} (${d.tu}–${d.den})`).join(' · ')
-        : `Trung bình ${prices.length} kỳ · ${nDot} đợt giá`);
+    setKpi(3, valUnit(formatNum(avgPrice), 'đ/lít'), prices.length === 1 && prices[0].nguon === 'moi_nguon'
+        ? 'Tổng tiền / tổng lít: ' + prices[0].phan.map(p => `${p.ten} ${formatNum(p.lit)} L`).join(' · ')
+        : prices.length === 1 ? `${nDot} đợt giá${prices[0].tram ? ' (' + prices[0].tram + ')' : ''}: ` + prices[0].dot.map(d => `${formatNum(d.gia)} (${d.tu}–${d.den})`).join(' · ')
+        : `Trung bình ${prices.length} kỳ`);
     const pPrices = prevRows ? [...new Set(prevRows.map(r => r.ky_luong))].map(k => PRICE_BY_KY[k]).filter(Boolean) : [];
     setKpiDelta(3, avgPrice, pPrices.length ? pPrices.reduce((a, p) => a + p.gia_bq, 0) / pPrices.length : null, null, prevLabel); setKpiStatus(3, '');
     setKpi(4, valUnit(`${overVeh.length}/${activeVeh}`, 'xe'), overVeh.length ? `Cao nhất: ${overVeh[0].bs} · ${formatNum(overVeh[0].lit)} L · ${fmtMoneyShort(overVeh[0].cost)} đ` : 'Không có xe vượt định mức + 2 L/100km');
@@ -4438,10 +4439,11 @@ function renderNormTab(rows, selP, prevRows, prevLabel) {
     else chips.push({ level: 'good', tag: 'Định mức', html: 'Không có xe vượt định mức + 2 L/100km' });
     const missing = selP.filter(k => !PRICE_BY_KY[k]);
     if (missing.length) chips.push({ level: 'warn', tag: 'Thiếu giá dầu', html: `Kỳ ${missing.join(', ')} chưa có giao dịch Dibee nên chưa quy đổi được chi phí` });
-    const dibeeKys = selP.filter(k => PRICE_BY_KY[k] && PRICE_BY_KY[k].nguon !== 'petrolimex');
+    const giaTheo = (...n) => selP.filter(k => PRICE_BY_KY[k] && n.includes(PRICE_BY_KY[k].nguon));
+    const dibeeKys = giaTheo('dibee'), gopKys = giaTheo('moi_nguon');
     const pendKys = selP.filter(k => PRICE_BY_KY[k] && PRICE_BY_KY[k].chua_xac_nhan);
     if (pendKys.length) chips.push({ level: 'warn', tag: 'Giá chưa xác nhận', html: `Kỳ ${pendKys.join(', ')} có giá Petrolimex chưa được Admin xác nhận ở trang Giá dầu thị trường` });
-    chips.push({ level: 'info', tag: 'Cách tính', html: 'Giá dầu BQ kỳ = tổng giá các đợt giá <b>Petrolimex vùng 1</b> có hiệu lực trong kỳ / số đợt' + (dibeeKys.length ? `; ${dibeeKys.length > 4 ? dibeeKys.length + ' kỳ' : 'kỳ ' + dibeeKys.join(', ')} chưa có đủ bảng giá Petrolimex nên tạm dùng giá thực trả tại trạm (Dibee)` : '') });
+    chips.push({ level: 'info', tag: 'Cách tính', html: [gopKys.length ? `Giá dầu BQ ${gopKys.length > 4 ? 'từ kỳ 12/2026' : 'kỳ ' + gopKys.join(', ')} = tổng tiền / tổng lít của <b>Vân Trúc, Hoàng Nguyên và đổ ngoài</b>, như Quyết toán dầu` : '', gopKys.length < selP.length ? 'Kỳ trước 12/2026 = tổng giá các đợt giá <b>Petrolimex vùng 1</b> có hiệu lực trong kỳ / số đợt' : ''].filter(Boolean).join('. ') + (dibeeKys.length ? `; ${dibeeKys.length > 4 ? dibeeKys.length + ' kỳ' : 'kỳ ' + dibeeKys.join(', ')} chưa có đủ bảng giá Petrolimex nên tạm dùng giá thực trả tại trạm (Dibee)` : '') });
     renderInsights(chips);
 
     document.getElementById('chart1Title').innerText = 'Xe có chi phí vượt định mức cao nhất';
@@ -4466,8 +4468,8 @@ function renderNormTab(rows, selP, prevRows, prevLabel) {
     Plotly.react('chart2', [{
         x: selP.map(kyLabel), y: yC, type: 'bar', marker: { color: C.s1 },
         text: yC.map(v => v > 0 ? fmtMoneyShort(v) : ''), textposition: 'outside', textfont: { size: 10.5, color: C.ink }, cliponaxis: false,
-        customdata: selP.map(k => [formatNum(byK[k].lit), PRICE_BY_KY[k] ? formatNum(PRICE_BY_KY[k].gia_bq) : '–', PRICE_BY_KY[k] ? PRICE_BY_KY[k].dot.length : 0]),
-        hovertemplate: '%{x}<br>Chi phí vượt: <b>%{y:,.0f} đ</b><br>%{customdata[0]} L vượt<br>Giá BQ %{customdata[1]} đ/L (%{customdata[2]} đợt giá)<extra></extra>'
+        customdata: selP.map(k => [formatNum(byK[k].lit), PRICE_BY_KY[k] ? formatNum(PRICE_BY_KY[k].gia_bq) : '–', PRICE_BY_KY[k] && PRICE_BY_KY[k].dot.length ? ` (${PRICE_BY_KY[k].dot.length} đợt giá)` : '']),
+        hovertemplate: '%{x}<br>Chi phí vượt: <b>%{y:,.0f} đ</b><br>%{customdata[0]} L vượt<br>Giá BQ %{customdata[1]} đ/L%{customdata[2]}<extra></extra>'
     }], baseLayout({ yaxis: { range: [0, Math.max(...yC, 1000) * 1.18], title: { text: 'đồng', font: { size: 11, color: '#64748B' } } } }), PLOTLY_CFG);
 
     document.getElementById('tblTitle').innerText = 'Chi tiết vượt định mức theo đầu xe và kỳ lương';
@@ -5455,8 +5457,8 @@ async function qtRun(action, extra, confirmText) {
     return res;
 }
 
-/** Kỳ tính từ Code.gs 2.40: ĐGBQ chỉ lấy Vân Trúc. Kỳ cũ (dgbqCach trống): mọi trạm Dibee trong hệ thống. */
-const qtNguonDg = info => info && info.dgbqCach ? `Dibee ${info.dgbqCach}` : 'Dibee mọi trạm';
+/** Nguồn tính ĐGBQ của kỳ. Từ 30/12/2026: "Mọi nguồn". Kỳ tính trước đó: "Vân Trúc", hoặc trống = mọi trạm Dibee trong hệ thống. */
+const qtNguonDg = info => !info || !info.dgbqCach ? 'Dibee mọi trạm' : info.dgbqCach === 'Mọi nguồn' ? 'Vân Trúc, Hoàng Nguyên và đổ ngoài' : `Dibee ${info.dgbqCach}`;
 /** ĐGBQ dùng để tính: ĐGBQ điền tay (TẠM, bỏ khi chủ ATT xác nhận số tự tính đúng) nếu có, không thì ĐGBQ tự tính. */
 function qtDg(info) {
     const t = qtNum(info && info.dgbqTay);
@@ -8367,10 +8369,12 @@ function q1Con(d) {   // những mục còn phải làm trước khi chốt
     if (cb.length) kq.push({ t: `${cb.length} xe còn cảnh báo: ${cb.map(x => x.bien_so).join(', ')}`, tab: 2 });
     if (cg.length) kq.push({ t: `Xe đổi tài xế chưa xác nhận số dầu bàn giao: ${[...new Set(cg.map(x => x.bien_so))].join(', ')}`, tab: 3 });
     if ((d.mo_coi || []).length) kq.push({ t: `${d.mo_coi.length} phần sửa tay không còn khớp lệnh`, tab: 3 });
-    if (!d.don_gia) kq.push({ chan: 1, t: 'Chưa có đơn giá Vân Trúc trong kỳ, điền tay đơn giá', tab: 3 });
+    if (!d.don_gia) kq.push({ chan: 1, t: 'Kỳ chưa có giao dịch Dibee nên chưa có đơn giá, điền tay đơn giá', tab: 3 });
     if (new Date(d.den + 'T23:59') > new Date()) kq.push({ t: `Kỳ chưa hết, còn dữ liệu đến ${q1Ngay(d.den)}` });
     return kq;
 }
+/** Nguồn của đơn giá tự tính. Bản chốt trước 30/12/2026 không có don_gia_cach: chỉ tính Dibee Vân Trúc. */
+const q1NguonGia = d => d.don_gia_cach ? 'Vân Trúc, Hoàng Nguyên và đổ ngoài' : 'Vân Trúc';
 function q1B3(d) {
     const t = d.tong, con = q1Con(d), sua = q1Sua(), so = (a, b, c = '') => `<div><span>${a}</span><b class="${c}">${b}</b></div>`;
     const db = (d.canh_bao_dibee || []).map((c, i) => `<section class="q1-viec ${c.cach ? 'gon' : ''}">${c.cach
@@ -8384,7 +8388,7 @@ function q1B3(d) {
           ${gy ? `<p class="q1-note">Đổi tài xế ${gy.ngay.map(q1Esc).join('; ')}. ${gy.co_cam_bien ? 'Ô xanh đang tạm lấy mức dầu GPS cuối ngày bàn giao, gõ số thật để thay.' + (sua && (x.dung_gps || []).length ? ` <button class="q1-link" data-a="gps" data-v="${q1Esc(id)}">Dùng luôn số GPS</button>` : '') : 'Xe không có cảm biến dầu, nhập số theo phiếu bàn giao.'}</p>` : ''}
           <div class="q1-form"><label>Dầu giao xe${ox('dau_giao_xe', gps('giao_xe'))}</label><label>Tồn bình trả xe${ox('dau_ton_tra', gps('ton_tra'))}</label><label>HN 276${ox('hn276')}</label><label>Đã chuyển tài xế${ox('chuyen_tx')}</label><label>Điều chỉnh, cộng hoặc trừ${ox('dc_giao')}</label><label class="dai">Ghi chú, có in ra Excel${ox('ghi_chu', { chu: 1 })}</label></div></td></tr>` : ''}`;
     }).join('');
-    return `<div class="q1-kpi">${so('Dầu khoán', q1F(t.dau_khoan) + ' L')}${so('Đã giao', q1F(t.da_giao, 1) + ' L')}${so('Tài xế được hưởng', q1F(t.tien_huong) + ' đ', 'tot')}${so('Âm tiền', q1F(Math.abs(t.tien_tru)) + ' đ', 'q1-do')}${so(d.don_gia_tay ? 'Đơn giá đang dùng (điền tay)' : 'Đơn giá Vân Trúc', d.don_gia ? q1F(d.don_gia, 2) + ' đ/L' : 'chưa có')}${q1Chot() && !d.don_gia_tay ? '' : `<label class="q1-gia"><span>Đơn giá điền tay (tạm)</span>${q1O('don_gia', d.don_gia_tay, { ph: 'tự tính' })}${d.don_gia_tay ? `<small>Số tự tính: ${d.don_gia_tu_dong ? q1F(d.don_gia_tu_dong, 2) + ' đ/L' : 'chưa có'}</small>` : ''}</label>`}</div>${db}
+    return `<div class="q1-kpi">${so('Dầu khoán', q1F(t.dau_khoan) + ' L')}${so('Đã giao', q1F(t.da_giao, 1) + ' L')}${so('Tài xế được hưởng', q1F(t.tien_huong) + ' đ', 'tot')}${so('Âm tiền', q1F(Math.abs(t.tien_tru)) + ' đ', 'q1-do')}${so(d.don_gia_tay ? 'Đơn giá đang dùng (điền tay)' : `Đơn giá ${q1NguonGia(d)}`, d.don_gia ? q1F(d.don_gia, 2) + ' đ/L' : 'chưa có')}${q1Chot() && !d.don_gia_tay ? '' : `<label class="q1-gia"><span>Đơn giá điền tay (tạm)</span>${q1O('don_gia', d.don_gia_tay, { ph: 'tự tính' })}${d.don_gia_tay ? `<small>Số tự tính: ${d.don_gia_tu_dong ? q1F(d.don_gia_tu_dong, 2) + ' đ/L' : 'chưa có'}</small>` : ''}</label>`}</div>${db}
       <p class="q1-note">Chênh = tồn bình trả xe + dầu khoán − đã giao. Bấm vào một xe để xem dầu đã giao gồm những gì và nhập số tay.</p>
       <div class="q1-bang dinh"><table><thead><tr><th>Xe</th><th class="num p2">Dầu khoán</th><th class="num p2">Tồn trả</th><th class="num p2">Đã giao</th><th class="num">Chênh (L)</th><th class="num">Số tiền (đ)</th><th class="p2">Ghi chú</th></tr></thead><tbody>${than}</tbody>
       <tfoot><tr><td>Tổng ${d.xe.length} xe</td><td class="num p2">${q1F(t.dau_khoan)}</td><td class="p2"></td><td class="num p2">${q1F(t.da_giao, 1)}</td><td class="num">${q1Dau(t.chenh, 1)}</td><td class="num">${q1Dau(t.tien_huong + t.tien_tru)}</td><td class="p2"></td></tr></tfoot></table></div>
@@ -8436,7 +8440,7 @@ async function q1Excel() {
     const tkx = d.xe.filter(x => x.tham_khao);
     if (tkx.length) bang('THAM KHAO GPS', `Tham khảo GPS (không tính tiền) – kỳ ${d.ky}`, [['Biển số', 's', 12], ['Tài xế', 's', 24], ['Đổ Dibee', 'n1'], ['GPS ghi đổ', 'n1'], ['% vào bình', 'n'], ['Không vào bình', 'n1'], ['Tiêu hao GPS', 'n1'], ['Dầu khoán', 'n'], ['Khoán − tiêu hao GPS', 'n1', 16]],
         tkx.map(x => { const u = x.dau, k = x.tham_khao; return [x.bien_so, x.tai_xe, u.ngoai + u.hn + u.vt + u.khac, k.gps_do, k.ty_le, k.khong_vao_binh, k.tieu_thu_gps, x.dau_khoan, x.dau_khoan - k.tieu_thu_gps]; }));
-    X.set(kq, 2, 1, d.don_gia_tay ? `Đơn giá điền tay: ${q1F(d.don_gia_tay, 2)} đ/L (Vân Trúc bình quân: ${d.don_gia_tu_dong ? q1F(d.don_gia_tu_dong, 2) : '–'} đ/L)` : `Đơn giá Vân Trúc bình quân: ${d.don_gia ? q1F(d.don_gia, 2) : '–'} đ/L`, 0);
+    X.set(kq, 2, 1, d.don_gia_tay ? `Đơn giá điền tay: ${q1F(d.don_gia_tay, 2)} đ/L (Bình quân ${q1NguonGia(d)}: ${d.don_gia_tu_dong ? q1F(d.don_gia_tu_dong, 2) : '–'} đ/L)` : `Đơn giá bình quân ${q1NguonGia(d)}: ${d.don_gia ? q1F(d.don_gia, 2) : '–'} đ/L`, 0);
     kq.selected = true;
     ['1', '2'].forEach(m => {
         const ds = d.xe.filter(x => String(x.muc) === m);
