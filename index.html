@@ -298,8 +298,6 @@ tr.total-row td { background: #F1F5F9; font-weight: 700; color: var(--ink); bord
 .fp-price { border-bottom: 1px dashed #94A3B8; font-variant-numeric: tabular-nums; }
 .fp-price.editable { cursor: pointer; }
 .fp-price.suggest { font-style: italic; color: #64748B; }
-.fp-gap { font-size: 11px; color: #64748B; margin-left: 6px; }
-.fp-gap.lech { font-weight: 700; color: #92400E; background: #FEF3C7; border-radius: 10px; padding: 1px 7px; }
 .fp-pending { display: inline-block; font-size: 10.5px; font-weight: 700; color: #92400E; background: #FEF3C7; border-radius: 10px; padding: 1px 7px; margin-left: 6px; }
 .fp-ok-btn { margin-left: 4px; border: 1px solid var(--line-2); background: #fff; border-radius: 6px; padding: 1px 7px; cursor: pointer; font-size: 12px; }
 .fp-ok-btn:hover { background: #F0FDF4; border-color: #16A34A; }
@@ -813,7 +811,6 @@ span.tx-sum-i { cursor: default; }
                             <div class="sub-nav-item" onclick="switchTab('year_overview', this)">BC Tháng</div>
                             <div class="sub-nav-item" onclick="switchTab('week_overview', this)">BC Tuần</div>
                             <div class="sub-nav-item" onclick="switchTab('reconcile', this)">Đối soát đổ dầu</div>
-                            <div class="sub-nav-item" onclick="switchTab('fuel_price', this)">Giá dầu</div>
                         </div>
                     </div>
                     <div class="acc-group nav-subgroup" id="acc-bc-ketoan" style="display:none;">
@@ -853,9 +850,10 @@ span.tx-sum-i { cursor: default; }
                 <div class="acc-body">
                     <div class="sub-nav-item" onclick="switchTab('info_drivers', this)">Danh sách tài xế</div>
                     <div class="sub-nav-item" onclick="switchTab('info_vehicles', this)">Danh sách phương tiện</div>
+                    <div class="sub-nav-item" onclick="switchTab('fuel_price', this)">Giá dầu</div>
                 </div>
             </div>
-            <!-- Tính cost vận chuyển: tạm ẩn, mở lại khi trang xây dựng xong (Giá dầu đã chuyển sang mục Nhiên liệu 17/12/2026) -->
+            <!-- Tính cost vận chuyển: tạm ẩn, mở lại khi trang xây dựng xong (Giá dầu nằm ở mục Thông tin từ 30/12/2026) -->
             <div class="acc-group nav-top" id="nav-admin-item" style="display:none;">
                 <div class="acc-header" onclick="navToggle('nav-admin-item')">
                     <span class="nav-title"><span class="nav-num"></span><span>Hệ thống</span></span><span class="acc-chevron">▾</span>
@@ -1280,7 +1278,7 @@ span.tx-sum-i { cursor: default; }
                 </div>
                 <div class="card">
                     <div class="card-head">
-                        <div class="section-heading">So sánh giá theo kỳ</div>
+                        <div class="section-heading">Giá theo kỳ</div>
                         <div class="chart-note" style="margin-bottom:0;" id="fpTableHint"></div>
                     </div>
                     <div class="table-scroll-box" style="max-height:560px;">
@@ -1759,7 +1757,7 @@ const TAB_META = {
     ketoan_qt: ["Kế toán", "Quyết toán dầu", "Đội 2: quyết toán dầu hằng kỳ cho xe Đội 2 (so tiêu hao GPS với định mức): số liệu GPS / Dibee / Leader tự điền, Kế toán và Admin điền định mức quyết toán, Admin duyệt, Kế toán chốt kỳ và xuất Excel theo mẫu."],
     dieudo_home: ["Sổ điều độ (Leader)", "Sổ điều độ", "Kiểm tra sổ điều độ so với lệnh Leader."],
     cost_salary: ["Kế toán", "Lương tài xế", "Tạm tính thu nhập tài xế theo chính sách lương và dữ liệu lệnh Leader (đang chuẩn bị)."],
-    fuel_price: ["Báo cáo ATT · Nhiên liệu", "Giá dầu", "Giá dầu DO 0,05S của Petrolimex vùng 1, so với giá thực trả ở Vân Trúc và Hoàng Nguyên (Dibee)."],
+    fuel_price: ["Thông tin", "Giá dầu", "Giá dầu DO 0,05S của Petrolimex vùng 1, Vân Trúc và Hoàng Nguyên."],
     cost_calc: ["Chi phí vận hành", "Tính cost vận chuyển", "Ước tính chi phí một chuyến: dầu, lương, BOT, hao mòn và chi phí khác (đang chuẩn bị)."],
     bc_vetc: ["Báo cáo ATT · Kế toán", "VETC", "Chi phí thu phí đường bộ VETC theo tháng (vé lượt + vé tháng/quý), theo xe, theo trạm; khớp hoá đơn VETC. Dữ liệu từ lịch sử tài khoản VETC trong CSDL."],
     ketoan_vethang: ["Kế toán", "Cảnh báo HẠN VÉ THÁNG VETC", "Vé tháng các trạm VETC (XLHN, cầu Phú Mỹ…): Kế toán nhập vé, đổi trạng thái; robot gửi mail 8:00 các vé hết hạn và các xe nên cân nhắc mua vé tháng."],
@@ -4484,6 +4482,7 @@ function renderNormTab(rows, selP, prevRows, prevLabel) {
 // Giá 2 trạm lấy từ giao dịch Dibee. Giá nguồn khác còn trong kho, trang không dùng.
 const FUEL_STD = 'Petrolimex';               // giá chuẩn, vùng 1
 const FUEL_TRAM = ['Vân Trúc', 'Hoàng Nguyên'];
+const FUEL_MOC = 'Vân Trúc';                 // cột tăng / giảm tính theo giá trạm này
 const FUEL_THANG = 6;
 const FUEL_COLORS = { 'Petrolimex': '#0B6FA4', 'Vân Trúc': '#eda100', 'Hoàng Nguyên': '#e34948' };
 const FUEL_DAU = { 'Petrolimex': 'circle', 'Vân Trúc': 'square', 'Hoàng Nguyên': 'diamond' };
@@ -4515,7 +4514,7 @@ async function loadFuelPrices() {
             FUEL_CANH_BAO = res.canhBao || '';
         } else loi = (res && res.message) || 'Không tải được giá Petrolimex.';
     } catch (e) {
-        loi = 'Không kết nối được máy chủ, chỉ có giá hai trạm từ Dibee.';
+        loi = 'Không kết nối được máy chủ, chỉ có giá Vân Trúc và Hoàng Nguyên.';
     }
     renderFuelPricePage();
     if (loi) hint.innerText = loi;
@@ -4579,12 +4578,14 @@ function fuelSaveEdit(id) {
     fuelCall('fuel_price_save', { id, time: r.t, src: r.src, price, link: r.link, note: r.note }, 'Đã lưu giá.');
 }
 
-const fuelGapText = gap => gap === 0 ? 'bằng' : (gap > 0 ? '+' : '−') + formatNum(Math.abs(gap));
+/** "▲ 170 (0,8%)": đổi giá so với kỳ trước, truoc là giá kỳ trước. */
+const fuelDoiText = (doi, truoc) => `${doi > 0 ? '▲' : '▼'} ${formatNum(Math.abs(doi))} (${fmt1(Math.abs(doi) / truoc * 100)}%)`;
 
 /** Các kỳ giá, cũ trước. Mỗi tuần 1 kỳ (moc = true) bắt đầu lúc Petrolimex đổi giá thứ Năm / thứ Sáu, không có thì 15:00 thứ Năm;
  *  Petrolimex đổi giá vào ngày khác thì thêm 1 kỳ (moc = false): có trong bảng, không vẽ lên biểu đồ.
  *  gia = null: thiếu giá Petrolimex (trạm đã đổi giá mà chưa có giá Petrolimex kỳ đó, hoặc trước giá đầu tiên đang có).
- *  tram[x].cho: từ đầu kỳ chưa đổ lần nào ở trạm này nên chưa biết giá mới. */
+ *  tram[x].cho: từ đầu kỳ chưa đổ lần nào ở trạm này nên chưa biết giá mới.
+ *  doi: giá Vân Trúc tăng / giảm so với kỳ gần nhất có đổ (chủ ATT 30/12/2026 lấy Vân Trúc làm chuẩn); truoc: giá kỳ đó. */
 function buildFuelPeriods(rows, events, now) {
     const GIO = 3600000, SOM = 6 * GIO;       // trạm đổi giá sớm tối đa 6 giờ vẫn tính vào kỳ mới
     const theoGio = (a, b) => a.d - b.d;
@@ -4607,7 +4608,7 @@ function buildFuelPeriods(rows, events, now) {
     std.forEach((e, i) => { if (!dung.has(e) && (!i || e.row.price !== std[i - 1].row.price)) ky.push({ d: e.d, std: e, moc: false }); });
     ky.sort(theoGio);
 
-    let gia = null;
+    let gia = null, vt = null;
     ky.forEach((k, i) => {
         const tu = k.d - SOM, den = i + 1 < ky.length ? ky[i + 1].d - SOM : Infinity;
         k.tram = {};
@@ -4617,12 +4618,13 @@ function buildFuelPeriods(rows, events, now) {
             if (moi) tramDoi = true;
             k.tram[s] = moi ? { gia: moi.gia } : (cu ? { gia: cu.gia, cho: cu.cuoi < k.d } : null);
         });
-        const truoc = gia;
         gia = k.std ? k.std.row.price : (tramDoi ? null : gia);
         k.gia = gia;
-        k.doi = gia !== null && truoc !== null ? gia - truoc : null;
+        const moc = k.tram[FUEL_MOC];
+        k.truoc = vt;
+        k.doi = moc && !moc.cho && vt !== null ? moc.gia - vt : null;
+        if (moc && !moc.cho) vt = moc.gia;
         k.coMoi = !!k.std || tramDoi;
-        FUEL_TRAM.forEach(s => { const x = k.tram[s]; if (x) x.lech = gia === null || x.cho ? null : x.gia - gia; });
     });
     if (!ky[ky.length - 1].coMoi) ky.pop();   // tuần đang chạy chưa có giá nào mới
     return ky;
@@ -4645,14 +4647,13 @@ function renderFuelKpis(ky) {
     const html = [];
     if (k && k.gia !== null) {
         const nay = ky.filter(x => x.std).pop(), cho = nay && nay.std.row.status !== 'Đã xác nhận';
-        const doi = nay && nay.doi ? ` · ${nay.doi > 0 ? '▲' : '▼'} ${formatNum(Math.abs(nay.doi))} so với kỳ trước` : '';
-        html.push(card('Petrolimex vùng 1', formatNum(k.gia), (nay ? `Từ ${fpHm(nay.d)} ${fpDmy(nay.d)}` : '') + doi + (cho ? ' · <b>chưa xác nhận</b>' : ''), cho ? 'warn' : ''));
+        html.push(card('Petrolimex vùng 1', formatNum(k.gia), (nay ? `Từ ${fpHm(nay.d)} ${fpDmy(nay.d)}` : '') + (cho ? ' · <b>chưa xác nhận</b>' : ''), cho ? 'warn' : ''));
     } else html.push(card('Petrolimex vùng 1', '–', !FUEL_LOADED ? 'Đang tải…' : (k ? `Chưa có giá kỳ ${fpDmy(k.d)}` : 'Chưa có dữ liệu'), k && FUEL_LOADED ? 'warn' : ''));
     FUEL_TRAM.forEach(s => {
         const x = k && k.tram[s];
-        if (!x) { html.push(card(s, '–', 'Chưa có giao dịch Dibee', '')); return; }
-        const sub = x.cho ? `Chưa đổ lần nào từ kỳ ${fpDmy(k.d)}, đây là giá cũ` : x.lech === null ? 'Chưa có giá Petrolimex để so' : x.lech === 0 ? 'Bằng Petrolimex' : `Lệch ${fuelGapText(x.lech)} đ so với Petrolimex`;
-        html.push(card(s, formatNum(x.gia), sub, x.lech ? 'warn' : ''));
+        if (!x) { html.push(card(s, '–', 'Chưa có dữ liệu', '')); return; }
+        const sub = x.cho ? `Chưa đổ lần nào từ kỳ ${fpDmy(k.d)}, đây là giá cũ` : `Kỳ ${fpDmy(k.d)}` + (s === FUEL_MOC && k.doi ? ` · ${fuelDoiText(k.doi, k.truoc)} so với kỳ trước` : '');
+        html.push(card(s, formatNum(x.gia), sub, ''));
     });
     document.getElementById('fpKpiGrid').innerHTML = html.join('');
 }
@@ -4684,7 +4685,7 @@ function renderFuelPriceTable(ky) {
     ky = ky || fuelKy6Thang();
     const admin = fpIsAdmin();
     document.getElementById('fpHead').innerHTML = '<tr><th>Từ ngày</th><th class="num">Petrolimex</th>'
-        + FUEL_TRAM.map(s => `<th class="num">${s}</th>`).join('') + '<th class="num">Petrolimex so kỳ trước</th></tr>';
+        + FUEL_TRAM.map(s => `<th class="num">${s}</th>`).join('') + `<th class="num" title="So với giá ${FUEL_MOC} kỳ trước">${FUEL_MOC} tăng/giảm</th></tr>`;
     const oChuan = k => {
         if (k.gia === null) return `<td class="num txt-muted">${FUEL_LOADED ? 'chưa có' : '–'}${FUEL_LOADED && admin ? ` <button class="fp-ok-btn" onclick="fuelNhapKy('${fpIso(k.d)}')">Nhập</button>` : ''}</td>`;
         if (!k.std) return `<td class="num">${formatNum(k.gia)}</td>`;
@@ -4698,11 +4699,11 @@ function renderFuelPriceTable(ky) {
     };
     const oTram = x => {
         if (!x) return '<td class="num txt-muted">–</td>';
-        if (x.cho) return '<td class="num txt-muted" title="Trong kỳ này chưa đổ lần nào ở trạm">chưa đổ</td>';
-        return `<td class="num">${formatNum(x.gia)}${x.lech === null ? '' : `<span class="fp-gap${x.lech ? ' lech' : ''}" title="Giá trạm trừ giá Petrolimex cùng kỳ">${fuelGapText(x.lech)}</span>`}</td>`;
+        if (x.cho) return '<td class="num txt-muted" title="Trong kỳ này chưa đổ lần nào ở trạm">–</td>';
+        return `<td class="num">${formatNum(x.gia)}</td>`;
     };
     const oDoi = k => k.doi === null ? '<td class="num txt-muted">–</td>' : k.doi === 0 ? '<td class="num txt-muted">giữ nguyên</td>'
-        : `<td class="num"><span class="${k.doi > 0 ? 'fp-chg-up' : 'fp-chg-down'}">${k.doi > 0 ? '▲' : '▼'} ${formatNum(Math.abs(k.doi))}</span></td>`;
+        : `<td class="num"><span class="${k.doi > 0 ? 'fp-chg-up' : 'fp-chg-down'}">${fuelDoiText(k.doi, k.truoc)}</span></td>`;
     document.getElementById('fpBody').innerHTML = ky.slice().reverse().map(k => `<tr><td>${fpDmy(k.d)}</td>${oChuan(k)}${FUEL_TRAM.map(s => oTram(k.tram[s])).join('')}${oDoi(k)}</tr>`).join('')
         || `<tr><td colspan="${3 + FUEL_TRAM.length}" class="txt-muted" style="text-align:center; padding:16px;">Chưa có giá nào trong 6 tháng gần nhất.</td></tr>`;
     if (!FUEL_LOADED) return;
