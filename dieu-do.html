@@ -163,7 +163,7 @@ button, input { font: inherit; color: inherit; }
 <div class="wrap">
   <section class="panel bar" aria-label="Dò lại sổ điều độ">
     <div class="acts">
-      <button class="btn btn-main" id="btnXuat" type="button" title="Robot xuất Sổ Điều độ 15 ngày theo Ngày ĐX, dò lỗi và tra cổng cảng. Không gửi email.">Robot xuất Leader và dò<small>3–8 phút</small></button>
+      <button class="btn btn-main" id="btnXuat" type="button" title="Robot lấy Sổ Điều độ 15 ngày theo Ngày ĐX từ Leader, dò lỗi và tra cổng cảng. Không gửi email.">Lấy Leader và dò<small>khoảng 2 phút</small></button>
       <button class="btn btn-alt" id="btnFile" type="button" title="Chọn hoặc kéo thả file Sổ Điều độ (.xls / .xlsx) vào bất kỳ đâu trên trang">Dò file Leader của bạn<small>kéo thả hoặc chọn</small></button>
       <input type="file" id="file" accept=".xls,.xlsx" hidden>
     </div>
@@ -230,7 +230,8 @@ async function gas(action, data) {
 
 const duongCong = dieuDoCong(gas);
 /** Việc của trang: qua cổng CSDL khi công tắc đã bật, không thì qua Apps Script như trước. */
-const api = async (action, data) => (await duongCong(action, data)) || gas(action, data);
+let QUA_CONG = false;                               // lần gọi gần nhất đi qua cổng CSDL (nhanh) hay Apps Script (chậm, có hạn mức)
+const api = async (action, data) => { const r = await duongCong(action, data); QUA_CONG = !!r; return r || gas(action, data); };
 
 function showLogin(m) { $("login").classList.add("show"); $("lerr").textContent = m || ""; setTimeout(() => $("lid").focus(), 50); }
 $("loginForm").addEventListener("submit", async e => {
@@ -254,6 +255,8 @@ function say(text, kind) { const m = $("msg"); m.textContent = text; m.className
 const busy = r => r && (r.status === "cho" || r.status === "dang_chay") && !r.treo;
 function hhmm(ms) { const d = new Date(ms); return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); }
 
+function thoiGian(ms) { const g = Math.max(1, Math.round(ms / 1000)), p = Math.floor(g / 60); return p ? `${p} phút${g % 60 ? ` ${g % 60} giây` : ""}` : `${g} giây`; }
+
 function renderReq(r, robotSeen, now) {
   REQ = r;
   const running = busy(r);
@@ -267,7 +270,7 @@ function renderReq(r, robotSeen, now) {
   $("prog").hidden = false;
   $("progLbl").textContent = (running ? "Đang dò" : "Lần gần nhất") + ` ${hhmm(r.tao)}`;
   $("progLbl").title = `Gửi bởi ${r.byName || r.by} lúc ${hhmm(r.tao)}`;
-  const S = ["Gửi", "Robot nhận", r.mode === "file" ? "Nhận file" : "Xuất Leader", "Dò & tra cảng", "Kết quả"];
+  const S = ["Gửi", "Robot nhận", r.mode === "file" ? "Nhận file" : "Lấy Leader", "Dò & tra cảng", "Kết quả"];
   let at = 0, err = !!r.treo;
   const b = r.buoc || "";
   if (r.status === "cho") at = 1;
@@ -280,7 +283,8 @@ function renderReq(r, robotSeen, now) {
   }).join("");
   let d;
   if (r.treo) d = "Quá 30 phút chưa xong – có thể robot bị kẹt. Gửi lại yêu cầu.";
-  else if (r.status === "xong" && r.xong) d = `Xong ${hhmm(r.xong)} · ${Math.max(1, Math.round((r.xong - r.tao) / 60000))} phút`;
+  else if (r.status === "xong" && r.xong) d = `Xong ${hhmm(r.xong)} · ${thoiGian(r.xong - r.tao)}`;
+  else if (r.status === "cho") d = "Chờ robot nhận việc";
   else d = b;
   $("progDet").textContent = d; $("progDet").title = d;
   $("progDet").style.color = err ? "var(--bad)" : "";
@@ -303,7 +307,7 @@ async function refresh() {
       if (busy(r.req)) REQ_WAS_BUSY = true;
     }
   } catch (e) { if (e.message !== "expired") say(e.message, "bad"); }
-  timer = setTimeout(refresh, busy(REQ) ? 8000 : 60000);
+  timer = setTimeout(refresh, busy(REQ) ? (QUA_CONG ? 3000 : 8000) : 60000);
 }
 
 async function send(data) {
@@ -340,7 +344,7 @@ document.addEventListener("drop", e => { e.preventDefault(); dragN = 0; $("btnFi
 
 // ---------------- kết quả ----------------
 function renderEmpty() {
-  $("sum").innerHTML = `<div class="empty"><b>Chưa có lần dò nào</b>Bấm “Robot xuất Leader và dò” hoặc tải file Leader lên để bắt đầu.</div>`;
+  $("sum").innerHTML = `<div class="empty"><b>Chưa có lần dò nào</b>Bấm “Lấy Leader và dò” hoặc tải file Leader lên để bắt đầu.</div>`;
   $("blocks").innerHTML = ""; $("tools").hidden = true;
 }
 
